@@ -35,15 +35,18 @@ const pagesSite = [...pagesAstro, ...pagesContenu]
 
     <div id="contenu" hidden>
       <div class="barre">
-        <label>Afficher
-          <select id="filtre">
-            <option value="">toutes les adresses</option>
-            <option value="telechargement">téléchargements de la Table d’analyse</option>
-            <option value="inscrit">inscrits</option>
-            <option value="main">saisies à la main</option>
-            <option value="contact">emails seuls</option>
-          </select>
-        </label>
+        <div class="afficher">Afficher
+          <div class="menu-coches" id="filtre">
+            <button type="button" class="declencheur"><span class="choix"></span><span>▾</span></button>
+            <ul hidden>
+              <li data-origine="telechargement" class="coche"><span></span>Table d’analyse</li>
+              <li data-origine="eleve" class="coche"><span></span>Élèves</li>
+              <li data-origine="inscrit" class="coche"><span></span>Inscrits</li>
+              <li data-origine="main" class="coche"><span></span>Ajoutés</li>
+              <li data-origine="contact" class="coche"><span></span>Mails seuls</li>
+            </ul>
+          </div>
+        </div>
         <span class="compte" id="compte"></span>
         <button type="button" class="bouton inviter" id="ouvrirInvitation">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2"/><path d="M19 8v6M16 11h6"/></svg>

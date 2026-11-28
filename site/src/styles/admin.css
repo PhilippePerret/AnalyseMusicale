@@ -20,6 +20,16 @@
 .admin .barre label { display: flex; align-items: center; gap: 0.5em; }
 .admin .compte { color: #777; white-space: nowrap; }
 
+/* Menu « Afficher » : items cochés (coche devant) = origines affichées */
+.admin .afficher { display: flex; align-items: center; gap: 0.5em; }
+.menu-coches { position: relative; }
+.menu-coches .declencheur { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; width: 13em; padding: 0.12em 0.6em; font: inherit; color: var(--texte); text-align: left; border: 1px solid #aaa; border-radius: 3px; background: var(--fond); cursor: pointer; }
+.menu-coches .choix { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-coches ul { position: absolute; top: 100%; left: 0; z-index: 5; width: 13em; margin: 2px 0 0; padding: 0.3em 0; list-style: none; background: var(--fond); border: 1px solid #aaa; border-radius: 3px; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+.menu-coches li { display: grid; grid-template-columns: 1.2em 1fr; padding: 0.15em 0.6em; cursor: pointer; user-select: none; }
+.menu-coches li:hover { background: var(--survol); color: #fff; }
+.menu-coches li.coche span::before { content: '✓'; }
+
 /* Listing */
 table.adresses { width: 100%; border-collapse: collapse; }
 table.adresses th { text-align: left; font-weight: 700; color: var(--principal); border-bottom: 2px solid var(--principal); padding: 0.3em 0.5em; }

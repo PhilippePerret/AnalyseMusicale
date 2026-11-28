@@ -486,6 +486,10 @@ test('cours : élèves, disponibilités, placement, demandes, rendez-vous régul
   r = await admin.post('cours.php', { action: 'eleve_ajouter', email: 'Eleve1@example.com', pseudo: 'Léa', genre: 'F' });
   assert.equal(r.ok, true);
   assert.equal((await admin.post('cours.php', { action: 'eleve_ajouter', email: 'eleve1@example.com' })).erreur, 'existe');
+  // Élève signalé dans la liste des adresses de /admin/
+  const adresses = (await (await admin.get('/api/personnes.php')).json()).personnes;
+  assert.equal(adresses.find((p) => p.email === 'eleve1@example.com').eleve, true);
+  assert.equal(adresses.find((p) => p.email === 'philippe.perret@analyse-musicale.fr').eleve, false);
   // Case « Envoyer le mail de bienvenue » décochée : aucun mail (issue #19)
   r = await admin.post('cours.php', { action: 'eleve_ajouter', email: 'sansmail@example.com', bienvenue: false });
   assert.equal(r.ok, true);

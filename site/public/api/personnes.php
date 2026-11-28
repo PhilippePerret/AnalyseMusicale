@@ -12,10 +12,11 @@ function liste(): array {
   $personnes = [];
   $personne = function (string $email) use (&$personnes): array {
     $cle = strtolower($email);
-    return $personnes[$cle] ?? ['email' => $cle, 'admin' => in_array($cle, ADMINS, true), 'inscription' => null, 'contact' => null, 'telechargements' => [], 'derniere' => ''];
+    return $personnes[$cle] ?? ['email' => $cle, 'admin' => in_array($cle, ADMINS, true), 'eleve' => false, 'inscription' => null, 'contact' => null, 'telechargements' => [], 'derniere' => ''];
   };
-  foreach (db()->query('SELECT email, pseudo, genre, prefs, confirme, source, cree_le FROM users') as $u) {
+  foreach (db()->query('SELECT u.email, u.pseudo, u.genre, u.prefs, u.confirme, u.source, u.cree_le, s.id AS eleve FROM users u LEFT JOIN students s ON s.user_id = u.id') as $u) {
     $p = $personne($u['email']);
+    $p['eleve'] = $u['eleve'] !== null;
     $p['inscription'] = [
       'pseudo' => $u['pseudo'] ?: '',
       'genre' => $u['genre'],

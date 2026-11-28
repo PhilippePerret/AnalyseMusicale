@@ -34,10 +34,11 @@ function qui(x) {
 
 function origines(p) {
   const o = [];
-  if (p.telechargements.some((t) => t.telecharge_le)) o.push('telechargement');
+  if (p.telechargements.length) o.push('telechargement');
+  if (p.eleve) o.push('eleve');
   if (p.inscription && p.inscription.source === 'site') o.push('inscrit');
   if (p.contact) o.push('contact');
-  if (p.contact || p.inscription?.source === 'main' || p.telechargements.some((t) => t.source === 'main')) o.push('main');
+  if (p.inscription?.source === 'main' || p.telechargements.some((t) => t.source === 'main')) o.push('main');
   return o;
 }
 
@@ -78,8 +79,12 @@ function ligne(p) {
 }
 
 function afficher() {
-  const filtre = $('filtre').value;
-  const visibles = personnes.filter((p) => !filtre || origines(p).includes(filtre));
+  const items = [...$('filtre').querySelectorAll('li')];
+  const coches = items.filter((li) => li.classList.contains('coche'));
+  $('filtre').querySelector('.choix').textContent =
+    coches.length === items.length ? 'Toutes' : coches.length ? coches.map((li) => li.textContent).join(', ') : 'Aucune';
+  const affichees = coches.map((li) => li.dataset.origine);
+  const visibles = personnes.filter((p) => origines(p).some((o) => affichees.includes(o)));
   $('lignes').replaceChildren(...visibles.map(ligne));
   $('compte').textContent = `${visibles.length} adresse${visibles.length > 1 ? 's' : ''}`;
   $('toutes').checked = false;
@@ -136,7 +141,16 @@ async function poster(donnees) {
   return r.json();
 }
 
-$('filtre').addEventListener('change', afficher);
+// Menu « Afficher » : un clic sur un item le coche / décoche ; menu fermé par un clic hors de lui
+const menuFiltre = $('filtre').querySelector('ul');
+$('filtre').querySelector('.declencheur').addEventListener('click', () => { menuFiltre.hidden = !menuFiltre.hidden; });
+menuFiltre.addEventListener('click', (e) => {
+  const li = e.target.closest('li');
+  if (!li) return;
+  li.classList.toggle('coche');
+  afficher();
+});
+document.addEventListener('click', (e) => { if (!$('filtre').contains(e.target)) menuFiltre.hidden = true; });
 $('toutes').addEventListener('change', (e) => {
   document.querySelectorAll('#lignes input[type=checkbox]').forEach((c) => { c.checked = e.target.checked; });
   majSelection();
