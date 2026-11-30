@@ -37,12 +37,19 @@ class ErreurChrome(Exception):
     pass
 
 
+class JsDesactive(ErreurChrome):
+    pass
+
+
+ATTENTE_PHIL = 600   # secondes laissées pour cocher l'option de Chrome ou se connecter à Facebook
+
+
 def osa(*args):
     r = subprocess.run(['osascript', '-e', APPLESCRIPT, *args], capture_output=True, text=True)
     if r.returncode != 0:
         erreur = r.stderr.strip()
         if 'JavaScript' in erreur and ('Apple' in erreur or 'désactivé' in erreur or 'turned off' in erreur):
-            raise ErreurChrome('Dans Chrome : Affichage > Développeur > cocher « Autoriser JavaScript à partir des Apple Events », puis relancer.')
+            raise JsDesactive(erreur)
         raise ErreurChrome(erreur)
     return r.stdout.strip()
 
@@ -162,6 +169,58 @@ FENETRE_FERMEE = r'''(() => {
 })()'''
 
 
+def montrer_chrome(fenetre):
+    subprocess.run(['osascript', '-e', 'tell application "Google Chrome"\nset index of window id %s to 1\nactivate\nend tell' % fenetre],
+                   capture_output=True)
+
+
+def notifier(texte):
+    subprocess.run(['osascript', '-e', 'display notification %s with title "Annonces Facebook" sound name "Glass"' % json.dumps(texte)],
+                   capture_output=True)
+
+
+def js_actif(fenetre):
+    """Attend que Chrome accepte le JavaScript d'AppleScript (option cochée par Phil pendant l'attente)."""
+    signale = False
+    fin = time.time() + ATTENTE_PHIL
+    while True:
+        try:
+            js(fenetre, '"ok"')
+            if signale:
+                print('   Option activée : envoi repris.', flush=True)
+            return
+        except JsDesactive:
+            if time.time() > fin:
+                raise ErreurChrome('Option « Autoriser JavaScript à partir des Apple Events » toujours désactivée dans Chrome.')
+            if not signale:
+                signale = True
+                montrer_chrome(fenetre)
+                print('⏸ Chrome : Affichage > Développeur > cocher « Autoriser JavaScript à partir des Apple Events » (envoi en attente).', flush=True)
+                notifier('Chrome : cocher « Autoriser JavaScript à partir des Apple Events »')
+            time.sleep(3)
+
+
+def connecte(fenetre):
+    """Facebook demande la connexion : Chrome montré, attente que Phil se connecte, puis Chrome remasqué."""
+    print('⏸ Facebook demande la connexion dans Chrome (envoi en attente).', flush=True)
+    montrer_chrome(fenetre)
+    notifier('Se connecter à Facebook dans Chrome')
+    fin = time.time() + ATTENTE_PHIL
+    while time.time() < fin:
+        time.sleep(3)
+        try:
+            etat = js(fenetre, ETAT_PAGE)
+        except JsDesactive:
+            js_actif(fenetre)
+            continue
+        if etat and etat != 'missing value' and etat != 'connexion':
+            print('   Connecté : envoi repris.', flush=True)
+            time.sleep(3)
+            masquer_chrome()
+            return
+    raise ErreurChrome('Connexion à Facebook non faite dans Chrome.')
+
+
 def normal(t):
     return ' '.join(t.split())
 
@@ -173,15 +232,18 @@ def masquer_chrome():
 
 def ouvrir(fenetre, url):
     # Navigation par la page elle-même : Chrome reste masqué (« set URL » d'AppleScript le ramène au premier plan)
-    js(fenetre, 'location.href = %s; "ok"' % json.dumps(url))
-    time.sleep(1.5)
-    return attendre(fenetre, ETAT_PAGE, 20)
+    for _ in range(2):
+        js(fenetre, 'location.href = %s; "ok"' % json.dumps(url))
+        time.sleep(1.5)
+        etat = attendre(fenetre, ETAT_PAGE, 20)
+        if etat != 'connexion':
+            return etat
+        connecte(fenetre)
+    return etat
 
 
 def verifier(fenetre, g):
     etat = ouvrir(fenetre, g['url'])
-    if etat == 'connexion':
-        raise ErreurChrome('Chrome n’est pas connecté à Facebook : se connecter une fois dans Chrome (« Se souvenir de moi »), puis relancer.')
     resultat = 'introuvable' if etat == 'introuvable' else 'existant'
     rapporter(g['id'], 'verification', resultat)
     return resultat
@@ -190,8 +252,6 @@ def verifier(fenetre, g):
 def publier(fenetre, p):
     """Renvoie (statut, détail). Statut « ok » dès que « Publier » a été cliqué."""
     etat = ouvrir(fenetre, p['url'])
-    if etat == 'connexion':
-        raise ErreurChrome('Chrome n’est pas connecté à Facebook : se connecter une fois dans Chrome (« Se souvenir de moi »), puis relancer.')
     if etat != 'invite':
         time.sleep(2)
     if js(fenetre, CLIC_INVITE) != 'ok':
@@ -234,9 +294,13 @@ def main():
     fenetre = osa('fenetre')
     osa('ouvrir', fenetre, 'https://www.facebook.com/')   # seule ouverture par AppleScript, puis Chrome masqué
     time.sleep(2)
-    masquer_chrome()
     introuvables = set()
+    garder_fenetre = False
     try:
+        js_actif(fenetre)
+        if attendre(fenetre, ETAT_PAGE, 20) == 'connexion':
+            connecte(fenetre)
+        masquer_chrome()
         for i, g in enumerate(verifier_liste, 1):
             debut = time.time()
             r = verifier(fenetre, g)
@@ -253,12 +317,15 @@ def main():
                   f"{'publiée' if statut == 'ok' else 'ÉCHEC'}{' — ' + detail if detail else ''} ({time.time() - debut:.0f} s)", flush=True)
     except ErreurChrome as e:
         print(f'ARRÊT : {e}', flush=True)
+        garder_fenetre = True   # laissée ouverte (connexion ou réglage en cours)
+        montrer_chrome(fenetre)
         return 1
     finally:
-        try:
-            osa('fermer', fenetre)
-        except ErreurChrome:
-            pass
+        if not garder_fenetre:
+            try:
+                osa('fermer', fenetre)
+            except ErreurChrome:
+                pass
     return 0
 
 

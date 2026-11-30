@@ -38,9 +38,9 @@ JOURNAL="$(cd .. && pwd)/journaux/annonces-fb-envois.log"
 python3 -u "$DOSSIER/publier.py" | tee -a "$JOURNAL"
 CODE="${PIPESTATUS[0]}"
 
-# Chrome refermé s'il était fermé au départ, ou s'il ne reste aucune fenêtre ouverte
+# Chrome refermé (envoi mené à terme seulement) s'il était fermé au départ, ou s'il ne reste aucune fenêtre ouverte
 FENETRES=$(osascript -e 'tell application "Google Chrome" to count windows' 2>/dev/null)
-if [ "$CHROME_OUVERT_ICI" = "1" ] || [ "$FENETRES" = "0" ]; then
+if [ "$CODE" = "0" ] && { [ "$CHROME_OUVERT_ICI" = "1" ] || [ "$FENETRES" = "0" ]; }; then
   osascript -e 'quit app "Google Chrome"' >/dev/null 2>&1
 fi
 
