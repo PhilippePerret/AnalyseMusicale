@@ -14,9 +14,9 @@ APPLESCRIPT = '''
 on run argv
   set action to item 1 of argv
   tell application "Google Chrome"
-    if action is "fenetre" then
-      set w to make new window
-      return (id of w) as text
+    if action is "ids" then
+      set AppleScript's text item delimiters to ","
+      return (id of every window) as text
     end if
     set w to window id ((item 2 of argv) as integer)
     if action is "ouvrir" then
@@ -31,6 +31,10 @@ on run argv
   end tell
 end run
 '''
+
+
+# Profil Chrome utilisé, TOUJOURS le même : « Phil (Yahoo) » (option JavaScript cochée, session Facebook active)
+PROFIL_CHROME = 'Profile 18'
 
 
 class ErreurChrome(Exception):
@@ -52,6 +56,25 @@ def osa(*args):
             raise JsDesactive(erreur)
         raise ErreurChrome(erreur)
     return r.stdout.strip()
+
+
+def nouvelle_fenetre(url):
+    """Ouvre url dans une nouvelle fenêtre du profil PROFIL_CHROME ; renvoie l'id de cette fenêtre."""
+    def ids():
+        try:
+            return set(filter(None, osa('ids', '0').split(',')))
+        except ErreurChrome:
+            return set()
+    avant = ids()
+    subprocess.run(['open', '-na', 'Google Chrome', '--args', f'--profile-directory={PROFIL_CHROME}', '--new-window', url],
+                   capture_output=True)
+    fin = time.time() + 30
+    while time.time() < fin:
+        time.sleep(1)
+        nouvelles = ids() - avant
+        if nouvelles:
+            return nouvelles.pop()
+    raise ErreurChrome(f'Fenêtre Chrome (profil {PROFIL_CHROME}) non ouverte.')
 
 
 def js(fenetre, code):
@@ -291,8 +314,7 @@ def publier(fenetre, p):
 def main():
     travail = json.load(open(TRAVAIL))
     verifier_liste, publier_liste = travail.get('verifier', []), travail.get('publier', [])
-    fenetre = osa('fenetre')
-    osa('ouvrir', fenetre, 'https://www.facebook.com/')   # seule ouverture par AppleScript, puis Chrome masqué
+    fenetre = nouvelle_fenetre('https://www.facebook.com/')
     time.sleep(2)
     introuvables = set()
     garder_fenetre = False

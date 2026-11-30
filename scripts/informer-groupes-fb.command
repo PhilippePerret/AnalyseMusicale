@@ -21,13 +21,10 @@ if [ "$A_FAIRE" = "0" ]; then echo "Rien à envoyer aux groupes Facebook pour le
 printf '%s' "$TRAVAIL" > "$HOME/.cami/travail-fb.json"
 printf '%s' "$TRAVAIL" | python3 "$DOSSIER/liste.py"
 
-# Chrome ouvert (publier.py le pilote)
+# Chrome ouvert par publier.py, toujours dans le même profil (PROFIL_CHROME)
 CHROME_OUVERT_ICI=0
 if ! pgrep -xq "Google Chrome"; then
   CHROME_OUVERT_ICI=1
-  echo "Ouverture de Chrome…"
-  open -ga "Google Chrome"
-  sleep 3
 fi
 
 echo
