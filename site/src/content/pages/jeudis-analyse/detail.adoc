@@ -16,7 +16,7 @@ Ce sont des rendez-vous hebdomadaires, en visioconférence, permettant de décou
 ^| [.medium]#link:/jeudis-analyse/normaux/[Les jeudis « Normaux » +
 (détails)^]#
 ^| [.medium]#link:/jeudis-analyse/derniers[Les « derniers jeudis » du mois +
-(détails)^s]#
+(détails)^]#
 |====
 
 == C’est quand ?
