@@ -28,4 +28,4 @@ Bien à vous,
 L’administration de la CAMI
 {site}
 
-PS : Vous ne pouvez pas participer à cet évènement ? Pas de problème, vous pourrez revoir la vidéo de cet évènement en consultant : {site}/jeudis-analyse/
+PS : Vous ne pouvez pas participer à cet évènement ? Pas de problème, vous pourrez revoir sa vidéo en consultant : {site}/jeudis-analyse/

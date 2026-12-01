@@ -8,8 +8,6 @@ Vous êtes désormais inscrit[|e] comme élève des cours d’analyse musicale d
 Votre calendrier de cours se trouve à l’adresse :
 {site}/cours/student/
 
-Vous y trouverez vos cours, vous pourrez y placer les cours qui vous sont accordés et demander un cours sur un créneau libre.
-
 {if lien-mot-de-passe}
 Pour accéder à votre calendrier, choisissez d’abord votre mot de passe en cliquant sur ce lien :
 {lien-mot-de-passe}

@@ -11,6 +11,14 @@ link:/contact/?objet=jeudis[→ formulaire de contact^]
 
 Ce sont des rendez-vous hebdomadaires, en visioconférence, permettant de découvrir par l’**analyse musicale** les pièces du répertoire ou la musique en général.
 
+[cols="1,1"]
+|====
+^| [.medium]#link:/jeudis-analyse/normaux/[Les jeudis « Normaux » +
+(détails)^]#
+^| [.medium]#link:/jeudis-analyse/derniers[Les « derniers jeudis » du mois +
+(détails)^s]#
+|====
+
 == C’est quand ?
 
 C’est simple : **tous les jeudis du mois de 19 heures à 22 heures.** (sauf horaires modifiés ponctuellement, à surveiller dans le link:/jeudis-analyse/[le calendrier des Jeudis^]).
@@ -67,37 +75,22 @@ D’abord, sachez que vous pouvez rejoindre ces analyses quand vous le voulez en
 
 __Précisons avant de commencer que le challenge, pour Philippe, l’hôte de ces sessions, est d’aborder des pièces qu’il connait peut-être mais qu’il n’a jamais eu l'occasion d'analyser.__
 
-Il existe deux types de rendez-vous très différents : 
-
-* Les <<trois-premiers, **trois premiers jeudis du mois**>>,
-* Le <<dernier-jeudi, **dernier jeudi du mois**>>.
+Ces « Jeudis de l'analyse » présentent deux types de rendez-vous très différents, les __trois premiers jeudis du mois__ et les __derniers jeudis du mois__.
 
 [[trois-premiers]]
-=== Les trois premiers jeudi du mois ===
+=== Les trois premiers jeudis du mois ===
 
-* Vous rejoignez, si possible dix minutes avant le début, la salle de Direct YouTube depuis le link:/jeudis-analyse/[calendrier des Jeudis^].
-* Dès l’heure de début fixée, Philippe procède à la **présentation rapide la pièce**. On aborde tout de suite la partition.
-* Philippe regarde la pièce qu’il découvre, de façon générale, pour en dégager, justement,les **généralités** (compositeur, genre, date, tonalités, parties visibles, points remarquables, etc.), le maximum d’informations.
-* Puis vient le gros de l’analyse : **le chiffrage de la partition**. Le plus rapidement possible, Philippe (ou l’analyste) donne le nom et le chiffrage de tous les accords, identifie les notes, les modulations, les cadences^*^.
-* Les directs YouTube ne permettant pas d'intervenir oralement, si vous désirez poser une question, vous devez le faire dans le chat. Philippe le guettant du coin de l'œil, il devrait répondre assez rapidement à votre demande.
-* Ensuite, sur la base de ce chiffrage, on peut commencer la **recherche de la forme**, en identifiant les parties.
-* Au cours de ce travail, on fait aussi une **analyse mélodique succincte** mais qui aidera à comprendre comment la pièce est construite.
-* Une fois les éléments principaux dégagés, une fois la forme établie, une **conclusion** achèvera le travail d’analyse et la session. Cette conclusion peut essayer de proposer une __thèse__ qu'il serait intéressant de développer dans un mémoire par exemple.
-* En espérant, chaque fois, pouvoir aller au bout de la partition avant la fin de la session afin qu'il y reste **un temps consacré aux questions**.
-* Le direct s'achèvera par un temps consacré aux questions. N'hésitez pas à mettre les vôtres de côté, lorsqu'elles ne concernent pas un point particulier, pour les soumettre pendant ce temps.
+Les __jeudis normaux du mois__ se déroulent sur YouTube, en direct et permettent de suivre, en simple spectatrice ou spectateur, l'analyse musicale d'une pièce depuis le tout début. 
 
-^*^ _Les analyses sont menées sur la link:/table-analyse/[Table d’analyse^], application conçue par Philippe Perret, que vous pouvez découvrir et télécharger sur sa page._
+link:/jeudis-analyse/normaux[En savoir plus →]
 
-Notez que si c'est vraiment une pratique active que vous recherchez, Philippe donne link:/cours/[des cours d'analyse musicale] en solo ou en binôme où là, au contraire, c'est vous qui faites tout le travail, accompagné(e) — toujours avec bienveillance —, en partant de votre niveau musical actuel, quel qu'il soit.
 
 [[dernier-jeudi]]
 === Le dernier jeudi du mois ===
 
-Ce dernier jeudi se déroule via Zoom, pour permettre une interactivité plus grande entre les participants. L'objectif ici n'est pas de réaliser l'analyse le plus rapidement possible mais de participer et surtout de s'interroger sur les indications de l'hôte des lieux.
+Ces __derniers jeudis du mois__ se déroulent via Zoom (voir le lien dans le calendrier) et permettent donc une plus grande interactivité, chacun et chacune peut participer à l'analyse qu'effectuer le maitre des lieux. 
 
-La pièce analysée, ici, sera choisie en priorité par un ou une participante, mais **ne sera fournie à Philippe qu'au tout dernier moment**, par le biais du chat. N'hésitez pas à link:/contact/[signaler que vous voulez proposer une pièce^], sans en révéler le titre, bien entendu, en indiquant pour quel jeudi vous comptez la proposer.
-
-En conclusion, ces derniers jeudis du mois sont plus informels et conviviaux, mais devraient être tout aussi instructifs.
+link:/jeudis-analyse/derniers[En savoir plus →].
 
 == Quelles conditions ?
 

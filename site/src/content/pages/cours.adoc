@@ -7,14 +7,17 @@
 Contact, renseignements et inscription +
 link:/contact/?objet=cours[→ formulaire de contact]
 
+link:/pedagogue/[Philippe Perret] donne des cours d'analyse musicale pour tout niveau, à distance, à horaires souples.
+
 La CLASSE D’ANALYSE MUSICALE de Philippe Perret, c’est…
 
 [square]
 * Un apprentissage fondé sur la pratique concrète et dynamique de l’analyse.
-* Une alternance de pièces imposées (pour proposer une progression harmonieuse) et des œuvres choisies par celui ou celle qui apprend.
-* Des cours individualisés ou en binôme, n’importe où, n’importe quand (type Zoom, Meet ou autre logiciel de visioconférence).
+* Un apprentissage à distance, par visioconférence (Zoom).
+* Une alternance d'œuvres choisies par celui ou celle qui apprend et de pièces imposées (pour proposer une progression harmonieuse, et seulement celui ou celle qui apprend le demande).
+* Des cours individualisés ou en binôme, n’importe où, n’importe quand.
 * Un apprentissage qui s'adapte et part de votre niveau musical actuel, quel qu'il soit, aussi basique soit-il (on peut ne partir de rien, même d'une capacité de lecteur ou de lectrice faible).
-* Un apprentissage stimulant qui s'adapte à votre rythme, bienveillant et sans pression.
+* Un apprentissage stimulant, bienveillant et sans pression, qui s'adapte à votre rythme.
 
 [.clear.text-center]
 --

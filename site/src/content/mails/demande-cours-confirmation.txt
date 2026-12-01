@@ -3,13 +3,13 @@
 Objet : CAMI • Confirmez votre demande de cours
 Bonjour {nom},
 
-Merci pour votre demande de cours d’analyse musicale.
+Merci de votre demande de cours d’analyse musicale.
 
 Pour confirmer votre adresse, cliquez sur ce lien :
 
 {lien}
 
-Votre demande me sera transmise seulement après ce clic de confirmation.
+Votre demande me sera transmise seulement après cette confirmation.
 
 Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message.
 

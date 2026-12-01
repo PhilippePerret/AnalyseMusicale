@@ -5,20 +5,20 @@
 Objet : 🎼 Analyses musicales — Prochaine session Zoom
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
-Ce message pour vous avertir que la prochaine session d’analyses musicales improvisées aura lieu sur Zoom le {date} de {debut} à {fin}.
+Ce message pour vous avertir que la prochaine session des analyses musicales improvisées aura lieu le {date} de {debut} à {fin}, par Zoom.
 
 Pour obtenir le lien Zoom, cliquez sur « J’assisterai à cette session » dans le Calendrier des Jeudis de l’analyse :
 {site}/jeudis-analyse/
 
-Pour avoir tous les renseignements sur ces sessions, vous pouvez consulter cette page :
+Pour avoir tous les renseignements sur ces sessions, consultez cette page :
 {site}/jeudis-analyse/detail/
 
 {if refus-session}
-Si vous ne voulez plus recevoir d’alerte pour cette session, cliquez sur ce lien :
+Ne plus recevoir d’alerte pour cette session :
 {refus-session}
 
 {/if refus-session}
-Si vous ne voulez plus jamais recevoir d’alerte pour les « Jeudis de l’analyse », vous pouvez cliquer sur ce lien :
+Ne plus jamais recevoir d’alerte pour les « Jeudis de l’analyse » :
 {refus-tout}
 
 Merci de votre attention, en espérant vous compter parmi les participant[|e]s de ce rendez-vous hebdomadaire.
@@ -27,3 +27,5 @@ Bien à vous,
 
 L’administration de la CAMI
 {site}
+
+PS : Vous ne pouvez pas participer à cet évènement ? Pas de problème, vous pourrez revoir sa vidéo en consultant : {site}/jeudis-analyse/

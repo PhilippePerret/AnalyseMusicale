@@ -3,5 +3,14 @@
 :description: Les derniers jeudis du mois des Jeudis de l’analyse : proposer une partition à analyser, même à la dernière minute.
 :objet-contact: jeudis
 
-link:/jeudis-analyse/[← Le calendrier des Jeudis]
+link:/jeudis-analyse/detail/[← Détail des Jeudis]
 
+Chaque dernier jeudi du mois, une session spéciales des « Jeudis de l'analyse » est proposée pour **aborder l'analyse musicale de façon plus interactive**. Contrairement aux link:/jeudis-analyse/normaux/[sessions normales], ici, on __partage__ l'analyse de la pièce.
+
+À ces derniers jeudis du mois, chacun et chacune peut **participer activement, oralement, sur la partition proposée**. Chacun et chacune peut également poser toutes les questions en direct, pour mieux comprendre et suivre l'analyse.
+
+Concernant **la partition proposée**, elle provient en priorité d'un participant ou d'une participante et elle est, dans le meilleur des cas, transmise au dernier moment à link:/pedagogue/[Philippe Perret].
+
+|====
+| Bien entendu, si vous recherchez une approche encore plus active de l'analyse, vous pouvez suivre en distantiel link:/cours/[les cours de Philippe Perret], en solo ou en binôme.
+|====
