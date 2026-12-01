@@ -10,6 +10,7 @@ const pages = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
+    titreHtml: z.string(),
     sousTitre: z.string().optional(),
     bande: z.string().optional(),
     objetContact: z.enum(['renseignements', 'jeudis', 'cours']).default('renseignements'),

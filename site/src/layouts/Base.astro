@@ -8,7 +8,8 @@ import { marqueCami, type ObjetContact } from '../lib/site';
 interface Props {
   title: string;          // Titre de l'onglet
   heading?: string;       // Grand titre vert en tête de page
-  sousTitre?: string;     // Ligne sous le grand titre (attribut :sous-titre: des pages AsciiDoc)
+  headingHtml?: string;   // Grand titre déjà mis en forme (HTML, pages AsciiDoc) ; remplace heading à l'affichage
+  sousTitre?: string;     // Ligne sous le grand titre, en HTML (attribut :sous-titre: des pages AsciiDoc)
   bande?: string;         // Texte de la bande grise (HTML autorisé)
   description?: string;
   objetContact?: ObjetContact;
@@ -17,7 +18,7 @@ interface Props {
   liensAdmin?: (readonly [string, string])[];   // liens en haut à droite de la page, montrés à l'administrateur seul
 }
 
-const { title, heading, sousTitre, bande, description, objetContact = 'renseignements', piedDePage = true, indexer = true, liensAdmin } = Astro.props;
+const { title, heading, headingHtml, sousTitre, bande, description, objetContact = 'renseignements', piedDePage = true, indexer = true, liensAdmin } = Astro.props;
 // Menu de l'en-tête : les blocs de la page d'accueil
 const MENU = [
   ['/jeudis-analyse/', 'Jeudis de l’analyse'],
@@ -62,8 +63,8 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
         {liensAdmin.map(([href, texte]) => <a href={href}>{texte}</a>)}
       </nav>
     )}
-    {heading && <h1 class="row titre-page" set:html={marqueCami(heading.replace(/&/g, '&amp;').replace(/</g, '&lt;'))} />}
-    {sousTitre && <p class="row sous-titre-page">{sousTitre}</p>}
+    {heading && <h1 class="row titre-page" set:html={headingHtml ?? marqueCami(heading.replace(/&/g, '&amp;').replace(/</g, '&lt;'))} />}
+    {sousTitre && <p class="row sous-titre-page" set:html={sousTitre} />}
     {bande && <div class="row bande-grise" set:html={bande} />}
     <slot />
   </main>

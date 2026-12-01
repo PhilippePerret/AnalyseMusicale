@@ -82,7 +82,7 @@ test('les pages Jeudis et Cours préremplissent l’objet du contact', () => {
 
 test('le contenu AsciiDoc est converti (sous-dossier compris)', () => {
   const html = readFileSync(resolveLocal('/jeudis-analyse/detail/'), 'utf-8');
-  assert.match(html, /<h1 class="row titre-page">Les Jeudis de l’Analyse \(musicale\)<\/h1>/);
+  assert.match(html, /<h1 class="row titre-page">Les Jeudis de l’Analyse <em>musicale<\/em><\/h1>/);
   assert.match(html, /<h2 id="[^"]*">C’est quand \?<\/h2>/);
   assert.doesNotMatch(html, /^== /m);
 });
@@ -213,4 +213,16 @@ test('pages /jeudis-analyse/derniers/ et /jeudis-analyse/normaux/ : titre et sou
     assert.match(html, /<h1 class="row titre-page"[^>]*>Les Jeudis de l’Analyse<\/h1>\s*<p class="row sous-titre-page[^"]*"[^>]*>([^<]*)<\/p>/, page);
     assert.ok(html.includes(`>${sousTitre}</p>`), page);
   }
+});
+
+test('pages AsciiDoc : italique et gras traités dans le titre et le sous-titre', async () => {
+  const { load, convert } = await import('@asciidoctor/core');
+  const doc = await load('= Titre __ital__ et **gras**\n:sous-titre: Sous-titre __ital__ et **gras**\n\nTexte.', { safe: 'safe' });
+  assert.equal(doc.getDocumentTitle(), 'Titre <em>ital</em> et <strong>gras</strong>');
+  assert.equal(await convert(doc.getAttribute('sous-titre'), { doctype: 'inline' }), 'Sous-titre <em>ital</em> et <strong>gras</strong>');
+  const loader = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'asciidoc-loader.ts'), 'utf-8');
+  assert.match(loader, /titreHtml: marqueCami\(\(doc\.getDocumentTitle\(\)/);
+  assert.match(loader, /sousTitre: attrs\['sous-titre'\] && marqueCami\(\(await convert\(attrs\['sous-titre'\]/);
+  const html = readFileSync(resolveLocal('/jeudis-analyse/detail/'), 'utf-8');
+  assert.match(html, /<h1 class="row titre-page">[^<]*<em>musicale<\/em><\/h1>/);
 });

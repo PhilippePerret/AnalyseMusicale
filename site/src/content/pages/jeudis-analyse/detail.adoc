@@ -1,4 +1,4 @@
-= Les Jeudis de l’Analyse (musicale) =
+= Les Jeudis de l’Analyse __musicale__ =
 :description: Les Jeudis de l’analyse : rendez-vous hebdomadaires en visioconférence pour découvrir et approfondir la pratique de l’analyse musicale.
 :objet-contact: jeudis
 :bande: Espace virtuel de la Classe d’Analyse Musicale (CAMI) de Philippe PERRET.
@@ -13,29 +13,29 @@ Ce sont des rendez-vous hebdomadaires, en visioconférence, permettant de décou
 
 == C’est quand ?
 
-C’est simple : **tous les jeudis du mois de 19 heures à 22 heures.**
+C’est simple : **tous les jeudis du mois de 19 heures à 22 heures.** (sauf horaires modifiés ponctuellement, à surveiller dans le link:/jeudis-analyse/[le calendrier des Jeudis^]).
 
 == C’est où ?
 
-Ces __Jeudis de l’analyse__ se déroulent en direct sur YouTube. Chaque séance possède son propre espace et son propre programme que vous pouvez trouver dans link:/jeudis-analyse/[le calendrier des Jeudis^].
+Ces __Jeudis de l’analyse__ se déroulent en direct sur YouTube ou sur Zoom le dernier Jeudi du mois. Chaque séance possède son propre espace et son propre programme que vous pouvez trouver dans link:/jeudis-analyse/[le calendrier des Jeudis^].
 
 == Pour qui ?
 
-Ces sessions en direct sont destinées et accessibles à **toute personne sachant au moins lire une partition**. C’est vraiment la seule condition un peu incontournable (et encore…) pour être en mesure de les suivre.
+Ces sessions en direct sont destinées et accessibles à **toute personne sachant au moins lire une partition**. C’est vraiment la seule condition un peu incontournable (et encore…) pour profiter de ces analyses.
 
 Un rudiment de théorie est un atout certain, comme la connaissance des accords, des gammes, des cadences et autres éléments de solfège. N'hésitez pas à consulter les link:/ressources/[ressources^] que Philippe Perret recommande pour se former.
 
-Cependant, les analyses étant menées exclusivement, dans un premier temps, par link:/pedagogue/[Philippe Perret^] lui-même, l’hôte de ces lieux, il est possible qu’il faille s'accrocher pour suivre… ou pas. Rassurez-vous : ces réunions étant enregistrées, vous pouvez y revenir quand bon vous semble pour les suivre à votre tempo.
+Cependant, les trois premières analyses du mois étant menées exclusivement par link:/pedagogue/[Philippe Perret^], l’hôte de ces lieux, il est possible qu’il faille s'accrocher un peu pour suivre… (ou pas, si votre niveau est supérieur au sien). Rassurez-vous : ces réunions étant enregistrées, vous pouvez y revenir quand bon vous semble, sur la https://www.youtube.com/@philperret[chaine Youtube de Philipe^] pour les suivre à votre tempo.
 
-NOTE: Bien entendu, si vous voulez augmenter vos compétences musicales en stimulant votre capacité à lire et à analiser, en plus des ressources recommandées, link:/pedagogue/[Philippe Perret^] propose des link:/cours/[cours d'analyse musicale^] en solo ou en binôme.
+NOTE: Bien entendu, si vous voulez augmenter vos compétences musicales en stimulant votre capacité à lire et à analiser, en plus des ressources recommandées, link:/pedagogue/[Philippe Perret^] propose des link:/cours/[cours d'analyse musicale^] en solo ou en binôme où vous n'êtes plus spectatrice ou spectateur mais pleinement actrice ou acteur de l'analyse.
 
 == Pour quoi ?
 
 Le but caché de ces __jeudis de l’analyse__ vise en premier lieu à faire découvrir **l’immense intérêt de l’analyse musicale dans le quotidien du musicien ou de la musicienne**.
 
-Car dans son approche, Philippe Perret n’a jamais appréhendé l’analyse musicale __comme une fin en soi__ mais bien plutôt comme un moyen incontournable de devenir un meilleur musicien, une meilleure musicienne qui non seulement comprend les pièces plus en profondeur, sait mieux les lire, mais parvient aussi à les apprendre plus vite et plus durablement et, surtout, sait mieux les jouer, les interpréter. 
+Car dans son approche, Philippe Perret n’a jamais appréhendé l’analyse musicale __comme une fin en soi__ mais bien plutôt comme un moyen naturel de devenir un meilleur musicien, une meilleure musicienne qui non seulement comprend les pièces plus en profondeur, sait mieux les lire, mais parvient aussi à les apprendre plus vite et plus durablement et, surtout, sait mieux les jouer, les interpréter. 
 
-**__Démocratiser__ l’analyse musicale**, discipline qui effraie encore beaucoup trop de musiciens et de musiciennes, est aussi un but affirmé.
+**__Démocratiser__ l’analyse musicale**, discipline qui effraie encore trop de musiciens et de musiciennes, est aussi un but affirmé.
 
 Un troisième but de ces réunions vise bien sûr à partager des approches et des compréhensions de la musique, dans toutes leurs diversités et leurs variétés, loin de tout dogmatisme ou tout formalisme.
 
@@ -55,20 +55,29 @@ Pour résumer, voici la liste des buts vers lesquels tendent ces __Jeudis de l�
 
 Les pièces seront principalement choisies **dans le répertoire classique**. Le piano sera mis à l’honneur pour la grande diversité de son répertoire, sa lecture plus facile (plus facile qu’un quatuor à cordes par exemple), sa simplicité (seulement deux portées simultanées) qui offre pourtant une densité d’écriture, une variété de dispositifs et un ambitus élevé (plus de huit octaves, une écriture qui peut être parfois __orchestrale__).
 
-Néanmoins seront abordées régulièrement des pièces d’autres instruments, proposées par exemple par les participants. N'hésitez surtout pas à link:/contact/[proposer des pièces à étudier].
+Néanmoins seront abordées régulièrement des pièces d’autres instruments, proposées en priorité par les participants. N'hésitez surtout pas à link:/contact/[proposer des pièces à étudier].
 
-Chaque année, **un compositeur sera mis à l’honneur**, en fonction de la relation qu’il entretient avec l’année en question. Par exemple, 2027 fêtant les 200 ans de la mort de BEETHOVEN, c’est lui qui sera mis à l’honneur. 2028 fêtant les 200 ans du décès de SCHUBERT, c’est lui qui sera mis à l’honneur, etc.
+Les deux types de jeudi (cf. ci-dessous) impliquent deux types de pièces : les pièces du compositeurs mis à l'honneur pour l'année et les pièces variées du <<dernier-jeudi, dernier jeudi du mois>>. 
+
+Chaque année, **un compositeur sera mis à l’honneur**, en fonction de la relation qu’il entretient avec l’année en question. En 2027 seront fêtés les 200 ans de la disparition de BEETHOVEN, c’est donc lui qui sera mis à l’honneur avec l'**étude intégrale de tous les premiers mouvements de ses 32 sonates pour piano**. 2028 fêtant les 200 ans du décès de SCHUBERT, c’est lui qui sera mis à l’honneur, etc. — rassurez-vous, il ne sera pas nécessaire d'attendre 2050 ou 2085 pour avoir une année « Bach ».
 
 == Comment ça se passe concrètement ? ==
 
 D’abord, sachez que vous pouvez rejoindre ces analyses quand vous le voulez en cours de séance — les retards ne pénalisent que vous (même pas : vous pourrez revoir le début quand vous le voudrez). Vous pouvez les prendre en cours de route si vous n’avez pas d’autres solutions. Mais si vous êtes là depuis le départ, voici le déroulé type.
 
-__Précisons avant de commencer que le challenge, pour Philippe, l’hôte et principal acteur de ces sessions (ou l’analyste qui se sera proposé peut-être), est d’aborder une pièce qu’il connait d’oreille (ou de lecture) mais qu’il n’a jamais analysée auparavant.__
+__Précisons avant de commencer que le challenge, pour Philippe, l’hôte de ces sessions, est d’aborder des pièces qu’il connait peut-être mais qu’il n’a jamais eu l'occasion d'analyser.__
 
+Il existe deux types de rendez-vous très différents : 
+
+* Les <<trois-premiers, **trois premiers jeudis du mois**>>,
+* Le <<dernier-jeudi, **dernier jeudi du mois**>>.
+
+[[trois-premiers]]
+=== Les trois premiers jeudi du mois ===
 
 * Vous rejoignez, si possible dix minutes avant le début, la salle de Direct YouTube depuis le link:/jeudis-analyse/[calendrier des Jeudis^].
-* Dès l’heure de début fixée, Philippe (ou l’analyste volontaire) procède à la **présentation rapide la pièce**. On aborde tout de suite la partition.
-* Philippe (ou l’analyste volontaire) regarde la pièce qu’il découvre, de façon générale, pour en dégager, justement,les **généralités** (compositeur, genre, date, tonalités, parties visibles, points remarquables, etc.), le maximum d’informations.
+* Dès l’heure de début fixée, Philippe procède à la **présentation rapide la pièce**. On aborde tout de suite la partition.
+* Philippe regarde la pièce qu’il découvre, de façon générale, pour en dégager, justement,les **généralités** (compositeur, genre, date, tonalités, parties visibles, points remarquables, etc.), le maximum d’informations.
 * Puis vient le gros de l’analyse : **le chiffrage de la partition**. Le plus rapidement possible, Philippe (ou l’analyste) donne le nom et le chiffrage de tous les accords, identifie les notes, les modulations, les cadences^*^.
 * Les directs YouTube ne permettant pas d'intervenir oralement, si vous désirez poser une question, vous devez le faire dans le chat. Philippe le guettant du coin de l'œil, il devrait répondre assez rapidement à votre demande.
 * Ensuite, sur la base de ce chiffrage, on peut commencer la **recherche de la forme**, en identifiant les parties.
@@ -79,13 +88,20 @@ __Précisons avant de commencer que le challenge, pour Philippe, l’hôte et pr
 
 ^*^ _Les analyses sont menées sur la link:/table-analyse/[Table d’analyse^], application conçue par Philippe Perret, que vous pouvez découvrir et télécharger sur sa page._
 
-Vous noterez, donc, que pour le moment on peut __assister__ à ces sessions, mais pas vraiment __participer activement__, si ce n'est par le chat.
+Notez que si c'est vraiment une pratique active que vous recherchez, Philippe donne link:/cours/[des cours d'analyse musicale] en solo ou en binôme où là, au contraire, c'est vous qui faites tout le travail, accompagné(e) — toujours avec bienveillance —, en partant de votre niveau musical actuel, quel qu'il soit.
 
-Notez que si c'est vraiment une pratique active que vous recherchez, Philippe donne link:/cours/[des cours d'analyse musicale] en solo ou en binôme où là, au contraire, c'est vous qui faites tout le travail, accompagné(e) — avec bienveillance toujours — par Philippe Perret, en commençant depuis votre niveau actuel, quel qu'il soit.
+[[dernier-jeudi]]
+=== Le dernier jeudi du mois ===
+
+Ce dernier jeudi se déroule via Zoom, pour permettre une interactivité plus grande entre les participants. L'objectif ici n'est pas de réaliser l'analyse le plus rapidement possible mais de participer et surtout de s'interroger sur les indications de l'hôte des lieux.
+
+La pièce analysée, ici, sera choisie en priorité par un ou une participante, mais **ne sera fournie à Philippe qu'au tout dernier moment**, par le biais du chat. N'hésitez pas à link:/contact/[signaler que vous voulez proposer une pièce^], sans en révéler le titre, bien entendu, en indiquant pour quel jeudi vous comptez la proposer.
+
+En conclusion, ces derniers jeudis du mois sont plus informels et conviviaux, mais devraient être tout aussi instructifs.
 
 == Quelles conditions ?
 
-Pour revenir à ces __Jeudis de l'analyse__, il n’y a aucune condition à la participation à ces rendez-vous hebdomadaires, ni financière, ni de diplôme ou de formation. L’entrée est libre et gratuite pour tout un chacun, et ce quel que soit le nombre de séances auxquelles vous participeriez.
+Il n’y a aucune condition à la participation à ces rendez-vous hebdomadaires, ni financière, ni de diplôme ou de formation. L’entrée est libre et gratuite pour tout un chacun, et ce quel que soit le nombre de séances auxquelles vous participez.
 
 == Par qui ? ==
 
@@ -93,4 +109,6 @@ Pour savoir qui est Philippe Perret, hôte de ces lieux, analyste passionné et 
 
 == Intéressé, intéressée ? ==
 
-Ces séances des « Jeudis de l’analyse » vous tentent ? Vous pouvez voir link:/jeudis-analyse/[les prochaines séances] (qui décrivent leur contenu). Vous voulez les voir un peu plus concrètement ? Rien de plus simple que de voir à quoi elles ressemblent en consultant les link:/jeudis-analyse/[directs précédents]. Vous voulez en savoir plus ? Posez vos questions en utilisant le link:/contact/?objet=jeudis[formulaire de contact].
+Ces séances des « Jeudis de l’analyse » vous tentent ? Vous pouvez voir link:/jeudis-analyse/[les prochaines séances] (qui décrivent leur contenu) et même dire que vous y participerez. Vous voulez les voir un peu plus concrètement ? Rien de plus simple que de voir à quoi elles ressemblent en consultant les link:/jeudis-analyse/[directs précédents].
+
+Vous voulez en savoir plus encore ? Posez vos questions en utilisant le link:/contact/?objet=jeudis[formulaire de contact].

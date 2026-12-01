@@ -32,7 +32,9 @@ export function asciidocLoader({ base }: { base: string }): Loader {
           data: {
             title: (doc.getDocumentTitle({ sanitize: true }) as string | null) ?? id,
             description: attrs['description'],
-            sousTitre: attrs['sous-titre'],
+            // Titre et sous-titre mis en forme (italique, gras…) pour l'affichage en tête de page
+            titreHtml: marqueCami((doc.getDocumentTitle() as string | undefined) ?? id),
+            sousTitre: attrs['sous-titre'] && marqueCami((await convert(attrs['sous-titre'], { doctype: 'inline' })) as string),
             objetContact: attrs['objet-contact'],
             bande: attrs['bande'] && marqueCami((await convert(attrs['bande'], { doctype: 'inline' })) as string),
           },
