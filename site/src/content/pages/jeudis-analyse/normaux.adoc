@@ -7,14 +7,14 @@ link:/jeudis-analyse/detail/[← Détail des Jeudis]
 
 
 * Vous rejoignez, si possible dix minutes avant le début, la salle de Direct YouTube depuis le link:/jeudis-analyse/[calendrier des Jeudis^].
-* Dès l’heure de début fixée, Philippe procède à la **présentation rapide la pièce**. On aborde tout de suite la partition.
+* Dès l’heure de début fixée, Philippe procède à la **présentation rapide de la pièce**. On aborde tout de suite la partition.
 * Philippe regarde la pièce (qu’il analyse toujours pour la première fois) pour en dégager les **généralités** (on procède toujours __du général au particulier__).
 * Puis vient le gros de l’analyse : **le chiffrage de la partition**. Le plus rapidement possible, Philippe donne le nom et le chiffrage de tous les accords, identifie les notes étrangères, les modulations, les cadences^*^.
-* Les directs YouTube ne permettant pas d'intervenir oralement, vous pouvez transmettre vos questions ou vos commentaire via le chat. Philippe le guettant du coin de l'œil, il devrait répondre assez rapidement à votre demande.
+* Les directs YouTube ne permettant pas d'intervenir oralement, vous pouvez transmettre vos questions ou vos commentaires via le chat. Philippe le guettant du coin de l'œil, il devrait répondre assez rapidement à votre demande.
 * Ensuite, sur la base de ce chiffrage, on peut commencer la **recherche de la forme**, en identifiant les parties.
 * Au cours de ce travail, Philippe se livre aussi une **analyse mélodique**. Elle est succincte mais aide à mieux comprendre comment la pièce est construite ainsi que les choix du compositeur.
 * Une fois les éléments principaux dégagés, une fois la forme établie, une **conclusion** achève le travail d’analyse et la session. Cette conclusion peut essayer de proposer une __thèse__ qu'il serait intéressant de développer dans un mémoire par exemple.
-* En espérant, chaque fois, pouvoir aller au bout de la partition avant la fin de la session afin qu'il y reste **un temps consacré aux questions**.
+* En espérant, chaque fois, pouvoir aller au bout de la partition avant la fin de la session afin qu'**un temps puisse être consacré aux questions**.
 
 ^*^ _Les analyses sont menées sur la link:/table-analyse/[Table d’analyse^], application conçue par Philippe Perret (et codée par Claude-code), que vous pouvez découvrir et télécharger sur sa page._
 

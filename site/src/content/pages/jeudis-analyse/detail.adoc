@@ -7,7 +7,7 @@
 Contact et renseignements +
 link:/contact/?objet=jeudis[→ formulaire de contact^]
 
-== Les _**jeudis de l’analyse**_, qu’est-ce que c’est ? ==
+== Les _**Jeudis de l’analyse**_, qu’est-ce que c’est ? ==
 
 Ce sont des rendez-vous hebdomadaires, en visioconférence, permettant de découvrir par l’**analyse musicale** les pièces du répertoire ou la musique en général.
 
@@ -21,11 +21,11 @@ Ce sont des rendez-vous hebdomadaires, en visioconférence, permettant de décou
 
 == C’est quand ?
 
-C’est simple : **tous les jeudis du mois de 19 heures à 22 heures.** (sauf horaires modifiés ponctuellement, à surveiller dans le link:/jeudis-analyse/[le calendrier des Jeudis^]).
+C’est simple : **tous les jeudis du mois de 19 heures à 22 heures** (sauf horaires modifiés ponctuellement, à surveiller dans le link:/jeudis-analyse/[calendrier des Jeudis^]).
 
 == C’est où ?
 
-Ces __Jeudis de l’analyse__ se déroulent en direct sur YouTube ou sur Zoom le dernier Jeudi du mois. Chaque séance possède son propre espace et son propre programme que vous pouvez trouver dans link:/jeudis-analyse/[le calendrier des Jeudis^].
+Ces __Jeudis de l’analyse__ se déroulent en direct sur YouTube ou sur Zoom le dernier jeudi du mois. Chaque séance possède son propre espace et son propre programme que vous pouvez trouver dans link:/jeudis-analyse/[le calendrier des Jeudis^].
 
 == Pour qui ?
 
@@ -35,7 +35,7 @@ Un rudiment de théorie est un atout certain, comme la connaissance des accords,
 
 Cependant, les trois premières analyses du mois étant menées exclusivement par link:/pedagogue/[Philippe Perret^], l’hôte de ces lieux, il est possible qu’il faille s'accrocher un peu pour suivre… (ou pas, si votre niveau est supérieur au sien). Rassurez-vous : ces réunions étant enregistrées, vous pouvez y revenir quand bon vous semble, sur la https://www.youtube.com/@philperret[chaine Youtube de Philipe^] pour les suivre à votre tempo.
 
-NOTE: Bien entendu, si vous voulez augmenter vos compétences musicales en stimulant votre capacité à lire et à analiser, en plus des ressources recommandées, link:/pedagogue/[Philippe Perret^] propose des link:/cours/[cours d'analyse musicale^] en solo ou en binôme où vous n'êtes plus spectatrice ou spectateur mais pleinement actrice ou acteur de l'analyse.
+NOTE: Bien entendu, si vous voulez augmenter vos compétences musicales en stimulant votre capacité à lire et à analyser, en plus des ressources recommandées, link:/pedagogue/[Philippe Perret^] propose des link:/cours/[cours d'analyse musicale^] en solo ou en binôme où vous n'êtes plus spectatrice ou spectateur mais pleinement actrice ou acteur de l'analyse.
 
 == Pour quoi ?
 
@@ -65,7 +65,7 @@ Les pièces seront principalement choisies **dans le répertoire classique**. Le
 
 Néanmoins seront abordées régulièrement des pièces d’autres instruments, proposées en priorité par les participants. N'hésitez surtout pas à link:/contact/[proposer des pièces à étudier].
 
-Les deux types de jeudi (cf. ci-dessous) impliquent deux types de pièces : les pièces du compositeurs mis à l'honneur pour l'année et les pièces variées du <<dernier-jeudi, dernier jeudi du mois>>. 
+Les deux types de jeudi (cf. ci-dessous) impliquent deux types de pièces : les pièces du compositeur mis à l'honneur pour l'année et les pièces variées du <<dernier-jeudi, dernier jeudi du mois>>. 
 
 Chaque année, **un compositeur sera mis à l’honneur**, en fonction de la relation qu’il entretient avec l’année en question. En 2027 seront fêtés les 200 ans de la disparition de BEETHOVEN, c’est donc lui qui sera mis à l’honneur avec l'**étude intégrale de tous les premiers mouvements de ses 32 sonates pour piano**. 2028 fêtant les 200 ans du décès de SCHUBERT, c’est lui qui sera mis à l’honneur, etc. — rassurez-vous, il ne sera pas nécessaire d'attendre 2050 ou 2085 pour avoir une année « Bach ».
 
@@ -88,7 +88,7 @@ link:/jeudis-analyse/normaux[En savoir plus →]
 [[dernier-jeudi]]
 === Le dernier jeudi du mois ===
 
-Ces __derniers jeudis du mois__ se déroulent via Zoom (voir le lien dans le calendrier) et permettent donc une plus grande interactivité, chacun et chacune peut participer à l'analyse qu'effectuer le maitre des lieux. 
+Ces __derniers jeudis du mois__ se déroulent via Zoom (voir le lien dans le calendrier) et permettent donc une plus grande interactivité, chacun et chacune peut participer à l'analyse qu'effectue le maitre des lieux. 
 
 link:/jeudis-analyse/derniers[En savoir plus →].
 
