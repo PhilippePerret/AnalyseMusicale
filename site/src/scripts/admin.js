@@ -27,9 +27,9 @@ function el(tag, classe, texte) {
   return e;
 }
 
-// « Pseudo : flo (F) » ; genre non précisé : non indiqué
+// « flo (F) » ; genre non précisé : non indiqué
 function qui(x) {
-  return [x.pseudo && `Pseudo : ${x.pseudo}`, x.genre !== 'N' && `(${x.genre})`].filter(Boolean).join(' ');
+  return [x.pseudo, x.genre !== 'N' && `(${x.genre})`].filter(Boolean).join(' ');
 }
 
 function origines(p) {
@@ -81,10 +81,15 @@ function ligne(p) {
 function afficher() {
   const items = [...$('filtre').querySelectorAll('li')];
   const coches = items.filter((li) => li.classList.contains('coche'));
-  $('filtre').querySelector('.choix').textContent =
-    coches.length === items.length ? 'Toutes' : coches.length ? coches.map((li) => li.textContent).join(', ') : 'Aucune';
+  const tous = items.find((li) => li.dataset.origine === 'tous');
+  $('filtre').querySelector('.choix').textContent = tous.classList.contains('coche')
+    ? tous.textContent
+    : coches.length === items.length - 1 ? 'Toutes' : coches.length ? coches.map((li) => li.textContent).join(', ') : 'Aucune';
   const affichees = coches.map((li) => li.dataset.origine);
-  const visibles = personnes.filter((p) => origines(p).some((o) => affichees.includes(o)));
+  // « Tous (même admin) » : toutes les adresses ; sinon, adresses des origines cochées, administrateur exclu
+  const visibles = affichees.includes('tous')
+    ? personnes
+    : personnes.filter((p) => !p.admin && origines(p).some((o) => affichees.includes(o)));
   $('lignes').replaceChildren(...visibles.map(ligne));
   $('compte').textContent = `${visibles.length} adresse${visibles.length > 1 ? 's' : ''}`;
   $('toutes').checked = false;

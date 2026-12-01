@@ -199,3 +199,10 @@ test('page Table d’analyse : nombre de téléchargements sous la boîte de té
   assert.match(html, /id="telechargement-application">Téléchargement<\/h2>[\s\S]*?<\/form>[\s\S]*?class="paragraph compteur-telechargements"[\s\S]*?class="nb-telechargements"/);   // sous la boîte
   assert.ok(html.includes("/api/telechargements.php"));
 });
+
+test('page /admin/ : menu « Afficher » avec « Adresses ajoutées » et « Tous (même admin) » en dernier, non coché (issue #32)', () => {
+  const html = readFileSync(resolveLocal('/admin/'), 'utf-8');
+  const menu = html.match(/<div class="menu-coches" id="filtre">[\s\S]*?<\/ul>/)?.[0] ?? '';
+  assert.match(menu, /<li data-origine="main" class="coche"><span><\/span>Adresses ajoutées<\/li>/);
+  assert.match(menu, /<li data-origine="tous"><span><\/span>Tous \(même admin\)<\/li>\s*<\/ul>$/);
+});
