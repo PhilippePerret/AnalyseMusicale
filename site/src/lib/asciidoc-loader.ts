@@ -1,6 +1,6 @@
 // Loader Astro maison : lit les fichiers .adoc d'un dossier et les convertit
 // en HTML avec Asciidoctor.js. Les attributs d'en-tête du document
-// (:description:, :objet-contact:, :bande:) deviennent les données de l'entrée.
+// (:description:, :sous-titre:, :objet-contact:, :bande:) deviennent les données de l'entrée.
 import { readdir, readFile } from 'node:fs/promises';
 import { join, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +32,7 @@ export function asciidocLoader({ base }: { base: string }): Loader {
           data: {
             title: (doc.getDocumentTitle({ sanitize: true }) as string | null) ?? id,
             description: attrs['description'],
+            sousTitre: attrs['sous-titre'],
             objetContact: attrs['objet-contact'],
             bande: attrs['bande'] && marqueCami((await convert(attrs['bande'], { doctype: 'inline' })) as string),
           },

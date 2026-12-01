@@ -1,0 +1,7 @@
+= Les Jeudis de l’Analyse
+:sous-titre: Jeudis « normaux »
+:description: Les jeudis « normaux » des Jeudis de l’analyse : sessions d’analyses musicales en direct.
+:objet-contact: jeudis
+
+link:/jeudis-analyse/[← Le calendrier des Jeudis]
+

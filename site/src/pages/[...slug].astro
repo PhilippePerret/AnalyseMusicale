@@ -15,9 +15,9 @@ export async function getStaticPaths() {
 
 const { page } = Astro.props;
 const { Content } = await render(page);
-const { title, description, bande, objetContact } = page.data;
+const { title, sousTitre, description, bande, objetContact } = page.data;
 ---
-<Base title={title} heading={title} bande={bande} description={description} objetContact={objetContact} liensAdmin={page.id === 'cours' ? [...LIENS_COURS_ADMIN] : undefined}>
+<Base title={title} heading={title} sousTitre={sousTitre} bande={bande} description={description} objetContact={objetContact} liensAdmin={page.id === 'cours' ? [...LIENS_COURS_ADMIN] : undefined}>
   <div class="row">
     <div class="adoc colonne">
       <Content />

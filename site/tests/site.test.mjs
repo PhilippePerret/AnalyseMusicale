@@ -23,7 +23,7 @@ function resolveLocal(href) {
   return join(DIST, path);
 }
 
-const PAGES = ['/', '/jeudis-analyse/', '/jeudis-analyse/detail/', '/cours/', '/pedagogue/', '/contact/', '/contact/merci/', '/contact/erreur/', '/table-analyse/', '/mentions-legales/', '/cgu/', '/confidentialite/', '/cours/student/', '/cours/admin/'];
+const PAGES = ['/', '/jeudis-analyse/', '/jeudis-analyse/detail/', '/jeudis-analyse/derniers/', '/jeudis-analyse/normaux/', '/cours/', '/pedagogue/', '/contact/', '/contact/merci/', '/contact/erreur/', '/table-analyse/', '/mentions-legales/', '/cgu/', '/confidentialite/', '/cours/student/', '/cours/admin/'];
 
 test('toutes les pages attendues sont construites', () => {
   for (const page of PAGES) assert.ok(existsSync(resolveLocal(page)), `page manquante : ${page}`);
@@ -205,4 +205,12 @@ test('page /admin/ : menu « Afficher » avec « Adresses ajoutées » et « Tou
   const menu = html.match(/<div class="menu-coches" id="filtre">[\s\S]*?<\/ul>/)?.[0] ?? '';
   assert.match(menu, /<li data-origine="main" class="coche"><span><\/span>Adresses ajoutées<\/li>/);
   assert.match(menu, /<li data-origine="tous"><span><\/span>Tous \(même admin\)<\/li>\s*<\/ul>$/);
+});
+
+test('pages /jeudis-analyse/derniers/ et /jeudis-analyse/normaux/ : titre et sous-titre', () => {
+  for (const [page, sousTitre] of [['/jeudis-analyse/derniers/', 'Les derniers jeudis du mois'], ['/jeudis-analyse/normaux/', 'Jeudis « normaux »']]) {
+    const html = readFileSync(resolveLocal(page), 'utf-8');
+    assert.match(html, /<h1 class="row titre-page"[^>]*>Les Jeudis de l’Analyse<\/h1>\s*<p class="row sous-titre-page[^"]*"[^>]*>([^<]*)<\/p>/, page);
+    assert.ok(html.includes(`>${sousTitre}</p>`), page);
+  }
 });

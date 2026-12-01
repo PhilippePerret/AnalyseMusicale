@@ -1,0 +1,7 @@
+= Les Jeudis de l’Analyse
+:sous-titre: Les derniers jeudis du mois
+:description: Les derniers jeudis du mois des Jeudis de l’analyse : proposer une partition à analyser, même à la dernière minute.
+:objet-contact: jeudis
+
+link:/jeudis-analyse/[← Le calendrier des Jeudis]
+
