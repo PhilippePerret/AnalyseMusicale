@@ -638,6 +638,13 @@ test('cours : élèves, disponibilités, placement, demandes, rendez-vous régul
   assert.equal((await cours(eleve)).acces, false);
   assert.equal((await admin.post('cours.php', { action: 'eleves_actif', ids: [idLea], actif: true })).ok, true);
   assert.equal((await cours(eleve)).acces, true);
+  // Élève inactif ayant un cours futur placé : rendu actif d'office (tâche périodique et placement d'un cours)
+  assert.equal((await admin.post('cours.php', { action: 'eleves_actif', ids: [idLea], actif: false })).ok, true);
+  taches(`${veille.toLocaleDateString('sv')} 12:10`);
+  assert.equal((await cours(admin)).eleves.find((x) => x.id === idLea).actif, true);
+  assert.equal((await admin.post('cours.php', { action: 'eleves_actif', ids: [idLea], actif: false })).ok, true);
+  assert.ok((await admin.post('cours.php', { action: 'cours_enregistrer', groupe: gid, debut: `${jourDans(60)} 10:00`, duree: 60 })).id);
+  assert.equal((await cours(admin)).eleves.find((x) => x.id === idLea).actif, true);
 
   // Élève retiré : son groupe solo et ses cours supprimés
   assert.equal((await admin.post('cours.php', { action: 'eleve_retirer', id: idLea })).ok, true);

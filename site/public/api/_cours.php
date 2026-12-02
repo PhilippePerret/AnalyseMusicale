@@ -151,10 +151,20 @@ function cours_par_id(int $id): ?array {
   return $st->fetch() ?: null;
 }
 
+// Élève ayant un cours futur placé dans le calendrier : rendu actif d'office
+function activer_eleves_cours_futurs(): int {
+  $st = db()->prepare("UPDATE students SET actif = 1 WHERE actif = 0 AND id IN (SELECT ge.student_id FROM groupe_eleves ge
+    JOIN cours c ON c.groupe_id = ge.groupe_id WHERE c.statut = 'place' AND c.debut > ?)");
+  $st->execute([date('Y-m-d H:i', maintenant_cours())]);
+  return $st->rowCount();
+}
+
 // Rappels dont l'échéance est déjà passée : marqués sautés (jamais envoyés après coup)
+// (appelée à chaque cours placé : active aussi ses élèves)
 function armer_rappels(int $cid): void {
   $c = cours_par_id($cid);
   if (!$c || $c['statut'] !== 'place' || !$c['debut']) return;
+  activer_eleves_cours_futurs();
   $debut = strtotime($c['debut']);
   $ins = db()->prepare('INSERT OR IGNORE INTO rappels_cours (cours_id, user_id, delai, debut, envoye) VALUES (?, ?, ?, ?, 0)');
   foreach (eleves_groupe((int) $c['groupe_id']) as $e) {

@@ -14,6 +14,7 @@ const TACHES = [
   'invitations programmées' => 'envoyer_invitations_dues',
   'alertes des directs' => 'envoyer_alertes_directs',
   'rappels des cours' => 'envoyer_rappels_cours',
+  'élèves ayant un cours futur rendus actifs' => 'activer_eleves_cours_futurs',
   'avis d’annonce Facebook' => 'aviser_annonce_fb',
   'avis de fin de répétition Facebook' => 'aviser_fin_annonce_fb',
 ];
