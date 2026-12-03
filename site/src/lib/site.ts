@@ -21,7 +21,7 @@ export type ObjetContact = keyof typeof OBJETS_CONTACT;
 // api/telecharger.php). La page affiche la dernière version lue sur GitHub à
 // l'ouverture ; vidéo de démonstration (fichier local de public/, non
 // proposée s'il est absent).
-export const TABLE_ANALYSE_VERSION = '2.5.4';
+export const TABLE_ANALYSE_VERSION = '2.5.6';
 
 export const TABLE_ANALYSE = {
   version: TABLE_ANALYSE_VERSION,
