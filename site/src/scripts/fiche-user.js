@@ -35,6 +35,7 @@ dialog.innerHTML = `
     <h3></h3>
     <fieldset><legend>Identité</legend>
       <div class="ligne"><label>Adresse e-mail <input type="email" name="email" required maxlength="200" size="30"></label></div>
+      <div class="ligne"><label>Prénom <input type="text" name="prenom" maxlength="60" size="12"></label><label>Nom <input type="text" name="nom" maxlength="60" size="14"></label></div>
       <div class="ligne"><label>Pseudo <input type="text" name="pseudo" maxlength="60" size="14"></label>
         <label>en tant que <select name="genre"><option value="F">une femme</option><option value="H">un homme</option><option value="N">non précisé</option></select></label></div>
       <label class="notes-champ">Notes <textarea name="notes" rows="3" maxlength="${NOTES_MAX}"></textarea></label>
@@ -60,11 +61,16 @@ const vue = dialog.querySelector('.vue');
 const form = dialog.querySelector('form');
 let user = null;
 
+// « Prénom Nom », sinon pseudo, sinon adresse
+const identite = (u) => [u.prenom, u.nom].filter(Boolean).join(' ');
+const nomAffiche = (u) => identite(u) || u.pseudo || u.email;
+
 function rendreVue() {
   const u = user;
   const genre = u.genre;
-  vue.querySelector('.nom').textContent = u.pseudo || u.email;
-  vue.querySelector('.coord').innerHTML = [u.pseudo && u.email, u.phone].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('');
+  // « Marie Dupont (Zaza) » : pseudo à côté du prénom et du nom
+  vue.querySelector('.nom').innerHTML = esc(nomAffiche(u)) + (identite(u) && u.pseudo ? `<span class="pseudo">(${esc(u.pseudo)})</span>` : '');
+  vue.querySelector('.coord').innerHTML = [(identite(u) || u.pseudo) && u.email, u.phone].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('');
   const badges = [];
   if (u.confirme) badges.push(['bleu', g('Inscrit[|e]', genre)]);
   else if (u.source === 'main') badges.push(['orange', g('Ajouté[|e]', genre)]);
@@ -108,8 +114,10 @@ function message(texte) {
 function editer() {
   const u = user;
   const el = form.elements;
-  form.querySelector('h3').textContent = `Éditer ${u.pseudo || u.email}`;
+  form.querySelector('h3').textContent = `Éditer ${nomAffiche(u)}`;
   el.email.value = u.email;
+  el.prenom.value = u.prenom;
+  el.nom.value = u.nom;
   el.pseudo.value = u.pseudo;
   el.genre.value = u.genre;
   el.notes.value = u.notes;
@@ -158,7 +166,7 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const el = form.elements;
   const donnees = {
-    action: 'enregistrer', id: user.id, email: el.email.value, pseudo: el.pseudo.value, genre: el.genre.value,
+    action: 'enregistrer', id: user.id, email: el.email.value, prenom: el.prenom.value, nom: el.nom.value, pseudo: el.pseudo.value, genre: el.genre.value,
     notes: el.notes.value, phone: el.phone.value, sms: el.sms.checked, avertir: el.avertir.checked, auditeur: el.auditeur.checked,
   };
   if (user.eleve) donnees.actif = el.actif.value === '1';

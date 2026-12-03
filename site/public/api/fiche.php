@@ -1,7 +1,7 @@
 <?php
 // Fiche d'un user (administrateur) : fiche flottante ouverte par un clic sur un nom (src/scripts/fiche-user.js).
 // GET ?email=… ou ?eleve=<id student> : données de la fiche.
-// POST JSON {action: enregistrer, id, email, pseudo, genre, notes, phone, sms, avertir, auditeur, actif?}
+// POST JSON {action: enregistrer, id, email, prenom, nom, pseudo, genre, notes, phone, sms, avertir, auditeur, actif?}
 require __DIR__ . '/_brevo.php';
 
 const NOTES_MAX = 1000;
@@ -13,6 +13,8 @@ function fiche(array $u): array {
   return [
     'id' => (int) $u['id'],
     'email' => $u['email'],
+    'prenom' => (string) $u['prenom'],
+    'nom' => (string) $u['nom'],
     'pseudo' => (string) $u['pseudo'],
     'genre' => $u['genre'],
     'notes' => (string) $u['notes'],
@@ -66,8 +68,8 @@ if (mb_strlen($notes) > NOTES_MAX) repondre(['ok' => false, 'erreur' => 'notes']
 $prefs = ((int) $u['prefs'] & ~(PREF_AVERTIR | PREF_AUDITEUR))
   | (!empty($e['avertir']) ? PREF_AVERTIR : 0) | (!empty($e['auditeur']) ? PREF_AUDITEUR : 0);
 
-db()->prepare('UPDATE users SET email = ?, pseudo = ?, genre = ?, notes = ?, phone = ?, sms = ?, prefs = ? WHERE id = ?')
-  ->execute([$email, texte($e['pseudo'] ?? '', 60), $genre, $notes, $phone, $sms ? 1 : 0, $prefs, $u['id']]);
+db()->prepare('UPDATE users SET email = ?, prenom = ?, nom = ?, pseudo = ?, genre = ?, notes = ?, phone = ?, sms = ?, prefs = ? WHERE id = ?')
+  ->execute([$email, texte($e['prenom'] ?? '', 60), texte($e['nom'] ?? '', 60), texte($e['pseudo'] ?? '', 60), $genre, $notes, $phone, $sms ? 1 : 0, $prefs, $u['id']]);
 if (array_key_exists('actif', $e)) {
   db()->prepare('UPDATE students SET actif = ? WHERE user_id = ?')->execute([empty($e['actif']) ? 0 : 1, $u['id']]);
 }

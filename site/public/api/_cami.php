@@ -202,6 +202,8 @@ function migrer(PDO $pdo): void {
       'phone' => "TEXT NOT NULL DEFAULT ''",   // téléphone, saisi par l'administrateur
       'sms' => 'INTEGER NOT NULL DEFAULT 0',   // 1 : alertes par SMS (numéro obligatoire)
       'notes' => "TEXT NOT NULL DEFAULT ''",   // notes de l'administrateur
+      'prenom' => "TEXT NOT NULL DEFAULT ''",
+      'nom' => "TEXT NOT NULL DEFAULT ''",
     ],
     'cours' => ['programme' => "TEXT NOT NULL DEFAULT ''"],
     'students' => ['actif' => 'INTEGER NOT NULL DEFAULT 1'],   // 0 : élève inactif, sans accès à /cours/student/ (issue #20)

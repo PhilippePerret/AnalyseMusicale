@@ -977,8 +977,10 @@ test('fiche d’un user : lecture et enregistrement par l’administrateur seul 
   assert.equal((await admin.post('fiche.php', { ...base_, phone: 'abc' })).erreur, 'phone');
   assert.equal((await admin.post('fiche.php', { ...base_, notes: 'x'.repeat(1001) })).erreur, 'notes');
   assert.equal((await admin.post('fiche.php', { ...base_, email: 'philippe.perret@analyse-musicale.fr' })).erreur, 'email_pris');
-  let r = await admin.post('fiche.php', { ...base_, phone: '06 12 34 56 78', sms: true, notes: 'Pianiste.\nLe mardi.' });
+  let r = await admin.post('fiche.php', { ...base_, prenom: ' Zoé ', nom: 'Martin', phone: '06 12 34 56 78', sms: true, notes: 'Pianiste.\nLe mardi.' });
   assert.equal(r.ok, true);
+  assert.equal(r.user.prenom, 'Zoé');
+  assert.equal(r.user.nom, 'Martin');
   assert.equal(r.user.sms, true);
   assert.equal(r.user.phone, '06 12 34 56 78');
   assert.equal(r.user.notes, 'Pianiste.\nLe mardi.');
