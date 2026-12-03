@@ -222,7 +222,7 @@ function envoyer_rappels_cours(): int {
       $u = $a_envoyer === min(rappels_student(['rappels' => $e['rappels']])) ? user_sms($e['email']) : null;
       if ($u) {
         if (brevo_sms($u['phone'], sms_modele('sms-rappel-cours', [
-          'pseudo' => (string) $e['pseudo'], 'quand' => quand_fr($c['debut'], (int) $c['duree']), 'lieu' => $c['lieu'],
+          'pseudo' => (string) $e['pseudo'], 'date' => date_courte(substr($c['debut'], 0, 10)), 'heure' => heure_fr(substr($c['debut'], 11)), 'lieu' => $c['lieu'],
         ], $e['genre']))) $envoyes++;
         continue;
       }

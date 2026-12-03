@@ -1020,7 +1020,7 @@ test('fiche d’un user : lecture et enregistrement par l’administrateur seul 
   assert.equal(mailsA(avantMail, 'membre@example.com').length, 1);
   recus = sms(avant);
   assert.equal(recus.length, 1);
-  assert.match(recus[0], /^33612345678\tCAMI : le direct YouTube des Jeudis de l'analyse commence à 19 h \(fin à 22 h\)\. Pour le rejoindre : https?:\/\/\S+\/jeudis-analyse\/$/);
+  assert.match(recus[0], /^33612345678\tLe direct YouTube des Jeudis de l'analyse commence à 19 h\. https?:\/\/\S+\/jeudis-analyse\/$/);
 
   // Élève : fiche « Cours » ; rappel le plus proche du cours par SMS (à la place du mail), l'autre par mail + avis
   assert.equal((await admin.post('cours.php', { action: 'eleve_ajouter', email: 'sms@example.com', bienvenue: false })).ok, true);
@@ -1048,5 +1048,5 @@ test('fiche d’un user : lecture et enregistrement par l’administrateur seul 
   assert.equal(mailsA(avantMail, 'sms@example.com').length, 0);
   recus = sms(avant);
   assert.equal(recus.length, 1);
-  assert.match(recus[0], /^33612345678\tCAMI : rappel, votre cours d'analyse a lieu le .+, de 15 h à 16 h\.$/);
+  assert.match(recus[0], /^33612345678\tVotre cours d'analyse musicale avec Philippe Perret a lieu (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (1er|\d+) (janv\.|févr\.|mars|avr\.|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.) à 15 h\.$/);
 });
