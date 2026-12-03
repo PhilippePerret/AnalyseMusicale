@@ -34,8 +34,8 @@ function date_fr(string $jour): string {
   return JOURS_FR[(int) date('w', $t)] . ' ' . ($j === 1 ? '1er' : $j) . ' ' . MOIS_FR[(int) date('n', $t) - 1] . ' ' . date('Y', $t);
 }
 
-// SMS : « jeudi 10 déc. » (mois court, sans année)
-const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+// SMS : « jeudi 10 déc » (mois court, sans année)
+const MOIS_COURTS = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
 function date_courte(string $jour): string {
   $t = strtotime($jour);
   $j = (int) date('j', $t);

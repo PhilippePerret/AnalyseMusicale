@@ -1,3 +1,3 @@
 // SMS du rappel de cours le plus proche du cours (à la place du mail, users aux alertes par SMS)
-// LE PLUS COURT POSSIBLE. Variables : {pseudo}, {date} (ex. jeudi 10 déc.), {heure} (ex. 15 h), {lieu} (lien visio ou adresse, peut être vide)
+// LE PLUS COURT POSSIBLE. Variables : {pseudo}, {date} (ex. jeudi 10 déc), {heure} (ex. 15 h), {lieu} (lien visio ou adresse, peut être vide)
 Votre cours d’analyse musicale avec Philippe Perret a lieu {date} à {heure}.{if lieu} {lieu}{/if lieu}
