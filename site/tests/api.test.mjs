@@ -834,7 +834,7 @@ test('annonces Facebook : au prochain clic, un texte par groupe, échec retenté
   // Brève publiée, sans répétition : terminée → archivée ; mail de confirmation
   const avantMail = readFileSync(mailFile, 'utf-8').length;
   await mac({ annonce: breve, groupe: musiciens.id, publication: 'ok' });
-  assert.match(readFileSync(mailFile, 'utf-8').slice(avantMail), /Annonce publiée le \d{2}\/\d{2}\/\d{4} à \d{2}:\d{2} dans 1 groupe : Musiciens\.\n\n« Brève »/);
+  assert.match(readFileSync(mailFile, 'utf-8').slice(avantMail), /Annonce publiée le \d{2}\/\d{2}\/\d{4} à \d{2}:\d{2} dans 1 groupe : Musiciens\.\n\nBrève\n/);
   r = await (await admin.get('/api/annonces-fb.php')).json();
   assert.equal(r.annonces.length, 1);
   assert.match(readFileSync(join(tmp, 'annonces-fb-archive.jsonl'), 'utf-8'), /"texte":"Brève".*"raison":"terminée"/);

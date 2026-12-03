@@ -296,7 +296,7 @@ function resultat_fb(array $e): bool {
 function confirmer_publication_fb(array $a, array $cibles): void {
   $noms = array_map(fn($g) => $g['nom'], $cibles);
   [$objet, $corps] = mail_modele('prof-annonce-fb-publiee', [
-    'annonce' => extrait_annonce_fb($a), 'quand' => date('d/m/Y à H:i'),
+    'annonce' => trim($a['texte']), 'quand' => date('d/m/Y à H:i'),   // texte complet
     'nombre' => count($noms) . ' groupe' . (count($noms) > 1 ? 's' : ''), 'groupes' => implode(', ', $noms), 'page' => ANNONCE_FB_PAGE,
   ], null);
   envoyer_mail(ANNONCE_FB_AVIS, $objet, $corps);
