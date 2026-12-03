@@ -1,0 +1,8 @@
+// Annonces Facebook — confirmation à Philippe : annonce publiée dans tous ses groupes
+// Variables : {annonce} (début du texte), {quand} (ex. 05/01/2099 à 10:02), {nombre} (ex. 2 groupes), {groupes} (noms), {page}
+Objet : CAMI • Annonce Facebook publiée
+Annonce publiée le {quand} dans {nombre} : {groupes}.
+
+« {annonce} »
+
+Annonces : {page}

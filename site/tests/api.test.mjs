@@ -780,11 +780,13 @@ test('annonces Facebook : groupes, plusieurs annonces, programmation, avis, clé
   const recus = () => readFileSync(mailFile, 'utf-8').slice(avant);
   taches('2099-01-05 09:55');
   assert.doesNotMatch(recus(), /Annonce Facebook/);
-  taches('2099-01-05 11:00');
-  taches('2099-01-05 11:05');
-  const avis = recus().match(/Vous devez envoyer le message aux groupes Facebook[^]*?Autre annonce/g);
+  taches('2099-01-05 10:30');
+  assert.doesNotMatch(recus(), /en attente depuis/);   // publication automatique attendue pendant 1 heure
+  taches('2099-01-05 12:00');
+  taches('2099-01-05 12:05');
+  const avis = recus().match(/Publication automatique en attente depuis plus d’une heure[^]*?Autre annonce[^\n]*/g);
   assert.equal(avis.length, 1);
-  assert.match(avis[0], /Bouton "Informer les groupes FB" sur SuperBoard\n\n- « Bonjour \{group\} ! »\n- « Autre annonce/);
+  assert.match(avis[0], /bouton "Informer les groupes FB" sur SuperBoard\.\n\n- « Bonjour \{group\} ! » \(prévue le 05\/01\/2099 à 10:00\)\n- « Autre annonce » \(prévue le 05\/01\/2099 à 11:00\)/);
   const fins = () => recus().match(/(?:Avant-dernier|Dernier) envoi de l'annonce Facebook[^]*?prolonger la répétition/g) || [];
   assert.equal(fins().length, 1);
   assert.match(fins()[0], /\(envoi 1 sur 2\) :\n« Bonjour \{group\} ! »\nDernier envoi prévu le 12\/01\/2099 à 10:00/);
@@ -829,8 +831,10 @@ test('annonces Facebook : au prochain clic, un texte par groupe, échec retenté
   assert.equal(t.publier.find((p) => p.annonce === breve).texte, 'Brève');
   assert.equal((await mac({ groupe: musiciens.id, publication: 'ok' })).ok, false);   // annonce requise
 
-  // Brève publiée, sans répétition : terminée → archivée
+  // Brève publiée, sans répétition : terminée → archivée ; mail de confirmation
+  const avantMail = readFileSync(mailFile, 'utf-8').length;
   await mac({ annonce: breve, groupe: musiciens.id, publication: 'ok' });
+  assert.match(readFileSync(mailFile, 'utf-8').slice(avantMail), /Annonce publiée le \d{2}\/\d{2}\/\d{4} à \d{2}:\d{2} dans 1 groupe : Musiciens\.\n\n« Brève »/);
   r = await (await admin.get('/api/annonces-fb.php')).json();
   assert.equal(r.annonces.length, 1);
   assert.match(readFileSync(join(tmp, 'annonces-fb-archive.jsonl'), 'utf-8'), /"texte":"Brève".*"raison":"terminée"/);

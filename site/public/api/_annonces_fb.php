@@ -2,7 +2,7 @@
 // Annonces Facebook (page /admin/annonces/) : plusieurs annonces, chacune avec ses groupes et ses échéances (issue #26).
 // La publication se fait sur le Mac de l'administrateur (scripts/informer-groupes-fb.command,
 // Claude in Chrome), qui lit et renseigne les annonces par api/annonces-fb.php (clé annonces-fb.key).
-// Échéance arrivée (programmation ou répétition) : _taches.php envoie un mail d'avis.
+// Échéance publiée dans tous ses groupes : mail de confirmation. Échéance encore à publier 1 heure après : mail d'avis (_taches.php).
 // Annonce terminée (dernier envoi fait) ou supprimée : retirée de la liste, conservée dans annonces-fb-archive.jsonl.
 require_once __DIR__ . '/_cami.php';
 
@@ -233,6 +233,7 @@ function cloturer_echeance_fb(int $id): void {
   $cibles = cibles_fb($a);
   if (!$cibles || array_filter($cibles, fn($g) => $g['statut'] !== 'ok')) return;
   $quand = date('Y-m-d H:i:s');
+  confirmer_publication_fb($a, $cibles);
   if ($a['repeter'] && $a['numero'] < $a['repeter_fois']) {
     $d = new DateTime($a['echeance']);
     $d->modify('+' . $a['repeter_n'] . ' ' . ANNONCE_FB_UNITES[$a['repeter_unite']]);
@@ -291,11 +292,24 @@ function resultat_fb(array $e): bool {
   return true;
 }
 
-// Tâche périodique : un mail d'avis quand des échéances arrivent
+// Mail de confirmation : échéance publiée dans tous ses groupes (publication automatique du Mac)
+function confirmer_publication_fb(array $a, array $cibles): void {
+  $noms = array_map(fn($g) => $g['nom'], $cibles);
+  [$objet, $corps] = mail_modele('prof-annonce-fb-publiee', [
+    'annonce' => extrait_annonce_fb($a), 'quand' => date('d/m/Y à H:i'),
+    'nombre' => count($noms) . ' groupe' . (count($noms) > 1 ? 's' : ''), 'groupes' => implode(', ', $noms), 'page' => ANNONCE_FB_PAGE,
+  ], null);
+  envoyer_mail(ANNONCE_FB_AVIS, $objet, $corps);
+}
+
+const ANNONCE_FB_RETARD = 3600;   // publication automatique attendue depuis 1 heure : mail d'avis
+
+// Tâche périodique : mail d'avis quand une échéance reste à publier 1 heure après son heure
 function aviser_annonce_fb(): int {
-  $dues = array_filter(annonces_fb(), fn($a) => echeance_due($a) && $a['avis_le'] !== $a['echeance']);
+  $limite = date('Y-m-d H:i', (int) strtotime(annonce_fb_maintenant()) - ANNONCE_FB_RETARD);
+  $dues = array_filter(annonces_fb(), fn($a) => echeance_due($a) && $a['echeance'] <= $limite && $a['avis_le'] !== $a['echeance']);
   if (!$dues) return 0;
-  $liste = implode('', array_map(fn($a) => '- « ' . extrait_annonce_fb($a) . " »\n", $dues));
+  $liste = implode('', array_map(fn($a) => '- « ' . extrait_annonce_fb($a) . ' » (prévue le ' . date('d/m/Y à H:i', (int) strtotime($a['echeance'])) . ")\n", $dues));
   [$objet, $corps] = mail_modele('prof-annonce-fb', ['liste' => rtrim($liste), 'page' => ANNONCE_FB_PAGE], null);
   envoyer_mail(ANNONCE_FB_AVIS, $objet, $corps);
   $st = db()->prepare('UPDATE annonces_fb SET avis_le = ? WHERE id = ?');

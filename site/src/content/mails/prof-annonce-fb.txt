@@ -1,7 +1,7 @@
-// Annonces Facebook — avis à Philippe : annonce(s) à envoyer
-// Variables : {liste} (une annonce par ligne), {page} (page des annonces)
-Objet : CAMI • Annonce Facebook à envoyer
-Vous devez envoyer le message aux groupes Facebook. Bouton "Informer les groupes FB" sur SuperBoard
+// Annonces Facebook — avis à Philippe : publication automatique (Mac) en attente depuis plus d'une heure
+// Variables : {liste} (une annonce par ligne, avec son heure prévue), {page} (page des annonces)
+Objet : CAMI • Annonce Facebook en attente de publication
+Publication automatique en attente depuis plus d’une heure. Pour la lancer : bouton "Informer les groupes FB" sur SuperBoard.
 
 {liste}
 
