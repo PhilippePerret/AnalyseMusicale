@@ -11,6 +11,8 @@ link:/contact/?objet=jeudis[→ formulaire de contact^]
 
 Ce sont des rendez-vous hebdomadaires, en visioconférence, permettant de découvrir par l’**analyse musicale** les pièces du répertoire ou la musique en général.
 
+**Notez bien que ces __Jeudis de l'analyse__ n'ont rien à voir avec les link:/cours/[cours d'analyse musicale]** que divulgue Philippe Perret. Alors que vous êtes pleinement actif ou active pendant les cours, ici, au contraire, pendant ces analyse du jeudi, vous restez surtout spectateurs ou spectatrice de l'analyse musicale à laquelle procède Philippe Perret.
+
 [cols="1,1"]
 |====
 ^| [.medium]#link:/jeudis-analyse/normaux/[Les jeudis « Normaux » +
