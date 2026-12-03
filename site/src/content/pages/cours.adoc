@@ -1,4 +1,4 @@
-= Les cours d’analyse
+= Les cours d’analyse musicale
 :description: Cours particuliers et en binôme d’analyse musicale par Zoom, avec Philippe Perret : durée, fréquence et tarifs.
 :objet-contact: cours
 :bande: Espace virtuel de la Classe d’Analyse Musicale (CAMI) de Philippe PERRET.
