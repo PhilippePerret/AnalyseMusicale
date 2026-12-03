@@ -69,6 +69,68 @@ function brevo_mail(string $a, string $sujet, string $corps, string $repondre_a 
   ];
   if ($repondre_a !== '') $donnees['replyTo'] = ['email' => $repondre_a];
   $code = brevo_appel('POST', '/smtp/email', $donnees);
-  if ($code >= 200 && $code < 300) return true;
-  return envoyer_mail($a, $sujet, $corps, null, $repondre_a);
+  if ($code >= 200 && $code < 300) { avis_sms_mail($a, $sujet); return true; }
+  return envoyer_mail($a, $sujet, $corps, null, $repondre_a);   // SMS d'avis envoyé par envoyer_mail
+}
+
+// --- SMS (crédits SMS Brevo) ---
+// Users aux alertes par SMS (users.sms = 1, numéro saisi par l'administrateur) :
+// - rappel de cours le plus proche du cours et alerte des jeudis 1 heure avant : SMS À LA PLACE du mail ;
+// - tout autre mail : mail + SMS d'avis (modèle sms-avis-mail).
+// Modèles : src/content/mails/sms-*.txt (sans ligne « Objet »).
+// CAMI_SMS_FICHIER (tests) : SMS écrits dans ce fichier au lieu d'être envoyés.
+
+const SMS_EXPEDITEUR = 'CAMI';
+const SMS_MAX = 160;   // au-delà : SMS en plusieurs parties (plusieurs crédits)
+
+// « 06 12 34 56 78 », « +33 6 … », « 0033 6 … » → « 33612345678 » ; '' si invalide
+function tel_international(string $tel): string {
+  $t = preg_replace('/[\s.\-()]/u', '', $tel);
+  if (preg_match('/^0[1-9]\d{8}$/', $t)) return '33' . substr($t, 1);
+  if (preg_match('/^(?:\+|00)([1-9]\d{5,14})$/', $t, $m)) return $m[1];
+  return '';
+}
+
+// Caractères hors alphabet SMS (GSM) remplacés : un SMS = 160 caractères (70 sinon)
+function sms_texte(string $t): string {
+  $t = preg_replace(['/«[\s\x{00A0}\x{202F}]*/u', '/[\s\x{00A0}\x{202F}]*»/u'], '"', $t);   // « … » → "…"
+  $t = strtr($t, [
+    '’' => "'", '‘' => "'", '“' => '"', '”' => '"', '—' => '-', '–' => '-', '…' => '...',
+    "\u{00A0}" => ' ', "\u{202F}" => ' ', 'œ' => 'oe', 'Œ' => 'OE', 'æ' => 'ae', 'â' => 'a', 'ê' => 'e', 'î' => 'i',
+    'ô' => 'o', 'û' => 'u', 'ë' => 'e', 'ï' => 'i', 'ü' => 'u', 'ç' => 'c', 'Â' => 'A', 'Ê' => 'E', 'È' => 'E',
+    'Î' => 'I', 'Ô' => 'O', 'Û' => 'U', 'À' => 'A', 'Ë' => 'E', 'Ï' => 'I',
+  ]);
+  return trim(preg_replace('/[ \t]+/', ' ', $t));
+}
+
+function brevo_sms(string $tel, string $texte): bool {
+  $numero = tel_international($tel);
+  if ($numero === '') return false;
+  $texte = sms_texte($texte);
+  $fichier = (string) getenv('CAMI_SMS_FICHIER');
+  if ($fichier !== '') return file_put_contents($fichier, "$numero\t$texte\n", FILE_APPEND) !== false;
+  $code = brevo_appel('POST', '/transactionalSMS/send', ['sender' => SMS_EXPEDITEUR, 'recipient' => $numero, 'content' => $texte, 'type' => 'transactional']);
+  return $code >= 200 && $code < 300;
+}
+
+// User aux alertes par SMS (null sinon)
+function user_sms(string $email): ?array {
+  $st = db()->prepare("SELECT id, email, pseudo, genre, phone FROM users WHERE lower(email) = lower(?) AND sms = 1 AND phone <> ''");
+  $st->execute([trim($email)]);
+  return $st->fetch() ?: null;
+}
+
+// SMS d'un modèle (variables comme mail_modele)
+function sms_modele(string $nom, array $v, string $genre): string {
+  return trim(mail_modele($nom, $v, $genre)[1]);
+}
+
+// SMS d'avis d'un mail : sujet raccourci pour tenir dans un SMS
+function avis_sms_mail(string $a, string $sujet): void {
+  $u = user_sms($a);
+  if (!$u) return;
+  $reste = SMS_MAX - mb_strlen(sms_texte(sms_modele('sms-avis-mail', ['sujet' => ''], $u['genre'])));
+  $sujet = trim($sujet);
+  if (mb_strlen($sujet) > $reste) $sujet = rtrim(mb_substr($sujet, 0, max(0, $reste - 3))) . '...';
+  brevo_sms($u['phone'], sms_modele('sms-avis-mail', ['sujet' => $sujet], $u['genre']));
 }

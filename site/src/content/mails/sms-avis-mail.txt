@@ -1,0 +1,4 @@
+// SMS d'avis envoyé après chaque mail à un user aux alertes par SMS
+// (160 caractères au plus : le sujet est raccourci si nécessaire)
+// Variables : {sujet} (objet du mail), {pseudo}
+La CAMI de Philippe Perret vous a transmis un mail concernant « {sujet} ». N’oubliez pas de le lire.

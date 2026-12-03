@@ -1,0 +1,35 @@
+/* Fiche flottante d'un user (administrateur) : src/scripts/fiche-user.js */
+a.nom-user { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; cursor: pointer; }
+a.nom-user:hover { color: var(--survol); }
+
+dialog.fiche-user { font-size: 0.75rem; width: min(38em, calc(100vw - 2em)); border: none; border-top: 4px solid var(--principal); margin: auto; padding: 0.9em 1.2em; background: var(--fond, #fff); box-shadow: 0 6px 30px rgba(0,0,0,0.25); }
+dialog.fiche-user::backdrop { background: rgba(0,0,0,0.35); }
+dialog.fiche-user .vue, dialog.fiche-user form { display: grid; gap: 0.6em; }
+dialog.fiche-user [hidden] { display: none !important; }
+dialog.fiche-user h3 { margin: 0; color: var(--principal); font-size: 1.05em; text-transform: uppercase; letter-spacing: 0.05em; }
+dialog.fiche-user .entete { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+dialog.fiche-user .entete a { font-size: 0.95em; }
+dialog.fiche-user .nom { font-size: 1.4em; color: var(--principal); overflow-wrap: anywhere; }
+dialog.fiche-user .coord { display: flex; flex-wrap: wrap; gap: 0.3em 1.6em; }
+dialog.fiche-user .badges { display: flex; flex-wrap: wrap; gap: 0.3em; }
+dialog.fiche-user .badge { display: inline-block; font-size: 0.85em; padding: 0 0.5em; border-radius: 3px; border: 1px solid; }
+dialog.fiche-user .badge.plein { color: #fff; background: var(--principal); border-color: var(--principal); }
+dialog.fiche-user .badge.bleu { color: var(--survol); border-color: var(--survol); }
+dialog.fiche-user .badge.orange { color: #8a5a00; border-color: #d18700; }
+dialog.fiche-user .badge.gris { color: #999; border-color: #ccc; }
+dialog.fiche-user .bloc-notes { border-left: 3px solid #ddd; padding: 0.2em 0.8em; color: #444; white-space: pre-line; overflow-wrap: anywhere; }
+dialog.fiche-user .dates { font-size: 0.85em; color: #888; }
+dialog.fiche-user .boutons { display: flex; justify-content: space-between; align-items: center; }
+dialog.fiche-user .message { margin: 0; color: #a33; }
+
+dialog.fiche-user fieldset { border: 1px solid #ccc; padding: 0.5em 0.9em 0.8em; margin: 0; display: grid; gap: 0.5em; }
+dialog.fiche-user legend { padding: 0 0.4em; color: var(--principal); font-size: 0.9em; }
+dialog.fiche-user .ligne { display: flex; flex-wrap: wrap; gap: 0.5em 1.4em; align-items: center; }
+dialog.fiche-user fieldset label { display: inline-flex; align-items: center; gap: 0.5em; white-space: nowrap; }
+dialog.fiche-user label.notes-champ { display: grid; grid-template-columns: auto 1fr; align-items: start; white-space: normal; }
+dialog.fiche-user input:not([type=checkbox]), dialog.fiche-user select, dialog.fiche-user textarea, dialog.fiche-user button { font: inherit; }
+dialog.fiche-user textarea { width: 100%; resize: vertical; }
+dialog.fiche-user input[type=tel] { width: 11em; }
+dialog.fiche-user .compteur { font-size: 0.8em; color: #999; text-align: right; margin-top: -0.3em; }
+dialog.fiche-user .compteur.trop { color: #a33; }
+dialog.fiche-user label.desactive { color: #999; }

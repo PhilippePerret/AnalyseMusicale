@@ -14,6 +14,10 @@ const skip = !phpOk && 'PHP indisponible';
 
 let serveur, base, mailFile;
 const tmp = mkdtempSync(join(tmpdir(), 'cami-api-'));
+// SMS (Brevo) : écrits dans ce fichier (« numéro<TAB>texte » par ligne) au lieu d'être envoyés
+const smsFile = join(tmp, 'sms.txt');
+writeFileSync(smsFile, '');
+process.env.CAMI_SMS_FICHIER = smsFile;
 
 before(async () => {
   if (!phpOk) return;
@@ -939,7 +943,7 @@ test('modèles des mails (src/content/mails/) : chaque variable remplacée, chaq
       const v = Object.fromEntries(noms.map((n) => [n, plein ? `«${n}»` : '']));
       const r = spawnSync('php', ['-r', `require '${DIST}/api/_cami.php'; echo json_encode(mail_modele($argv[1], json_decode($argv[2], true), 'F', $argv[3]));`, nom, JSON.stringify(v), ext], { encoding: 'utf-8' });
       const [objet, corps] = JSON.parse(r.stdout);
-      if (ext === 'txt') assert.ok(objet.length > 0, `${f} : objet`);
+      if (ext === 'txt' && !f.startsWith('sms-')) assert.ok(objet.length > 0, `${f} : objet`);   // SMS : sans objet
       assert.doesNotMatch(objet + corps, /\{\/?if|\{[\w-]+\}|\[[^\]|]*\|[^\]|]*\]/, `${f} (${plein ? 'plein' : 'vide'})`);
     }
   }
@@ -949,4 +953,100 @@ test('alerte d’une séance Zoom : modèle alerte-zoom', { skip }, () => {
   const r = spawnSync('php', ['-r', `require '${DIST}/api/_alertes.php'; [$o, $c] = mail_alerte(['jour' => '2026-12-03', 'debut' => '19:00', 'fin' => '22:00', 'diffusion' => 'zoom'], '3j', 'a@b.fr', ['pseudo' => '', 'genre' => 'F']); echo $o, "\\n", $c;`], { encoding: 'utf-8', env: { ...process.env, CAMI_DB: join(tmp, 'cami.sqlite') } });
   assert.match(r.stdout, /Zoom/);
   assert.doesNotMatch(r.stdout, /Direct YouTube/);
+});
+
+// --- Fiche d'un user et alertes par SMS ---
+
+test('fiche d’un user : lecture et enregistrement par l’administrateur seul ; SMS d’avis, alerte 1 h et rappel de cours par SMS', { skip }, async () => {
+  const admin = client();
+  assert.equal((await admin.post('compte.php', { action: 'connexion', email: 'philippe.perret@analyse-musicale.fr', mdp: 'motdepasse' })).ok, true);
+  const membre = client();
+  await inscrireEtConfirmer(membre, 'sms@example.com', { pseudo: 'Zoé' });
+  assert.equal((await membre.get('/api/fiche.php?email=sms@example.com')).status, 403);
+  assert.equal((await membre.post('fiche.php', { action: 'enregistrer', id: 1 })).status, 403);
+
+  const fiche = async (q) => (await (await admin.get(`/api/fiche.php?${q}`)).json());
+  let f = (await fiche('email=SMS@example.com')).user;
+  assert.equal(f.email, 'sms@example.com');
+  assert.equal(f.sms, false);
+  assert.equal(f.eleve, null);
+  assert.equal((await admin.get('/api/fiche.php?email=inconnu@example.com')).status, 404);
+
+  const base_ = { action: 'enregistrer', id: f.id, email: f.email, pseudo: 'Zoé', genre: 'F', avertir: true, auditeur: false };
+  assert.equal((await admin.post('fiche.php', { ...base_, sms: true, phone: '' })).erreur, 'sms');
+  assert.equal((await admin.post('fiche.php', { ...base_, phone: 'abc' })).erreur, 'phone');
+  assert.equal((await admin.post('fiche.php', { ...base_, notes: 'x'.repeat(1001) })).erreur, 'notes');
+  assert.equal((await admin.post('fiche.php', { ...base_, email: 'philippe.perret@analyse-musicale.fr' })).erreur, 'email_pris');
+  let r = await admin.post('fiche.php', { ...base_, phone: '06 12 34 56 78', sms: true, notes: 'Pianiste.\nLe mardi.' });
+  assert.equal(r.ok, true);
+  assert.equal(r.user.sms, true);
+  assert.equal(r.user.phone, '06 12 34 56 78');
+  assert.equal(r.user.notes, 'Pianiste.\nLe mardi.');
+  assert.equal(r.user.avertir, true);
+
+  const sms = (avant) => readFileSync(smsFile, 'utf-8').slice(avant).split('\n').filter(Boolean);
+  const taille = () => readFileSync(smsFile, 'utf-8').length;
+
+  // Tout mail à l'user : mail + SMS d'avis (160 caractères au plus, alphabet SMS)
+  let avant = taille();
+  const form = new FormData();
+  form.append('action', 'envoyer');
+  form.append('emails', JSON.stringify(['sms@example.com']));
+  form.append('objet', 'Votre « programme » de l’année');
+  form.append('message', 'Bonjour');
+  assert.equal((await admin.multipart('personnes.php', form)).envoyes, 1);
+  let recus = sms(avant);
+  assert.equal(recus.length, 1);
+  assert.equal(recus[0], `33612345678\tLa CAMI de Philippe Perret vous a transmis un mail concernant "Votre "programme" de l'année". N'oubliez pas de le lire.`);
+  avant = taille();
+  form.set('objet', 'Très long objet '.repeat(20));
+  await admin.multipart('personnes.php', form);
+  recus = sms(avant);
+  assert.equal(recus.length, 1);
+  assert.ok(recus[0].split('\t')[1].length <= 160);
+  assert.match(recus[0], /\.\.\."\. N'oubliez pas de le lire\.$/);
+
+  // Alerte des jeudis 1 heure avant : SMS à la place du mail
+  const jour = jeudiFutur(9);
+  assert.equal((await admin.post('seance.php', { action: 'enregistrer', vignette: 'V', jour, compositeur: 'Bach', oeuvre: 'Invention', analyste: '', debut: '19:00', fin: '22:00', youtube: '' })).ok, true);
+  const taches = (maintenant) => spawnSync('php', ['-d', `sendmail_path=cat >> ${mailFile}`, join(DIST, 'api', '_taches.php')], {
+    env: { ...process.env, CAMI_DB: join(tmp, 'cami.sqlite'), CAMI_MAINTENANT: maintenant }, encoding: 'utf-8',
+  });
+  const mailsA = (avantMail, email) => readFileSync(mailFile, 'utf-8').slice(avantMail).split(/(?=^To: )/m).filter((m) => m.startsWith(`To: ${email}`));
+  avant = taille();
+  let avantMail = readFileSync(mailFile, 'utf-8').length;
+  taches(`${jour} 18:05`);
+  assert.equal(mailsA(avantMail, 'sms@example.com').length, 0);
+  assert.equal(mailsA(avantMail, 'membre@example.com').length, 1);
+  recus = sms(avant);
+  assert.equal(recus.length, 1);
+  assert.match(recus[0], /^33612345678\tCAMI : le direct YouTube des Jeudis de l'analyse commence à 19 h \(fin à 22 h\)\. Pour le rejoindre : https?:\/\/\S+\/jeudis-analyse\/$/);
+
+  // Élève : fiche « Cours » ; rappel le plus proche du cours par SMS (à la place du mail), l'autre par mail + avis
+  assert.equal((await admin.post('cours.php', { action: 'eleve_ajouter', email: 'sms@example.com', bienvenue: false })).ok, true);
+  f = (await fiche('email=sms@example.com')).user;
+  assert.equal(f.eleve.actif, true);
+  assert.equal((await fiche(`eleve=${f.eleve.id}`)).user.email, 'sms@example.com');
+  assert.equal((await admin.post('fiche.php', { ...base_, phone: '+33 6 12 34 56 78', sms: true, actif: false })).user.eleve.actif, false);
+  assert.equal((await admin.post('fiche.php', { ...base_, phone: '+33 6 12 34 56 78', sms: true, actif: true })).user.eleve.actif, true);
+  const etatCours = await (await admin.get('/api/cours.php')).json();
+  const gid = etatCours.groupes.find((g) => g.solo && g.eleves.some((e) => e.id === f.eleve.id)).id;
+  const d = new Date(); d.setDate(d.getDate() + 20);
+  const J = d.toLocaleDateString('sv');
+  avant = taille();
+  assert.ok((await admin.post('cours.php', { action: 'cours_enregistrer', groupe: gid, debut: `${J} 15:00`, duree: 60 })).id);
+  assert.equal(sms(avant).length, 1);   // avis du mail « cours placé »
+  const veille = new Date(`${J}T15:00`); veille.setDate(veille.getDate() - 1);
+  avant = taille();
+  avantMail = readFileSync(mailFile, 'utf-8').length;
+  taches(`${veille.toLocaleDateString('sv')} 15:10`);   // 1 jour avant : mail + avis
+  assert.equal(mailsA(avantMail, 'sms@example.com').filter((m) => /Petit rappel/.test(m)).length, 1);
+  assert.equal(sms(avant).length, 1);
+  avant = taille();
+  avantMail = readFileSync(mailFile, 'utf-8').length;
+  taches(`${J} 14:10`);   // 1 heure avant : SMS seul
+  assert.equal(mailsA(avantMail, 'sms@example.com').length, 0);
+  recus = sms(avant);
+  assert.equal(recus.length, 1);
+  assert.match(recus[0], /^33612345678\tCAMI : rappel, votre cours d'analyse a lieu le .+, de 15 h à 16 h\.$/);
 });

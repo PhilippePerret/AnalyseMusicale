@@ -218,6 +218,14 @@ function envoyer_rappels_cours(): int {
         if ($i === 0 && $traite->rowCount() === 1) $a_envoyer = $delai;
       }
       if ($a_envoyer === null) continue;
+      // Alertes par SMS : le rappel le plus proche du cours part par SMS, à la place du mail
+      $u = $a_envoyer === min(rappels_student(['rappels' => $e['rappels']])) ? user_sms($e['email']) : null;
+      if ($u) {
+        if (brevo_sms($u['phone'], sms_modele('sms-rappel-cours', [
+          'pseudo' => (string) $e['pseudo'], 'quand' => quand_fr($c['debut'], (int) $c['duree']), 'lieu' => $c['lieu'],
+        ], $e['genre']))) $envoyes++;
+        continue;
+      }
       [$sujet, $corps] = mail_rappel($c, $e);
       if (brevo_mail($e['email'], $sujet, $corps, NOTIFICATIONS)) $envoyes++;
     }

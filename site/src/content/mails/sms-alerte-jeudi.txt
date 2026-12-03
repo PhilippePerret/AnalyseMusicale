@@ -1,0 +1,3 @@
+// SMS de l'alerte 1 heure avant une séance des Jeudis de l'analyse (à la place du mail, users aux alertes par SMS)
+// Variables : {pseudo}, {debut}, {fin} (ex. 19 h), {zoom} (non vide : séance Zoom)
+CAMI : {if zoom}la session Zoom{/if zoom}{if !zoom}le direct YouTube{/if !zoom} des Jeudis de l’analyse commence à {debut} (fin à {fin}). Pour {if zoom}la{/if zoom}{if !zoom}le{/if !zoom} rejoindre : {site}/jeudis-analyse/

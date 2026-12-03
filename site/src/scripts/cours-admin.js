@@ -1,5 +1,6 @@
 // Gestion des cours (page /cours/admin/, issue #13) : demandes de cours, élèves (liste issue #20), groupes, lieux mémorisés.
-// Données et actions : /api/cours.php (administrateur).
+// Données et actions : /api/cours.php (administrateur). Données d'un élève : fiche flottante (fiche-user.js).
+import { ouvrirFiche } from './fiche-user.js';
 
 const JOURS = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
 const $ = (id) => document.getElementById(id);
@@ -106,7 +107,7 @@ function rendreEleves() {
   const liste = elevesVisibles();
   $('eleves').innerHTML = liste.map((e) => `<li class="${e.actif ? '' : 'inactif'}${e.id === nouvelEleve ? ' nouveau' : ''}">
     <input type="checkbox" class="coche" value="${e.id}"${coches.has(e.id) ? ' checked' : ''}>
-    <span>${surligner(e.pseudo || '—', q)}</span><span class="email">${surligner(e.email, q)}</span>
+    <span><a href="#" class="nom-user" data-fiche-eleve="${e.id}">${surligner(e.pseudo || '—', q)}</a></span><span class="email"><a href="#" class="nom-user" data-fiche-eleve="${e.id}">${surligner(e.email, q)}</a></span>
     <span class="genre">${GENRES[e.genre] || '—'}</span>
     <span class="statut ${e.actif ? 'actif' : 'inactif'}">${e.actif ? 'actif' : 'inactif'}</span></li>`).join('')
     || `<li class="vide">${etat.eleves.length ? 'Aucun élève ne correspond.' : 'Aucun élève pour le moment.'}</li>`;
@@ -146,43 +147,24 @@ $('toutCocher').addEventListener('change', (e) => {
   majCoches();
 });
 
-// Formulaire : nouvel élève, ou modification de l'élève choisi par « Modifier »
-function editerEleve(el) {
+// Formulaire « Nouvel élève » (modification d'un élève : fiche flottante, action « Modifier »)
+function editerEleve() {
   const f = $('formEleve');
   f.reset();
-  f.elements.id.value = el ? el.id : 0;
-  if (el) {
-    f.elements.email.value = el.email;
-    f.elements.pseudo.value = el.pseudo;
-    f.elements.genre.value = el.genre || 'N';
-    f.elements.actif.value = el.actif ? '1' : '0';
-  }
-  $('titreFormEleve').textContent = el ? 'Modifier l’élève' : 'Nouvel élève';
-  $('caseBienvenue').hidden = !!el;
-  $('annulerEleve').hidden = !el;
-  $('boutonEleve').textContent = el ? 'Enregistrer' : 'Inscrire';
   message(f, '');
-  if (el) f.elements.email.focus();
 }
-$('annulerEleve').addEventListener('click', () => editerEleve(null));
+// Fiche d'un user enregistrée : liste actualisée
+document.addEventListener('fiche-user', () => charger());
 // Menu actif/inactif : « inactif » décoche « Mail de bienvenue », « actif » la recoche
 $('formEleve').elements.actif.addEventListener('change', (e) => { $('formEleve').elements.bienvenue.checked = e.target.value === '1'; });
 
 $('formEleve').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
-  const id = Number(f.id);
-  if (id) {
-    const r = await api({ action: 'eleve_modifier', id, email: f.email, pseudo: f.pseudo, genre: f.genre, actif: f.actif === '1' });
-    if (!r.ok) return message(e.target, ERREURS[r.erreur] || 'Enregistrement impossible.');
-    editerEleve(null);
-    await charger();
-    return message(e.target, 'Élève modifié.', true);
-  }
   f.bienvenue = e.target.elements.bienvenue.checked;
   const r = await api({ action: 'eleve_ajouter', ...f, actif: f.actif === '1' });
   if (!r.ok) return message(e.target, ERREURS[r.erreur] || 'Inscription impossible.');
-  editerEleve(null);
+  editerEleve();
   // L'élève inscrit apparaît tout de suite dans la liste
   $('filtreEleves').value = '';
   // Onglet affiché gardé s'il montre le nouvel élève, sinon « tous » (les autres élèves restent visibles)
@@ -211,7 +193,7 @@ $('appliquerEleves').addEventListener('click', async () => {
   if (action === 'modifier' || action === 'contacter') {
     if (choisis.length > 1) return message(barreActions, 'Cocher un seul élève pour cette action.');
     const el = choisis[0];
-    if (action === 'modifier') return editerEleve(el);
+    if (action === 'modifier') return ouvrirFiche({ eleve: el.id }, { editer: true });
     return window.open(`/contact/?email=${encodeURIComponent(el.email)}&nom=${encodeURIComponent(el.pseudo)}`, '_blank');
   }
   if (action === 'supprimer') {
@@ -239,7 +221,7 @@ $('actionEleves').addEventListener('change', () => { $('confirmerSuppression').h
 function rendreGroupes() {
   $('groupes').innerHTML = etat.groupes.map((g) => `<tr>
     <td>${g.solo ? '<span class="vide">solo</span> ' : ''}${esc(g.nom)}</td>
-    <td>${g.eleves.map((e) => esc(e.nom)).join(', ')}</td>
+    <td>${g.eleves.map((e) => `<a href="#" class="nom-user" data-fiche-eleve="${e.id}">${esc(e.nom)}</a>`).join(', ')}</td>
     <td>${esc(g.lieu)}</td>
     <td class="action"><a href="#" data-modifier="${g.id}">Modifier</a>${g.solo ? '' : ' · ' + supprimer('groupe', g.id, 'Supprimer')}</td></tr>`).join('')
     || '<tr><td colspan="4" class="vide">Chaque élève inscrit a son groupe solo.</td></tr>';

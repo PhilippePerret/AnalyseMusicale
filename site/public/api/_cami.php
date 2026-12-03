@@ -197,7 +197,12 @@ function db(): PDO {
 function migrer(PDO $pdo): void {
   $ajouts = [
     'seances' => ['partition' => "TEXT NOT NULL DEFAULT ''", 'vignette' => "TEXT NOT NULL DEFAULT ''", 'diffusion' => "TEXT NOT NULL DEFAULT 'youtube'"],
-    'users' => ['source' => "TEXT NOT NULL DEFAULT 'site'", 'cgu_le' => 'TEXT', 'vu_le' => 'TEXT'],
+    'users' => [
+      'source' => "TEXT NOT NULL DEFAULT 'site'", 'cgu_le' => 'TEXT', 'vu_le' => 'TEXT',
+      'phone' => "TEXT NOT NULL DEFAULT ''",   // téléphone, saisi par l'administrateur
+      'sms' => 'INTEGER NOT NULL DEFAULT 0',   // 1 : alertes par SMS (numéro obligatoire)
+      'notes' => "TEXT NOT NULL DEFAULT ''",   // notes de l'administrateur
+    ],
     'cours' => ['programme' => "TEXT NOT NULL DEFAULT ''"],
     'students' => ['actif' => 'INTEGER NOT NULL DEFAULT 1'],   // 0 : élève inactif, sans accès à /cours/student/ (issue #20)
     'telechargements' => [
@@ -455,5 +460,10 @@ function envoyer_mail(string $a, string $sujet, string $corps, ?array $piece = n
       . "Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($nom) . "\r\n\r\n"
       . chunk_split(base64_encode($piece['contenu'])) . "--$frontiere--\r\n";
   }
-  return mail($a, mb_encode_mimeheader($sujet, 'UTF-8'), $corps, implode("\r\n", $entetes));
+  $ok = mail($a, mb_encode_mimeheader($sujet, 'UTF-8'), $corps, implode("\r\n", $entetes));
+  if ($ok) {   // destinataire aux alertes par SMS : SMS d'avis du mail
+    require_once __DIR__ . '/_brevo.php';
+    avis_sms_mail($a, $sujet);
+  }
+  return $ok;
 }

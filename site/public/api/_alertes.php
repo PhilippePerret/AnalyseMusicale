@@ -3,6 +3,7 @@
 // à toutes les adresses connues (inscrits, contacts, téléchargements, invités), sauf refus.
 // Lancé par _taches.php. Liens de refus : /api/alertes.php (signés par cle_alerte()).
 require_once __DIR__ . '/_cami.php';
+require_once __DIR__ . '/_brevo.php';   // SMS
 
 const PALIERS_ALERTE = ['3j' => 3 * 86400, '1j' => 86400, '1h' => 3600];   // du plus lointain au plus proche
 const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -70,6 +71,16 @@ function mail_alerte(array $seance, string $palier, string $email, array $d): ar
   ], $d['genre']);
 }
 
+// SMS de l'alerte 1 heure avant (modèle sms-alerte-jeudi)
+function sms_alerte(array $seance, array $u): string {
+  return sms_modele('sms-alerte-jeudi', [
+    'pseudo' => (string) $u['pseudo'],
+    'debut' => heure_fr($seance['debut']),
+    'fin' => heure_fr($seance['fin']),
+    'zoom' => ($seance['diffusion'] ?? '') === 'zoom' ? 'oui' : '',
+  ], $u['genre']);
+}
+
 // Séances à venir : palier le plus proche arrivé à échéance et pas encore traité (les plus lointains sont sautés)
 // Heure courante (CAMI_MAINTENANT « AAAA-MM-JJ HH:MM » : tests seulement)
 function maintenant_alertes(): int {
@@ -95,6 +106,11 @@ function envoyer_alertes_directs(): int {
     if ($a_envoyer === null || $a_envoyer !== end($dus)) continue;
     $n = 0;
     foreach (destinataires_alertes($seance['jour']) as $email => $d) {
+      $u = $a_envoyer === '1h' ? user_sms($email) : null;
+      if ($u) {   // alertes par SMS : SMS à la place du mail
+        if (brevo_sms($u['phone'], sms_alerte($seance, $u))) $n++;
+        continue;
+      }
       [$objet, $corps] = mail_alerte($seance, $a_envoyer, $email, $d);
       if (envoyer_mail($email, $objet, $corps)) $n++;
     }

@@ -1,5 +1,7 @@
 // Page /admin/ : adresses connues du site (API /api/personnes.php, administrateur seulement).
 
+import './fiche-user.js';   // fiche flottante d'un user (clic sur l'adresse d'un inscrit)
+
 const API = '/api/personnes.php';
 const $ = (id) => document.getElementById(id);
 const ERREURS = {
@@ -49,7 +51,14 @@ function ligne(p) {
   caseInput.type = 'checkbox';
   caseInput.value = p.email;
   caseTd.append(caseInput);
-  tr.append(caseTd, el('td', 'email', p.email));
+  const tdEmail = el('td', 'email');
+  if (p.inscription) {   // user : adresse cliquable, ouvre sa fiche
+    const a = el('a', 'nom-user', p.email);
+    a.href = '#';
+    a.dataset.ficheEmail = p.email;
+    tdEmail.append(a);
+  } else tdEmail.textContent = p.email;
+  tr.append(caseTd, tdEmail);
 
   const tdOrigine = el('td', 'origine');
   const telechargees = p.telechargements.filter((t) => t.telecharge_le);
@@ -440,3 +449,5 @@ copierUrl.addEventListener('change', async () => {
   copierUrl.value = '';
   setTimeout(() => { invite.textContent = texte; }, 1800);
 });
+// Fiche d'un user enregistrée : liste actualisée
+document.addEventListener('fiche-user', () => charger());
