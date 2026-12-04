@@ -2,7 +2,7 @@
 # Double-clic après une séance Zoom des « Jeudis de l'analyse » (vidéo retouchée) :
 # 1. choix de la séance (séances Zoom passées sans vidéo) et de la vidéo ;
 # 2. compositeur / œuvre demandés s'ils manquent ;
-# 3. envoi sur la chaîne YouTube (titre « Analyses Musicales Improvisées — … », description
+# 3. envoi sur la chaîne YouTube (titre « Analyses Musicales en Direct — … », description
 #    tirée de site/src/content/youtube/description-direct.txt), publication immédiate ou programmée ;
 # 4. lien de la vidéo enregistré dans la séance (œil « Revoir l'analyse » du calendrier).
 # Jeton YouTube lu sur le serveur (data/analyse_musicale/youtube.json), jamais gardé sur ce Mac.
@@ -72,7 +72,7 @@ if quand:
     except ValueError:
         fin('Date invalide.')
 
-titre = ('Analyses Musicales Improvisées' + (f' — {piece}' if piece else ''))[:100]
+titre = ('Analyses Musicales en Direct' + (f' — {piece}' if piece else ''))[:100]
 valeurs = {
     '{analyste}': 'Philippe Perret' if s['analyste'] == 'Ph. Perret' else brut(s['analyste']),
     '{oeuvre}': piece, '{partition}': s['partition'], '{site}': SITE,

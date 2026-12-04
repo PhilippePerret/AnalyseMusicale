@@ -3,7 +3,7 @@
 # Cible UNIQUE : /home/icare/www/analyse_musicale/
 # La clé de déploiement est bridée côté serveur (rrsync dans authorized_keys) :
 # elle ne peut écrire que dans ce dossier, les chemins sont relatifs à lui.
-# Les dossiers donnees/ (fichiers créés par le site) et analyses-en-direct/ (PDF des analyses, scripts/pdf-analyse.command) sont protégés de --delete.
+# Les dossiers donnees/ (fichiers créés par le site) et analyses-en-direct/ (PDF des analyses, scripts/publier-analyse.command) sont protégés de --delete.
 #
 # Déclenchement : à chaque git push sur main touchant site/ (déploiement réel),
 # ou à la main (onglet Actions > Déploiement > Run workflow), en mode test par défaut.
