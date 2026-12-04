@@ -340,10 +340,11 @@ if ($action === 'cours_enregistrer') {
       ->execute([$gid, $debut, $duree, $statut, $lieu, $oeuvres, $programme, $travail, $id]);
     armer_rappels($id);
     $change = $ancien['debut'] !== $debut || (int) $ancien['duree'] !== $duree || $ancien['lieu'] !== $lieu || (int) $ancien['groupe_id'] !== $gid;
+    $informes = [];
     if ($change && $statut === 'place' && strtotime($debut) > maintenant_cours()) {
-      mail_groupe($gid, 'cours-modifie', ['ancien' => $ancien['debut'] ? quand_fr($ancien['debut'], (int) $ancien['duree']) : '', 'quand' => quand_fr($debut, $duree), 'lieu' => $lieu]);
+      $informes = mail_groupe($gid, 'cours-modifie', ['ancien' => $ancien['debut'] ? quand_fr($ancien['debut'], (int) $ancien['duree']) : '', 'quand' => quand_fr($debut, $duree), 'lieu' => $lieu]);
     }
-    repondre(['ok' => true, 'id' => $id]);
+    repondre(['ok' => true, 'id' => $id, 'informes' => $informes]);
   }
 
   $ins = db()->prepare('INSERT INTO cours (groupe_id, debut, duree, statut, lieu, oeuvres, programme, travail, serie, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
@@ -356,14 +357,15 @@ if ($action === 'cours_enregistrer') {
   // Case « Informer l'élève de ce cours » (cochée par défaut) : mail avec lien vers le cours
   $informer = !array_key_exists('informer', $e) || !empty($e['informer']);
   $lien = SITE . '/cours/student/?cours=' . $ids[0];
+  $informes = [];
   if ($informer && $a_placer) {
-    mail_groupe($gid, 'cours-accorde', ['duree' => heure_fr(hhmm($duree)), 'lien' => $lien]);
+    $informes = mail_groupe($gid, 'cours-accorde', ['duree' => heure_fr(hhmm($duree)), 'lien' => $lien]);
   } elseif ($informer && count($debuts) > 1) {
-    mail_groupe($gid, 'cours-prochains', ['liste' => implode("\n", array_map(function ($d) use ($duree) { return '- ' . quand_fr($d, $duree); }, $debuts)), 'lieu' => $lieu, 'lien' => $lien]);
+    $informes = mail_groupe($gid, 'cours-prochains', ['liste' => implode("\n", array_map(function ($d) use ($duree) { return '- ' . quand_fr($d, $duree); }, $debuts)), 'lieu' => $lieu, 'lien' => $lien]);
   } elseif ($informer) {
-    mail_groupe($gid, 'cours-nouveau', ['quand' => quand_fr($debut, $duree), 'lieu' => $lieu, 'lien' => $lien]);
+    $informes = mail_groupe($gid, 'cours-nouveau', ['quand' => quand_fr($debut, $duree), 'lieu' => $lieu, 'lien' => $lien]);
   }
-  repondre(['ok' => true, 'id' => $ids[0], 'nombre' => count($ids)]);
+  repondre(['ok' => true, 'id' => $ids[0], 'nombre' => count($ids), 'informes' => $informes]);
 }
 
 if ($action === 'cours_supprimer') {

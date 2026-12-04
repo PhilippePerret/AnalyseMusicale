@@ -531,11 +531,13 @@ test('cours : élèves, disponibilités, placement, demandes, rendez-vous régul
   let avantMail = readFileSync(mailFile, 'utf-8').length;
   r = await admin.post('cours.php', { action: 'cours_enregistrer', groupe: gid, debut: `${J} 09:00`, duree: 30, informer: true });
   assert.equal(r.ok, true);
+  assert.deepEqual(r.informes, [{ nom: 'Léa', genre: 'F' }]);   // message « Léa a été informée. » (issue #36)
   assert.match(readFileSync(mailFile, 'utf-8').slice(avantMail), new RegExp(`cours/student/\\?cours=${r.id}`));
   assert.equal((await admin.post('cours.php', { action: 'cours_supprimer', id: r.id })).ok, true);
   avantMail = readFileSync(mailFile, 'utf-8').length;
   r = await admin.post('cours.php', { action: 'cours_enregistrer', groupe: gid, debut: `${J} 09:00`, duree: 30, informer: false });
   assert.equal(r.ok, true);
+  assert.deepEqual(r.informes, []);
   assert.equal(readFileSync(mailFile, 'utf-8').slice(avantMail).includes('Nouveau cours'), false);
   assert.equal((await admin.post('cours.php', { action: 'cours_supprimer', id: r.id })).ok, true);
 

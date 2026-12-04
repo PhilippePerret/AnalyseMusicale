@@ -178,12 +178,14 @@ function armer_rappels(int $cid): void {
 
 // Modèles : src/content/mails/cours-*.txt (élèves) et prof-*.txt (avis à l'administrateur)
 
-// Mail à chaque élève du groupe (modèle + variables ; {pseudo} ajouté pour chacun)
-function mail_groupe(int $gid, string $modele, array $v): void {
+// Mail à chaque élève du groupe (modèle + variables ; {pseudo} ajouté pour chacun) ; renvoie les élèves informés [{nom, genre}]
+function mail_groupe(int $gid, string $modele, array $v): array {
+  $informes = [];
   foreach (eleves_groupe($gid) as $e) {
     [$sujet, $corps] = mail_modele($modele, $v + ['pseudo' => (string) $e['pseudo']], $e['genre']);
-    brevo_mail($e['email'], $sujet, $corps, NOTIFICATIONS);
+    if (brevo_mail($e['email'], $sujet, $corps, NOTIFICATIONS)) $informes[] = ['nom' => nom_eleve($e), 'genre' => $e['genre']];
   }
+  return $informes;
 }
 
 function mail_prof(string $modele, array $v, string $repondre_a = ''): void {

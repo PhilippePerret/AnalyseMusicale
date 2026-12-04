@@ -523,10 +523,19 @@ async function enregistrerCours(form) {
   if (f.regulier) donnees.recurrence = { frequence: Number(f.frequence), unite: f.unite, jusqu_au: f.jusqu_au };
   const r = await api(donnees);
   if (!r.ok) return erreurForm(form, r.erreur);
-  message = r.nombre > 1 ? `${r.nombre} cours enregistrés.` : 'Cours enregistré.';
+  message = (r.nombre > 1 ? `${r.nombre} cours enregistrés.` : 'Cours enregistré.') + phraseInformes(r.informes);
   choisi = r.id;
   if (!f.a_placer) ref = dateDe(f.jour);
   await charger();
+}
+
+// Élèves prévenus par mail : « Paul a été informé. », « Anne et Paul ont été informés. »
+function phraseInformes(liste) {
+  if (!liste || !liste.length) return '';
+  const noms = liste.map((e) => esc(e.nom));
+  const qui = noms.length > 1 ? `${noms.slice(0, -1).join(', ')} et ${noms[noms.length - 1]}` : noms[0];
+  const e = liste.every((x) => x.genre === 'F') ? 'e' : '';
+  return liste.length > 1 ? ` ${qui} ont été informé${e}s.` : ` ${qui} a été informé${e}.`;
 }
 
 function demanderSuppression(c) {
