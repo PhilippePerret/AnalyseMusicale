@@ -3,7 +3,7 @@
 # Cible UNIQUE : /home/icare/www/analyse_musicale/
 # La clé de déploiement est bridée côté serveur (rrsync dans authorized_keys) :
 # elle ne peut écrire que dans ce dossier, les chemins sont relatifs à lui.
-# Les dossiers donnees/ (fichiers créés par le site) et analyses/ (PDF des analyses, scripts/pdf-analyse.command) sont protégés de --delete.
+# Les dossiers donnees/ (fichiers créés par le site) et analyses-en-direct/ (PDF des analyses, scripts/pdf-analyse.command) sont protégés de --delete.
 #
 # Déclenchement : à chaque git push sur main touchant site/ (déploiement réel),
 # ou à la main (onglet Actions > Déploiement > Run workflow), en mode test par défaut.
@@ -67,6 +67,6 @@ jobs:
 
       - name: Envoi (rsync)
         run: |
-          OPTS=(-rlvz --checksum --delete --filter='P donnees/***' --filter='P analyses/***')
+          OPTS=(-rlvz --checksum --delete --filter='P donnees/***' --filter='P analyses-en-direct/***')
           if [ "$DRY_RUN" = "true" ]; then OPTS+=(--dry-run); echo "=== MODE TEST : rien n'est écrit ==="; fi
           rsync "${OPTS[@]}" -e "ssh -i ~/.ssh/id_deploy" dist/ "${{ secrets.ALWAYSDATA_SSH_USER }}@$SSH_HOST:$CIBLE"

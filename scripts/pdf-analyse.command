@@ -2,7 +2,7 @@
 # Double-clic : rend téléchargeable le PDF d'une analyse des « Jeudis de l'analyse » et le signale sous la vidéo YouTube.
 # 1. Dossier des analyses (hors projet) : vérifié au départ ; déplacé → choisir son nouvel emplacement (retenu dans ~/.cami/dossier-analyses).
 # 2. Choix de l'analyse (dossiers Direct-YT-AAAA-MM-JJ) et du PDF (dossier export/).
-# 3. PDF déposé sur le serveur : www/analyse_musicale/analyses/analyse-jeudi-AAAA-MM-JJ.pdf
+# 3. PDF déposé sur le serveur : www/analyse_musicale/analyses-en-direct/analyse-jeudi-AAAA-MM-JJ.pdf
 #    (dossier protégé du --delete du déploiement : jamais renvoyé ni effacé à la mise en ligne).
 # 4. Vidéo de la séance (lien enregistré dans le calendrier) : ligne « Télécharger l'analyse… » ajoutée à sa description,
 #    après la ligne « Œuvre analysée » (remplacée si déjà présente). Jeton YouTube lu sur le serveur.
@@ -13,7 +13,7 @@ import json, os, re, subprocess, sys, urllib.parse, urllib.request
 
 SITE = 'https://www.analyse-musicale.fr'
 SSH = 'icare@ssh-icare.alwaysdata.net'
-DISTANT = 'www/analyse_musicale/analyses'
+DISTANT = 'www/analyse_musicale/analyses-en-direct'
 MEMO = os.path.expanduser('~/.cami/dossier-analyses')
 DEFAUT = os.path.expanduser('~/Documents/Musique/CAMI/Jeudis-de-lanalyse/Analyses')
 LIGNE = '📄 Télécharger l’analyse en direct en PDF (inachevée) : '
@@ -69,7 +69,7 @@ if not m:
     fin(f'Aucune vidéo YouTube enregistrée dans la séance du {jour}.')
 video = m.group(1)
 nom = f'analyse-jeudi-{jour}.pdf'
-lien = f'{SITE}/analyses/{nom}'
+lien = f'{SITE}/analyses-en-direct/{nom}'
 print(f'\nPDF : {source}\nEn ligne : {lien}\nVidéo : https://www.youtube.com/watch?v={video}')
 if input('Procéder ? (o/n) ').strip().lower() != 'o':
     fin('Abandonné.', 0)
