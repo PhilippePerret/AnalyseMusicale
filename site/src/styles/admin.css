@@ -157,6 +157,10 @@ h2.rubrique-admin { color: var(--principal); font-size: 1.2em; text-transform: u
 .annonces-fb .lien-supprimer { border: none; background: none; padding: 0; font: inherit; font-size: 0.85em; color: #a33; cursor: pointer; }
 .annonces-fb .lien-supprimer:hover { text-decoration: underline; }
 .annonces-fb button.confirmer { color: #fff; background: #a33; border-color: #a33; }
+.annonces-fb .bascule { display: inline-grid; align-items: center; justify-items: end; }
+.annonces-fb .bascule > * { grid-area: 1 / 1; }
+.annonces-fb .bascule > .confirmer, .annonces-fb .bascule.confirmation > .lien-supprimer { visibility: hidden; }
+.annonces-fb .bascule.confirmation > .confirmer { visibility: visible; }
 .annonces-fb .pastille { display: inline-block; font-size: 0.85em; padding: 0 0.5em; border-radius: 3px; border: 1px solid; }
 .annonces-fb .pastille.ok { color: var(--principal); border-color: var(--principal); }
 .annonces-fb .pastille.attente { color: #999; border-color: #ccc; }

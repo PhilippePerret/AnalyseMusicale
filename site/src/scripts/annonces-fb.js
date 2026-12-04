@@ -179,12 +179,14 @@ function ligne(g) {
   const tdSuppr = el('td', 'suppr');
   const supprimer = el('button', 'lien-supprimer', 'Supprimer…');
   supprimer.type = 'button';
-  const confirmer = el('button', 'bouton confirmer', 'Confirmer la suppression');
+  const confirmer = el('button', 'bouton confirmer', 'Confirmer');
   confirmer.type = 'button';
-  confirmer.hidden = true;
-  supprimer.addEventListener('click', () => { supprimer.hidden = true; confirmer.hidden = false; });
+  // Les deux boutons occupent la même case (largeur du plus grand) : rien ne bouge
+  const zone = el('span', 'bascule');
+  supprimer.addEventListener('click', () => zone.classList.add('confirmation'));
   confirmer.addEventListener('click', () => poster({ action: 'supprimer', id: g.id }));
-  tdSuppr.append(supprimer, confirmer);
+  zone.append(supprimer, confirmer);
+  tdSuppr.append(zone);
 
   tr.dataset.id = g.id;
   tr.append(caseTd, tdNom, tdEtat, tdSuppr);
