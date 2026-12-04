@@ -1,0 +1,6 @@
+// Annonces Facebook — avis à Philippe : échéance abandonnée (non publiée 1 heure avant le jeudi de l'analyse)
+// Variables : {annonce} (début du texte), {quand} (échéance), {groupes} (groupes non publiés), {page} (page des annonces)
+Objet : CAMI • Annonce Facebook abandonnée
+Annonce {annonce} prévue le {quand}, non publiée à temps dans : {groupes}.
+
+Annonces : {page}

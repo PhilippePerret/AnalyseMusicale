@@ -136,6 +136,51 @@ function echeance_due(array $a): bool {
   return $a['echeance'] !== null && $a['echeance'] <= annonce_fb_maintenant();
 }
 
+// Limite de publication d'une échéance (issue #38) : 1 heure avant le premier jeudi de l'analyse qui la suit
+// (début de ce jeudi si l'échéance tombe dans cette dernière heure) ; aucun jeudi programmé : fin du jour de l'échéance
+function limite_echeance_fb(array $a): string {
+  $st = db()->prepare("SELECT jour || ' ' || debut FROM seances WHERE jour || ' ' || debut > ? ORDER BY jour LIMIT 1");
+  $st->execute([$a['echeance']]);
+  $debut = $st->fetchColumn();
+  if (!$debut) return substr($a['echeance'], 0, 10) . ' 23:59';
+  $limite = date('Y-m-d H:i', (int) strtotime($debut) - 3600);
+  return $limite > $a['echeance'] ? $limite : $debut;
+}
+
+function echeance_depassee(array $a): bool {
+  return echeance_due($a) && annonce_fb_maintenant() > limite_echeance_fb($a);
+}
+
+// Échéance dépassée et non publiée partout : abandonnée (mail à l'administrateur), puis échéance suivante ou archive
+function abandonner_echeances_fb(): int {
+  $n = 0;
+  foreach (annonces_fb() as $a) {
+    if (!echeance_depassee($a)) continue;
+    $restants = array_map(fn($g) => $g['nom'], array_filter(cibles_fb($a), fn($g) => $g['statut'] !== 'ok'));
+    if ($restants) {
+      [$objet, $corps] = mail_modele('prof-annonce-fb-abandonnee', ['annonce' => '« ' . extrait_annonce_fb($a) . ' »',
+        'quand' => date('d/m/Y à H:i', (int) strtotime($a['echeance'])), 'groupes' => implode(', ', $restants), 'page' => ANNONCE_FB_PAGE], null);
+      envoyer_mail(ANNONCE_FB_AVIS, $objet, $corps);
+    }
+    echeance_suivante_fb($a, count(cibles_fb($a)) - count($restants));
+    $n++;
+  }
+  return $n;
+}
+
+// Échéance close : échéance suivante (répétition) ou fin (archive)
+function echeance_suivante_fb(array $a, int $publies): void {
+  $quand = date('Y-m-d H:i:s');
+  if ($a['repeter'] && $a['numero'] < $a['repeter_fois']) {
+    $d = new DateTime($a['echeance']);
+    $d->modify('+' . $a['repeter_n'] . ' ' . ANNONCE_FB_UNITES[$a['repeter_unite']]);
+    db()->prepare('UPDATE annonces_fb SET echeance = ?, numero = ?, dernier_envoi_le = ?, dernier_envoi_groupes = ? WHERE id = ?')
+      ->execute([$d->format('Y-m-d H:i'), $a['numero'] + 1, $quand, $publies, $a['id']]);
+    return;
+  }
+  archiver_annonce_fb(['dernier_envoi_le' => $quand, 'dernier_envoi_groupes' => $publies] + $a, 'terminée');
+}
+
 // Début du texte d'une annonce, pour la désigner (mails)
 function extrait_annonce_fb(array $a): string {
   $t = preg_replace('/\s+/u', ' ', trim($a['texte']));
@@ -232,16 +277,8 @@ function cloturer_echeance_fb(int $id): void {
   if (!$a || !echeance_due($a)) return;
   $cibles = cibles_fb($a);
   if (!$cibles || array_filter($cibles, fn($g) => $g['statut'] !== 'ok')) return;
-  $quand = date('Y-m-d H:i:s');
   confirmer_publication_fb($a, $cibles);
-  if ($a['repeter'] && $a['numero'] < $a['repeter_fois']) {
-    $d = new DateTime($a['echeance']);
-    $d->modify('+' . $a['repeter_n'] . ' ' . ANNONCE_FB_UNITES[$a['repeter_unite']]);
-    db()->prepare('UPDATE annonces_fb SET echeance = ?, numero = ?, dernier_envoi_le = ?, dernier_envoi_groupes = ? WHERE id = ?')
-      ->execute([$d->format('Y-m-d H:i'), $a['numero'] + 1, $quand, count($cibles), $id]);
-    return;
-  }
-  archiver_annonce_fb(['dernier_envoi_le' => $quand, 'dernier_envoi_groupes' => count($cibles)] + $a, 'terminée');
+  echeance_suivante_fb($a, count($cibles));
 }
 
 function cloturer_echeances_fb(): void {
@@ -251,6 +288,7 @@ function cloturer_echeances_fb(): void {
 // Travail du Mac : groupes à vérifier, publications à faire (annonces échues, un texte par groupe)
 function travail_fb(): array {
   annonces_fb_schema();
+  abandonner_echeances_fb();   // échéances dépassées : jamais retentées (issue #38)
   $verifier = array_values(array_map(fn($g) => ['id' => (int) $g['id'], 'nom' => $g['nom'], 'url' => $g['url']],
     array_filter(groupes_fb(), fn($g) => $g['etat'] === 'a_verifier')));
   $publier = [];

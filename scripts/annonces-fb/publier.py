@@ -314,11 +314,12 @@ def publier(fenetre, p):
 def main():
     travail = json.load(open(TRAVAIL))
     verifier_liste, publier_liste = travail.get('verifier', []), travail.get('publier', [])
-    fenetre = nouvelle_fenetre('https://www.facebook.com/')
-    time.sleep(2)
     introuvables = set()
     garder_fenetre = False
+    fenetre = None
     try:
+        fenetre = nouvelle_fenetre('https://www.facebook.com/')
+        time.sleep(2)
         js_actif(fenetre)
         if attendre(fenetre, ETAT_PAGE, 20) == 'connexion':
             connecte(fenetre)
@@ -340,10 +341,11 @@ def main():
     except ErreurChrome as e:
         print(f'ARRÊT : {e}', flush=True)
         garder_fenetre = True   # laissée ouverte (connexion ou réglage en cours)
-        montrer_chrome(fenetre)
+        if fenetre:
+            montrer_chrome(fenetre)
         return 1
     finally:
-        if not garder_fenetre:
+        if fenetre and not garder_fenetre:
             try:
                 osa('fermer', fenetre)
             except ErreurChrome:

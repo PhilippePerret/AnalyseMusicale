@@ -800,14 +800,31 @@ test('annonces Facebook : groupes, plusieurs annonces, programmation, avis, clé
   assert.equal(fins().length, 2);
   assert.match(fins()[1], /Dernier envoi de l'annonce Facebook \(envoi 2 sur 2\) : il termine la répétition/);
 
+  // Échéance du 05/01 non publiée, aucun jeudi programmé : abandonnée après le jour même (issue #38), mail, annonce terminée
+  assert.match(recus(), /Annonce « Autre annonce » prévue le 05\/01\/2099 à 11:00, non publiée à temps dans : Musiciens\./);
+  assert.match(readFileSync(join(tmp, 'annonces-fb-archive.jsonl'), 'utf-8'), /"texte":"Autre annonce".*"raison":"terminée"/);
+
   // Modification : groupes changés (cycle conservé)
-  r = await admin.post('annonces-fb.php', { ...une, id: id2, texte: 'Autre annonce', groupes: [harmonie.id], programmee_le: '2099-01-05 11:00', repeter: false });
-  assert.deepEqual(r.annonces.find((a) => a.id === id2).noms_groupes, ['Harmonie']);
-  // Suppression : retirée de la liste, conservée dans l'archive
-  r = await admin.post('annonces-fb.php', { action: 'supprimer_annonce', id: id2 });
+  r = await admin.post('annonces-fb.php', { ...une, id: id1, groupes: [harmonie.id] });
   assert.equal(r.annonces.length, 1);
-  assert.match(readFileSync(join(tmp, 'annonces-fb-archive.jsonl'), 'utf-8'), /"texte":"Autre annonce".*"groupes":\["Harmonie"\].*"raison":"supprimée"/);
-  await admin.post('annonces-fb.php', { action: 'supprimer_annonce', id: id1 });
+  assert.deepEqual(r.annonces[0].noms_groupes, ['Harmonie']);
+  assert.equal(Number(r.annonces[0].numero), 2);
+  // Suppression : retirée de la liste, conservée dans l'archive
+  r = await admin.post('annonces-fb.php', { action: 'supprimer_annonce', id: id1 });
+  assert.equal(r.annonces.length, 0);
+  assert.match(readFileSync(join(tmp, 'annonces-fb-archive.jsonl'), 'utf-8'), /"texte":"Bonjour \{group\} !".*"groupes":\["Harmonie"\].*"raison":"supprimée"/);
+
+  // Jeudi de l'analyse programmé : publication tentée jusqu'à 1 heure avant son début, puis abandonnée (issue #38)
+  sql("INSERT INTO seances (jour, debut, fin) VALUES ('2099-02-05', '19:00', '22:00')");
+  r = await admin.post('annonces-fb.php', { ...une, texte: 'Jeudi', groupes: [musiciens.id], programmee_le: '2099-02-05 10:00', repeter: false });
+  avant = readFileSync(mailFile, 'utf-8').length;
+  taches('2099-02-05 18:00');
+  assert.doesNotMatch(recus(), /non publiée à temps/);
+  assert.equal((await (await admin.get('/api/annonces-fb.php')).json()).annonces.length, 1);
+  taches('2099-02-05 18:01');
+  assert.match(recus(), /Annonce « Jeudi » prévue le 05\/02\/2099 à 10:00, non publiée à temps dans : Musiciens\./);
+  assert.equal((await (await admin.get('/api/annonces-fb.php')).json()).annonces.length, 0);
+  sql("DELETE FROM seances WHERE jour = '2099-02-05'");
 });
 
 test('annonces Facebook : au prochain clic, un texte par groupe, échec retenté, répétition, fin archivée', { skip }, async () => {
