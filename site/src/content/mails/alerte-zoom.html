@@ -1,0 +1,28 @@
+// Jeudis de l'analyse — alerte d’une séance sur Zoom, version mise en page (HTML, modèle B, issue #34) ; version texte : alerte-zoom.txt
+// Variables : {pseudo} (peut être vide), {date-titre} (ex. Jeudi 3 décembre 2026), {debut}, {fin} (ex. 19 h),
+//   {refus-session} (vide pour l'alerte d'1 heure avant), {refus-tout}
+// L'objet est celui de la version texte.
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;padding:24px 0;background:#f4f5f6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f6;"><tr><td align="center">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;font-family:Helvetica,Arial,sans-serif;color:#222;">
+<tr><td align="center" style="padding:26px 36px 6px;"><img src="{site}/logo-carres-lettres-portee-200.jpg" width="110" alt="CAMI" style="display:block;"></td></tr>
+<tr><td align="center" style="padding:4px 36px 18px;font-size:13px;letter-spacing:2px;color:#3e4a54;">LES JEUDIS DE L’ANALYSE</td></tr>
+<tr><td style="padding:0 36px 8px;">
+<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Bonjour{if pseudo} {pseudo}{/if pseudo},</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Ce message pour vous avertir que la prochaine session des analyses musicales improvisées aura lieu le :</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:#f1f3f5;border-left:4px solid #3e4a54;border-radius:4px;">
+<tr><td style="padding:16px 20px;font-size:19px;font-weight:bold;color:#3e4a54;">{date-titre}<br><span style="font-size:16px;font-weight:normal;color:#555;">de {debut} à {fin}, par Zoom</span></td></tr></table>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Pour obtenir le lien Zoom, cliquez sur « J’assisterai à cette session » dans le Calendrier des Jeudis de l’analyse :</p>
+<p style="margin:6px 0 26px;text-align:center;"><a href="{site}/jeudis-analyse/" style="display:inline-block;background:#3e4a54;color:#ffffff;text-decoration:none;font-size:17px;font-weight:bold;padding:14px 34px;border-radius:6px;">Calendrier des Jeudis de l’analyse</a></p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Pour avoir tous les renseignements sur ces sessions, consultez <a href="{site}/jeudis-analyse/detail/" style="color:#3d6a96;">cette page</a>.</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Merci de votre attention, en espérant vous compter parmi les participant[s|es] de ce rendez-vous hebdomadaire.</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">PS : Vous ne pouvez pas participer à cet évènement ? Pas de problème, vous pourrez revoir sa vidéo en consultant le <a href="{site}/jeudis-analyse/" style="color:#3d6a96;">calendrier</a>.</p>
+<p style="margin:0 0 4px;font-size:16px;">Bien à vous,</p>
+<p style="margin:0 0 24px;color:#3e4a54;">L’administration de la CAMI<br><span style="font-size:13px;color:#777;">Classe d’Analyse Musicale — <a href="{site}" style="color:#3d6a96;">analyse-musicale.fr</a></span></p>
+</td></tr>
+<tr><td style="padding:16px 36px 24px;font-size:12.5px;line-height:1.7;color:#888;border-top:1px solid #eee;">
+<p style="margin:0 0 6px;font-weight:bold;letter-spacing:1px;color:#777;">BLOC ANTI-SPAM</p>
+{if refus-session}<a href="{refus-session}" style="color:#888;">Ne plus recevoir d’alerte pour cette session</a><br>{/if refus-session}
+<a href="{refus-tout}" style="color:#888;">Ne plus jamais recevoir d’alerte pour les « Jeudis de l’analyse »</a>
+</td></tr></table></td></tr></table></body></html>

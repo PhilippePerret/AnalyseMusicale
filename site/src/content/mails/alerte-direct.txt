@@ -1,11 +1,11 @@
-// Jeudis de l'analyse — alerte d'une séance en direct YouTube (3 jours, 1 jour et 1 heure avant)
+// Jeudis de l'analyse — alerte d'une séance en direct (3 jours, 1 jour et 1 heure avant)
 // Variables : {pseudo} (peut être vide), {date} (ex. jeudi 3 décembre 2026), {debut}, {fin} (ex. 19 h),
 //   {refus-session} (lien « plus d'alerte pour cette session » ; vide pour l'alerte d'1 heure avant),
 //   {refus-tout} (lien « plus jamais d'alerte »)
-Objet : 🎼 Analyses musicales — Prochaine session Direct YouTube
+Objet : 🎼 Analyses musicales — Prochaine session en direct
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
-Ce message pour vous avertir que le prochain direct YouTube d’analyse musicale aura lieu le {date} de {debut} à {fin}.
+Ce message pour vous avertir que le prochain direct d’analyse musicale aura lieu le {date} de {debut} à {fin}.
 
 Pour le rejoindre, utilisez le lien depuis le Calendrier des Jeudis de l’analyse :
 {site}/jeudis-analyse/

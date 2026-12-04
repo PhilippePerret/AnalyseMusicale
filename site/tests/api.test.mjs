@@ -437,6 +437,15 @@ test('alertes des directs : 3 jours, 1 jour, 1 heure avant ; refus pour la sessi
   assert.match(flo, /Bonjour Flo,/);
   assert.match(flo, /de 19 h à 22 h/);
   assert.doesNotMatch(flo, /\[[^\]\n]*\|[^\]\n]*\]/);   // marqueurs de genre résolus
+  assert.doesNotMatch(flo, /YouTube/);
+  // Version HTML (modèle B, issue #34) : logo, encadré de la date, bloc anti-spam avec les deux liens l'un sous l'autre
+  const html = Buffer.from(flo.split('Content-Transfer-Encoding: base64\r\n\r\n')[1].split('--cami-')[0].replace(/\s/g, ''), 'base64').toString('utf-8');
+  assert.match(html, /logo-carres-lettres-portee-200\.jpg/);
+  assert.match(html, /LES JEUDIS DE L’ANALYSE/);
+  assert.match(html, /Jeudi \d+ \S+ \d{4}<br><span[^>]*>de 19 h à 22 h<\/span>/);
+  assert.match(html, /spectatrices/);
+  assert.match(html, /BLOC ANTI-SPAM<\/p>\n<a href="https:\/\/www\.analyse-musicale\.fr\/api\/alertes\.php\?email=[^"]+&amp;jour=\d{4}-\d{2}-\d{2}&amp;cle=[0-9a-f]+"[^>]*>Ne plus recevoir d’alerte pour cette session<\/a><br>\n<a href="[^"]+jour=&amp;cle=[0-9a-f]+"[^>]*>Ne plus jamais recevoir/);
+  assert.doesNotMatch(html, /YouTube|\{[\w-]+\}|\[[^\]\n]*\|[^\]\n]*\]/);
   assert.match(pour(mails, 'lecteur@example.com'), /Bonjour,\n/);
   // Une seule fois par palier
   avant = readFileSync(mailFile, 'utf-8').length;
@@ -973,9 +982,12 @@ test('modèles des mails (src/content/mails/) : chaque variable remplacée, chaq
 });
 
 test('alerte d’une séance Zoom : modèle alerte-zoom', { skip }, () => {
-  const r = spawnSync('php', ['-r', `require '${DIST}/api/_alertes.php'; [$o, $c] = mail_alerte(['jour' => '2026-12-03', 'debut' => '19:00', 'fin' => '22:00', 'diffusion' => 'zoom'], '3j', 'a@b.fr', ['pseudo' => '', 'genre' => 'F']); echo $o, "\\n", $c;`], { encoding: 'utf-8', env: { ...process.env, CAMI_DB: join(tmp, 'cami.sqlite') } });
+  const r = spawnSync('php', ['-r', `require '${DIST}/api/_alertes.php'; [$o, $c, $h] = mail_alerte(['jour' => '2026-12-03', 'debut' => '19:00', 'fin' => '22:00', 'diffusion' => 'zoom'], '3j', 'a@b.fr', ['pseudo' => '', 'genre' => 'F']); echo $o, "\\n", $c, "\\n", $h;`], { encoding: 'utf-8', env: { ...process.env, CAMI_DB: join(tmp, 'cami.sqlite') } });
   assert.match(r.stdout, /Zoom/);
-  assert.doesNotMatch(r.stdout, /Direct YouTube/);
+  assert.doesNotMatch(r.stdout, /YouTube/);
+  assert.match(r.stdout, /de 19 h à 22 h, par Zoom<\/span>/);
+  assert.match(r.stdout, /participantes de ce rendez-vous/);
+  assert.match(r.stdout, /BLOC ANTI-SPAM/);
 });
 
 // --- Fiche d'un user et alertes par SMS ---

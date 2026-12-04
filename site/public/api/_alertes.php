@@ -66,17 +66,23 @@ function destinataires_alertes(string $jour): array {
   return $liste;
 }
 
-// Modèle : alerte-direct (direct YouTube) ou alerte-zoom (séance Zoom), dans src/content/mails/
+// Modèle : alerte-direct (direct) ou alerte-zoom (séance Zoom), dans src/content/mails/ (.txt et .html, issue #34)
+// Renvoie [objet, corps texte, corps HTML]
 function mail_alerte(array $seance, string $palier, string $email, array $d): array {
   $jour = $seance['jour'];
-  return mail_modele(($seance['diffusion'] ?? '') === 'zoom' ? 'alerte-zoom' : 'alerte-direct', [
+  $modele = ($seance['diffusion'] ?? '') === 'zoom' ? 'alerte-zoom' : 'alerte-direct';
+  $v = [
     'pseudo' => $d['pseudo'],
     'date' => date_fr($jour),
     'debut' => heure_fr($seance['debut']),
     'fin' => heure_fr($seance['fin']),
     'refus-session' => $palier !== '1h' ? lien_refus($email, $jour) : '',
     'refus-tout' => lien_refus($email, ''),
-  ], $d['genre']);
+  ];
+  [$objet, $corps] = mail_modele($modele, $v, $d['genre']);
+  $date = date_fr($jour);
+  [, $html] = mail_modele($modele, array_map('htmlspecialchars', $v + ['date-titre' => mb_strtoupper(mb_substr($date, 0, 1)) . mb_substr($date, 1)]), $d['genre'], 'html');
+  return [$objet, $corps, $html];
 }
 
 // SMS de l'alerte 1 heure avant (modèle sms-alerte-jeudi)
@@ -119,8 +125,8 @@ function envoyer_alertes_directs(): int {
         if (brevo_sms($u['phone'], sms_alerte($seance, $u))) $n++;
         continue;
       }
-      [$objet, $corps] = mail_alerte($seance, $a_envoyer, $email, $d);
-      if (envoyer_mail($email, $objet, $corps)) $n++;
+      [$objet, $corps, $html] = mail_alerte($seance, $a_envoyer, $email, $d);
+      if (envoyer_mail($email, $objet, $corps, null, '', $html)) $n++;
     }
     $compte->execute([$n, $seance['jour'], $a_envoyer]);
     $envoyes += $n;
