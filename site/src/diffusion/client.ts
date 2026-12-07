@@ -95,7 +95,7 @@ async function diffuser(lieuId: number) {
   $('diffRegles').textContent = l.regles || '—';
   $('diffRegles').classList.add('regles');
   $('panDiffusion').hidden = false;
-  $('panDiffusion').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  montrer($('panDiffusion'));
 }
 $('panDiffusion').addEventListener('click', (ev) => {
   const a = (ev.target as HTMLElement).closest('a.ouvrir') as HTMLAnchorElement | null;
@@ -131,7 +131,7 @@ function ouvrirMessage(m: Message | null) {
   messageErreur(fm, '');
   fm.hidden = false;
   apercu();
-  fm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  montrer(fm, 'titre');
 }
 
 function lireMessage() {
@@ -209,7 +209,7 @@ function ouvrirLieu(l: Lieu | null) {
   $('suppLieu').querySelector('.bascule')!.classList.remove('confirmation');
   messageErreur(fl, '');
   fl.hidden = false;
-  fl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  montrer(fl, 'nom');
 }
 
 $('nouveauCode').addEventListener('click', () => {
@@ -249,6 +249,13 @@ basculeSuppression($('suppLieu'), async () => {
 });
 
 // ---------- Outils ----------
+// Fait défiler la page jusqu'au panneau ouvert (haut du panneau en haut de la fenêtre), puis place le curseur
+function montrer(panneau: HTMLElement, champ?: string) {
+  requestAnimationFrame(() => {
+    window.scrollTo({ top: panneau.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
+    if (champ) setTimeout(() => ((panneau as HTMLFormElement).elements.namedItem(champ) as HTMLElement)?.focus({ preventScroll: true }), 400);
+  });
+}
 function messageErreur(form: HTMLElement, texte: string) {
   const p = form.querySelector('p.message') as HTMLElement;
   p.textContent = texte; p.hidden = !texte;
