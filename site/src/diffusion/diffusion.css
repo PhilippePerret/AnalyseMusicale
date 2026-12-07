@@ -62,3 +62,4 @@
 .diffusion #lienInscription.invisible { visibility: hidden; }
 .diffusion button.inscrire { color: var(--survol); border-color: var(--survol); }
 .diffusion button.inscrire:hover { color: #fff; background: var(--survol); }
+.diffusion fieldset.cadre p.ok { color: var(--courant); font-size: 0.9em; }

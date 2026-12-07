@@ -114,12 +114,22 @@ $('diffFait').addEventListener('click', async () => {
   await charger();
 });
 
-// Inscription : page d'inscription du lieu (sinon son premier emplacement) ouverte dans Safari, adresse dans le presse-papier
+// Inscription : page d'inscription du lieu (sinon son premier emplacement) ouverte dans Safari.
+// Fiche du lieu ouverte, code secret créé (s'il manque) dans le champ, adresse puis code dans le presse-papier,
+// curseur dans le champ « Pseudo ».
 const EMAIL_INSCRIPTION = 'philippe.perret@analyse-musicale.fr';
-function inscrire(l: Pick<Lieu, 'id' | 'inscription'>) {
-  const url = l.inscription || data.emplacements.find((e) => e.lieu_id === l.id && e.url)?.url;
+function inscrire(l: Lieu) {
+  if (lieuEdite?.id !== l.id || fl.hidden) ouvrirLieu(l);
+  const url = (fl.elements.namedItem('inscription') as HTMLInputElement).value.trim() || data.emplacements.find((e) => e.lieu_id === l.id && e.url)?.url;
   if (url) api('ouvrir', { url });
-  api('copier', { textes: [EMAIL_INSCRIPTION] });
+  const champCode = fl.elements.namedItem('code') as HTMLInputElement;
+  if (!champCode.value.trim()) champCode.value = genererCode();
+  api('copier', { textes: [EMAIL_INSCRIPTION, champCode.value] });
+  etatInscription();
+  const conf = $('confInscription');
+  conf.textContent = `Adresse ${EMAIL_INSCRIPTION} et code secret mis dans le presse-papier. Merci de préciser ici le pseudo.`;
+  conf.hidden = false;
+  setTimeout(() => (fl.elements.namedItem('pseudo') as HTMLInputElement).focus(), 450);
 }
 
 // ---------- Message ----------
@@ -218,6 +228,7 @@ function ouvrirLieu(l: Lieu | null) {
   $('nouveauCode').hidden = false; $('confirmerCode').hidden = true;
   etatCode();
   etatInscription();
+  $('confInscription').hidden = true;
   $('suppLieu').hidden = !l;
   $('suppLieu').querySelector('.bascule')!.classList.remove('confirmation');
   messageErreur(fl, '');
@@ -232,7 +243,7 @@ function etatInscription() {
 fl.elements.namedItem('pseudo')!.addEventListener('input', etatInscription);
 fl.elements.namedItem('code')!.addEventListener('input', etatInscription);
 $('lienInscription').addEventListener('click', () => {
-  inscrire({ id: lieuEdite?.id ?? 0, inscription: (fl.elements.namedItem('inscription') as HTMLInputElement).value.trim() });
+  inscrire(lieuEdite ?? ({ id: 0, inscription: '' } as Lieu));
 });
 
 $('nouveauCode').addEventListener('click', () => {
