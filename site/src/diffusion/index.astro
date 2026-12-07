@@ -5,8 +5,9 @@
 import Base from '../layouts/Base.astro';
 import '../styles/admin.css';
 import './diffusion.css';
+import { LIENS_ADMIN } from '../lib/site';
 ---
-<Base title="Diffusion" indexer={false} piedDePage={false}>
+<Base title="Diffusion" indexer={false} piedDePage={false} liensAdmin={LIENS_ADMIN}>
 <div class="row admin annonces-fb diffusion">
   <h1 class="titre-page">Diffusion</h1>
 

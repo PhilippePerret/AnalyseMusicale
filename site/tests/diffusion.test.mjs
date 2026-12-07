@@ -1,7 +1,7 @@
 // Section locale « Diffusion » : mise en forme des messages, données (base temporaire), absence du site construit.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -66,4 +66,12 @@ test('lieu : code daté à chaque changement, emplacements remplacés', () => {
 test('la section Diffusion est absente du site construit', () => {
   if (!existsSync(DIST)) return;
   assert.ok(!existsSync(join(DIST, 'diffusion')));
+});
+
+test('site local : « Administration » montré et lien « Diffusion » ajouté par script (aucun lien dans le HTML en ligne)', () => {
+  if (!existsSync(DIST)) return;
+  const html = readFileSync(join(DIST, 'admin', 'index.html'), 'utf-8');
+  assert.match(html, /localhost\|127\\\.0\\\.0\\\.1/);
+  assert.match(html, /lienDiffusion\.href = '\/diffusion\/'/);
+  assert.doesNotMatch(html, /href="\/diffusion\//);
 });
