@@ -82,7 +82,7 @@ import { LIENS_ADMIN } from '../lib/site';
       <div class="ligne"><label>Pseudo <input type="text" name="pseudo" class="pseudo"></label><span class="lib">Code</span>
         <button type="button" class="bouton petit generer" id="nouveauCode">Nouveau…</button><button type="button" class="bouton petit confirmer-generer" id="confirmerCode" hidden>Confirmer</button>
         <input type="text" name="code" class="code" autocomplete="off" spellcheck="false"><button type="button" class="bouton petit" id="copierIdentifiants" title="Copie le pseudo puis le code">Copier</button></div>
-      <p class="inscription"><a href="#" id="lienInscription">S’inscrire</a> <span class="sous">— avec contact@analyse-musicale.fr, puis noter ici le pseudo et le code</span></p>
+      <p class="inscription"><button type="button" class="bouton petit inscrire" id="lienInscription" title="Ouvre la page d’inscription dans Safari, adresse dans le presse-papier">S’inscrire</button> <span class="sous">avec philippe.perret@analyse-musicale.fr (mise dans le presse-papier), puis noter ici le pseudo et le code</span></p>
       <p class="alerte" id="alerteCode" hidden></p>
       <p class="sous" id="codeLe"></p>
     </fieldset>

@@ -60,4 +60,5 @@
 .diffusion .non-inscrit { color: #a33; }
 .diffusion fieldset.cadre p.inscription.invisible, .diffusion fieldset.cadre p.inscription:has(.invisible) { visibility: hidden; }
 .diffusion #lienInscription.invisible { visibility: hidden; }
-.diffusion ul.liste li > button.inscrire { color: var(--survol); border-color: var(--survol); }
+.diffusion button.inscrire { color: var(--survol); border-color: var(--survol); }
+.diffusion button.inscrire:hover { color: #fff; background: var(--survol); }

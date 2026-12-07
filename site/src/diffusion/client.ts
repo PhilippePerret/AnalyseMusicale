@@ -114,10 +114,12 @@ $('diffFait').addEventListener('click', async () => {
   await charger();
 });
 
-// Inscription : page d'inscription du lieu (sinon son premier emplacement) ouverte dans Safari
+// Inscription : page d'inscription du lieu (sinon son premier emplacement) ouverte dans Safari, adresse dans le presse-papier
+const EMAIL_INSCRIPTION = 'philippe.perret@analyse-musicale.fr';
 function inscrire(l: Pick<Lieu, 'id' | 'inscription'>) {
   const url = l.inscription || data.emplacements.find((e) => e.lieu_id === l.id && e.url)?.url;
   if (url) api('ouvrir', { url });
+  api('copier', { textes: [EMAIL_INSCRIPTION] });
 }
 
 // ---------- Message ----------
@@ -229,8 +231,7 @@ function etatInscription() {
 }
 fl.elements.namedItem('pseudo')!.addEventListener('input', etatInscription);
 fl.elements.namedItem('code')!.addEventListener('input', etatInscription);
-$('lienInscription').addEventListener('click', (ev) => {
-  ev.preventDefault();
+$('lienInscription').addEventListener('click', () => {
   inscrire({ id: lieuEdite?.id ?? 0, inscription: (fl.elements.namedItem('inscription') as HTMLInputElement).value.trim() });
 });
 
