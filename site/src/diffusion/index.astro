@@ -1,0 +1,104 @@
+---
+// Section LOCALE « Diffusion » (serveur de développement du Mac seulement, jamais construite ni déployée) :
+// messages (titre, contenu, sujets, signature, liens), lieux (emplacements, règles, identifiants), envois.
+// Données : ~/Library/Application Support/CAMI/diffusion.sqlite (db.ts). Actions : api.ts. Interface : client.ts.
+import Base from '../layouts/Base.astro';
+import '../styles/admin.css';
+import './diffusion.css';
+---
+<Base title="Diffusion" indexer={false} piedDePage={false}>
+<div class="row admin annonces-fb diffusion">
+  <h1 class="titre-page">Diffusion</h1>
+
+  <div class="deux-colonnes">
+    <div>
+      <div class="barre"><h2 class="rubrique-admin">Messages</h2><button type="button" class="bouton" id="nouveauMessage">Nouveau</button></div>
+      <ul class="liste" id="messages"></ul>
+    </div>
+    <div>
+      <div class="barre"><h2 class="rubrique-admin">Lieux</h2><button type="button" class="bouton" id="nouveauLieu">Nouveau</button></div>
+      <ul class="liste" id="lieux"></ul>
+    </div>
+  </div>
+
+  <!-- Diffusion d'un message dans un lieu -->
+  <div class="panneau" id="panDiffusion" hidden>
+    <h3 id="diffTitre"></h3>
+    <p class="etape" id="diffEtape"></p>
+    <dl class="infos">
+      <dt>Emplacement</dt><dd id="diffEmplacement"></dd>
+      <dt>Pseudo</dt><dd id="diffPseudo"></dd>
+      <dt>Code secret</dt><dd><span id="diffCode"></span> <button type="button" class="bouton petit" id="diffCopier" title="Copie le pseudo puis le code">Copier</button> <span class="sous" id="diffCodeLe"></span></dd>
+      <dt>Règles du lieu</dt><dd id="diffRegles"></dd>
+    </dl>
+    <div class="boutons"><button type="button" class="bouton annuler" id="diffAbandon">Abandonner</button><button type="button" class="bouton" id="diffFait">Marquer comme diffusé</button></div>
+  </div>
+
+  <!-- Message -->
+  <form class="panneau" id="formMessage" hidden>
+    <h3 id="titreFormMessage">NOUVEAU MESSAGE</h3>
+    <label class="en-regard">Titre <input type="text" name="titre" required maxlength="300"></label>
+    <label class="en-regard haut">Message <textarea name="corps" rows="12"></textarea></label>
+    <div class="en-regard"><span>Sujets</span><div class="ligne">
+      <label><input type="checkbox" name="sujets" value="jeudis"> Jeudis de l’analyse</label>
+      <label><input type="checkbox" name="sujets" value="table"> Table d’analyse</label>
+      <label><input type="checkbox" name="sujets" value="cours"> Cours</label>
+    </div></div>
+    <label class="en-regard">Signature <select name="signature"><option value="cami">La CAMI</option><option value="phil">Philippe Perret (CAMI)</option></select></label>
+    <div class="en-regard haut"><span>Liens</span><div class="envoi">
+      <table class="liens-table">
+        <thead><tr><th class="case"></th><th>Désignation</th><th>URL</th></tr></thead>
+        <tbody id="liensMessage"></tbody>
+      </table>
+      <div class="ligne"><span>Placés</span><label><input type="radio" name="placement" value="fin" checked> en fin de message</label><label><input type="radio" name="placement" value="texte"> dans le texte (désignation reprise telle quelle)</label></div>
+    </div></div>
+    <div class="apercu">
+      <div class="titre-apercu">APERÇU <span class="sous">format : <select id="formatApercu"><option value="bbcode">BBCode (forums)</option><option value="markdown">Markdown (Discord…)</option><option value="texte">Texte</option></select></span></div>
+      <div class="rendu" id="apercu"></div>
+    </div>
+    <div class="zone-suppression" id="suppMessage" hidden>
+      <span class="bascule"><button type="button" class="lien-supprimer">Supprimer le message…</button><button type="button" class="bouton confirmer">Confirmer la suppression</button></span>
+    </div>
+    <p class="message" hidden></p>
+    <div class="boutons"><button type="button" class="bouton annuler">Annuler</button><button class="bouton">Enregistrer</button></div>
+  </form>
+
+  <!-- Lieu -->
+  <form class="panneau" id="formLieu" hidden>
+    <h3 id="titreFormLieu">NOUVEAU LIEU</h3>
+    <div class="en-regard"><span>Nom</span><div class="ligne double"><input type="text" name="nom" class="long" required maxlength="200">
+      <label>Type <select name="type"><option value="forum">Forum</option><option value="agenda">Agenda</option><option value="annonces">Petites annonces</option><option value="discord">Discord</option><option value="social">Réseau social</option></select></label></div></div>
+    <div class="en-regard"><span>Inscription</span><div class="ligne double"><input type="text" name="inscription" class="long" placeholder="https://…">
+      <label>Format <select name="format"><option value="bbcode">BBCode</option><option value="markdown">Markdown</option><option value="texte">Texte</option></select></label></div></div>
+    <div class="en-regard haut"><span>Emplacements</span><div class="envoi">
+      <table class="liens-table emplacements">
+        <thead><tr><th class="sujet">Sujet</th><th>Section</th><th>Page de dépôt</th><th class="case"></th></tr></thead>
+        <tbody id="emplacements"></tbody>
+      </table>
+      <div><button type="button" class="bouton petit" id="ajoutEmplacement">Ajouter un emplacement</button></div>
+    </div></div>
+    <fieldset class="cadre"><legend>Identifiants</legend>
+      <div class="ligne"><label>Pseudo <input type="text" name="pseudo" class="pseudo"></label><span class="lib">Code</span>
+        <button type="button" class="bouton petit generer" id="nouveauCode">Nouveau…</button><button type="button" class="bouton petit confirmer-generer" id="confirmerCode" hidden>Confirmer</button>
+        <input type="text" name="code" class="code" autocomplete="off" spellcheck="false"><button type="button" class="bouton petit" id="copierIdentifiants" title="Copie le pseudo puis le code">Copier</button></div>
+      <p class="alerte" id="alerteCode" hidden></p>
+      <p class="sous" id="codeLe"></p>
+    </fieldset>
+    <label class="en-regard">Page des règles <input type="text" name="url_regles" placeholder="https://…"></label>
+    <label class="en-regard haut">Règles du lieu <textarea name="regles" rows="4"></textarea></label>
+    <label class="en-regard haut">Notes <textarea name="notes" rows="2"></textarea></label>
+    <div class="zone-suppression" id="suppLieu" hidden>
+      <span class="bascule"><button type="button" class="lien-supprimer">Supprimer le lieu…</button><button type="button" class="bouton confirmer">Confirmer la suppression</button></span>
+    </div>
+    <p class="message" hidden></p>
+    <div class="boutons"><button type="button" class="bouton annuler">Annuler</button><button class="bouton">Enregistrer</button></div>
+  </form>
+
+  <h2 class="rubrique-admin">Envois</h2>
+  <table class="annonces">
+    <thead><tr><th>Date</th><th>Lieu</th><th>Message</th><th>Pseudo</th></tr></thead>
+    <tbody id="envois"></tbody>
+  </table>
+</div>
+<script src="./client.ts"></script>
+</Base>

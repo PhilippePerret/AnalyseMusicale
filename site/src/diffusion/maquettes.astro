@@ -1,0 +1,189 @@
+---
+// MAQUETTES (à valider) de la section locale « Diffusion » : messages, lieux, envois.
+// Retenus : disposition B, formulaire message version 1, lieu version 2. Page statique, données fictives.
+import Base from '../layouts/Base.astro';
+import '../styles/admin.css';
+
+const MESSAGES = [
+  { titre: 'Les Jeudis de l’analyse musicale : analyses en direct, gratuites et ouvertes à tous', sujets: ['Jeudis'], signature: 'La CAMI' },
+  { titre: 'Recherche de bêta-testeurs pour la Table d’analyse', sujets: ['Table d’analyse'], signature: 'Philippe Perret (CAMI)' },
+];
+const LIEUX = [
+  { nom: 'Pianomajeur.net', section: 'Événements : concerts, interprètes…', type: 'Forum', dernier: '12 mars 2026', du: true },
+  { nom: 'Autour de la musique classique', section: 'Concerts', type: 'Forum', dernier: '—', du: true },
+  { nom: 'clarinette.net', section: 'Blabla musical et vie du forum', type: 'Forum', dernier: '20 mai 2026', du: false },
+  { nom: 'Concertclassic', section: 'Agenda collaboratif', type: 'Agenda', dernier: '1 juin 2026', du: false },
+  { nom: 'Sollemnis (Discord)', section: '#annonces', type: 'Discord', dernier: '—', du: true },
+];
+const ENVOIS = [
+  ['1 juin 2026', 'Concertclassic', 'Les Jeudis de l’analyse musicale…', 'CAMI'],
+  ['20 mai 2026', 'clarinette.net', 'Les Jeudis de l’analyse musicale…', 'CAMI'],
+  ['12 mars 2026', 'Pianomajeur.net', 'Les Jeudis de l’analyse musicale…', 'CAMI-analyse'],
+];
+const LIENS = [
+  { nom: 'Les Jeudis de l’analyse musicale', url: 'https://www.analyse-musicale.fr/jeudis-analyse/', coche: true },
+  { nom: 'Table d’analyse', url: 'https://www.analyse-musicale.fr/table-analyse/' },
+  { nom: 'Cours', url: 'https://www.analyse-musicale.fr/cours/' },
+  { nom: 'Chaîne YouTube', url: 'https://www.youtube.com/@philperret', coche: true },
+  { nom: 'Initiation à l’analyse musicale', url: 'https://www.youtube.com/watch?v=dT6RSHmyoN0', coche: true },
+  { nom: 'Gammes et Accords dans tous les Tons', url: 'https://www.amazon.fr/dp/248761305X' },
+  { nom: 'Icare éditions', url: 'https://www.icare-edition.fr' },
+];
+const TITRE = 'Les Jeudis de l’analyse musicale : analyses en direct, gratuites et ouvertes à tous';
+const CORPS = `Bonjour à toutes et à tous,
+
+Chaque jeudi soir, de 19 h à 22 h, une œuvre est analysée en direct : chiffrage de la partition, recherche de la forme, éléments principaux.
+
+Les séances sont gratuites et ouvertes à tous, en auditeur ou auditrice libre ou active.`;
+---
+<Base title="Diffusion — maquettes" indexer={false} piedDePage={false}>
+<div class="row admin annonces-fb diffusion-maquettes">
+  <h1 class="titre-page">Diffusion — maquettes</h1>
+  <p class="intro">Section locale (serveur du Mac seulement). Disposition B, formulaire message version 1, lieu version 2, avec les corrections demandées. Données fictives.</p>
+
+  <!-- ============ Disposition B ============ -->
+  <section class="variante">
+    <h2 class="nom-variante">Disposition B — messages à gauche, lieux à droite, envois dessous</h2>
+    <div class="deux-colonnes">
+      <div>
+        <div class="barre"><h2 class="rubrique-admin">Messages</h2><button type="button" class="bouton">Nouveau</button></div>
+        <ul class="liste">{MESSAGES.map((m, i) => <li class={i === 0 ? 'choisie' : undefined}><span>{m.titre}</span><span class="sous">{m.sujets.join(', ')} · {m.signature}</span></li>)}</ul>
+      </div>
+      <div>
+        <div class="barre"><h2 class="rubrique-admin">Lieux</h2><button type="button" class="bouton">Nouveau</button></div>
+        <ul class="liste">{LIEUX.map(l => <li><span>{l.nom} <span class="sous">— {l.section}</span></span><span class="sous">{l.type} · dernier envoi : {l.dernier}</span><button type="button" class="bouton petit" disabled={!l.du}>Diffuser</button></li>)}</ul>
+      </div>
+    </div>
+    <h2 class="rubrique-admin">Envois</h2>
+    <table class="annonces">
+      <thead><tr><th>Date</th><th>Lieu</th><th>Message</th><th>Pseudo</th></tr></thead>
+      <tbody>{ENVOIS.map(e => <tr><td class="date">{e[0]}</td><td>{e[1]}</td><td>{e[2]}</td><td>{e[3]}</td></tr>)}</tbody>
+    </table>
+  </section>
+
+  <!-- ============ Diffusion ============ -->
+  <section class="variante">
+    <h2 class="nom-variante">Après clic sur « Diffuser »</h2>
+    <div class="panneau">
+      <h3>PIANOMAJEUR.NET — ÉVÉNEMENTS</h3>
+      <p class="etape">Safari ouvert sur la page de dépôt. Titre, puis message mis dans le presse-papier.</p>
+      <dl class="infos">
+        <dt>Pseudo</dt><dd>CAMI-analyse <button type="button" class="bouton petit">Copier</button></dd>
+        <dt>Code secret</dt><dd>•••••••••••• <button type="button" class="bouton petit">Copier</button> <span class="sous">mis à jour le 11 févr. 2026</span></dd>
+        <dt>Règles du lieu</dt><dd>Annonces tolérées dans « Événements » seulement.</dd>
+      </dl>
+      <div class="boutons"><button type="button" class="bouton annuler">Abandonner</button><button type="button" class="bouton">Marquer comme diffusé</button></div>
+    </div>
+  </section>
+
+  <!-- ============ Message + aperçu dessous ============ -->
+  <section class="variante">
+    <h2 class="nom-variante">Message — avec aperçu (mis à jour pendant la frappe)</h2>
+    <form class="panneau">
+      <h3>NOUVEAU MESSAGE</h3>
+      <label class="en-regard">Titre <input type="text" value={TITRE}></label>
+      <label class="en-regard haut">Message <textarea rows="12">{CORPS}</textarea></label>
+      <div class="en-regard"><span>Sujets</span><div class="ligne"><label><input type="checkbox" checked> Jeudis de l’analyse</label><label><input type="checkbox"> Table d’analyse</label><label><input type="checkbox"> Cours</label></div></div>
+      <label class="en-regard">Signature <select><option>La CAMI</option><option>Philippe Perret (CAMI)</option></select></label>
+      <div class="en-regard haut"><span>Liens</span><div class="envoi">
+        <table class="liens-table">
+          <thead><tr><th class="case"></th><th>Désignation</th><th>URL</th></tr></thead>
+          <tbody>{LIENS.map(l => <tr><td class="case"><input type="checkbox" checked={l.coche}></td><td>{l.nom}</td><td class="url">{l.url}</td></tr>)}</tbody>
+        </table>
+        <div class="ligne"><span>Placés</span><label><input type="radio" name="p1" checked> en fin de message</label><label><input type="radio" name="p1"> dans le texte ([url] du BBCode)</label></div>
+      </div></div>
+      <div class="apercu">
+        <div class="titre-apercu">APERÇU <span class="sous">format : <select><option>BBCode (forums)</option><option>Markdown (Discord)</option><option>Texte</option></select></span></div>
+        <div class="rendu">
+          <p class="t">{TITRE}</p>
+          <p class="corps">{CORPS}</p>
+          <p class="liens">{LIENS.filter(l => l.coche).map(l => <>→ {l.nom} : <a>{l.url}</a><br></>)}</p>
+          <p class="signature">La CAMI — Classe d’Analyse Musicale</p>
+        </div>
+      </div>
+      <div class="boutons"><button type="button" class="bouton annuler">Annuler</button><button type="button" class="bouton">Enregistrer</button></div>
+    </form>
+  </section>
+
+  <!-- ============ Lieu ============ -->
+  <section class="variante">
+    <h2 class="nom-variante">Lieu — version 2 corrigée</h2>
+    <form class="panneau">
+      <h3>NOUVEAU LIEU</h3>
+      <div class="en-regard"><span>Nom</span><div class="ligne"><input type="text" class="nom" value="Autour de la musique classique"><label>Type <select><option>Forum</option><option>Agenda</option><option>Petites annonces</option><option>Discord</option><option>Réseau social</option></select></label></div></div>
+      <label class="en-regard">Section <input type="text" value="Concerts"></label>
+      <div class="en-regard"><span>Page de dépôt</span><div class="ligne"><input type="text" class="url" value="https://classik.forumactif.com/f…"><label>Format <select><option>BBCode</option><option>Markdown</option><option>Texte</option></select></label></div></div>
+      <fieldset class="cadre"><legend>Identifiants</legend>
+        <div class="ligne"><label>Pseudo <input type="text" value="CAMI"></label><span class="lib">Code</span><button type="button" class="bouton petit generer">Nouveau…</button><input type="text" class="code" value="Qp4!rz8Wn2sB-Tx7$kd2Hv9"><button type="button" class="bouton petit" title="Copie le pseudo puis le code">Copier</button></div>
+        <p class="alerte">Code mis à jour le 2 nov. 2025 : plus d’un an, à renouveler.</p>
+      </fieldset>
+      <p class="note-etat">Après clic sur « Nouveau… » (même emplacement, l’interface ne bouge pas) :</p>
+      <fieldset class="cadre"><legend>Identifiants</legend>
+        <div class="ligne"><label>Pseudo <input type="text" value="CAMI"></label><span class="lib">Code</span><button type="button" class="bouton petit confirmer-generer">Confirmer</button><input type="text" class="code" value="Qp4!rz8Wn2sB-Tx7$kd2Hv9"><button type="button" class="bouton petit" title="Copie le pseudo puis le code">Copier</button></div>
+        <p class="alerte">Voulez-vous vraiment générer un nouveau code ? L’ancien sera perdu, le nouveau doit être enregistré sur le site.</p>
+      </fieldset>
+      <label class="en-regard haut">Règles du lieu <textarea rows="2"></textarea></label>
+      <div class="boutons"><button type="button" class="bouton annuler">Annuler</button><button type="button" class="bouton">Enregistrer</button></div>
+    </form>
+  </section>
+</div>
+
+<style>
+  .diffusion-maquettes .intro { color: #555; margin: 0 0 1em; }
+  .diffusion-maquettes .variante { margin: 0 0 3.5em; padding-top: 1.2em; border-top: 1px solid #ddd; }
+  .diffusion-maquettes .variante.pleine { width: min(1200px, 96vw); margin-left: calc(50% - min(600px, 48vw)); }
+  .diffusion-maquettes h2.nom-variante { font-size: 1.15em; color: var(--survol); margin: 0 0 0.8em; }
+  .diffusion-maquettes .sous { color: #777; font-size: 0.9em; }
+  .diffusion-maquettes .deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; }
+  .diffusion-maquettes .deux-colonnes .barre { margin: 0 0 0.4em; }
+  .diffusion-maquettes .deux-colonnes .barre h2 { margin: 0; }
+  .diffusion-maquettes ul.liste { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--principal); }
+  .diffusion-maquettes ul.liste li { display: grid; grid-template-columns: 1fr auto; gap: 0 0.6em; padding: 0.35em 0.5em; border-bottom: 1px solid #e2e2e2; }
+  .diffusion-maquettes ul.liste li > .sous { grid-column: 1; }
+  .diffusion-maquettes ul.liste li > button { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .diffusion-maquettes ul.liste li.choisie { background: #eaf1f8; }
+  .diffusion-maquettes button.petit { font-size: 0.85em; padding: 0.05em 0.6em; }
+  .diffusion-maquettes .etape { margin: 0; color: var(--courant); }
+  .diffusion-maquettes .panneau div.en-regard { display: grid; grid-template-columns: 9.5em 1fr; gap: 0.8em; align-items: center; }
+  .diffusion-maquettes .panneau div.en-regard.haut { align-items: start; }
+  .diffusion-maquettes .panneau label.en-regard > input[type=text] { max-width: none; }
+  .diffusion-maquettes .envoi label { display: flex; align-items: center; gap: 0.4em; }
+  .diffusion-maquettes .ligne { flex-wrap: nowrap; }
+  .diffusion-maquettes .ligne input.nom, .diffusion-maquettes .ligne input.url { flex: 1; min-width: 0; }
+  .diffusion-maquettes .ligne > label { margin-left: 0.8em; }
+  .diffusion-maquettes .ligne:has(> input.nom, > input.url) > label { display: grid; grid-template-columns: 1fr 9em; width: 13em; flex: 0 0 13em; gap: 0.5em; }
+  .diffusion-maquettes .ligne:has(> input.nom, > input.url) > label select { width: 100%; }
+  .diffusion-maquettes input.code { width: 10em; font-family: ui-monospace, monospace; }
+  .diffusion-maquettes fieldset.cadre { border: 1px solid #bbb; padding: 0.5em 0.9em 0.7em; margin: 0 0 0 10.3em; max-width: 48em; display: grid; gap: 0.4em; }
+  .diffusion-maquettes fieldset.cadre legend { padding: 0 0.4em; color: var(--principal); font-weight: 700; }
+  .diffusion-maquettes fieldset.cadre .ligne input[type=text]:not(.code) { width: 8em; }
+  .diffusion-maquettes fieldset.cadre .ligne > label { margin-left: 0; }
+  .diffusion-maquettes fieldset.cadre .ligne > .generer, .diffusion-maquettes fieldset.cadre .ligne > .confirmer-generer { width: 6.5em; white-space: nowrap; flex-shrink: 0; }
+  .diffusion-maquettes fieldset.cadre .ligne > .lib { margin-left: 0.8em; }
+  .diffusion-maquettes fieldset.cadre input.code { width: auto; flex: 1; min-width: 0; }
+  .diffusion-maquettes button.generer { color: #a33; border-color: #a33; opacity: 0.35; }
+  .diffusion-maquettes button.generer:hover { opacity: 1; color: #a33; border-color: #a33; }
+  .diffusion-maquettes button.confirmer-generer { color: #fff; background: #a33; border-color: #a33; }
+  .diffusion-maquettes button.confirmer-generer:hover { color: #fff; background: #8a2a2a; border-color: #8a2a2a; }
+  .diffusion-maquettes .note-etat { margin: 0 0 0 10.3em; color: var(--survol); font-size: 0.9em; font-style: italic; }
+  .diffusion-maquettes table.liens-table { border-collapse: collapse; width: 100%; background: #fff; }
+  .diffusion-maquettes table.liens-table th { text-align: left; color: var(--principal); border-bottom: 2px solid var(--principal); padding: 0.2em 0.5em; }
+  .diffusion-maquettes table.liens-table td { border-bottom: 1px solid #e2e2e2; padding: 0.25em 0.5em; }
+  .diffusion-maquettes table.liens-table .case { width: 1.8em; }
+  .diffusion-maquettes table.liens-table td.url { color: #777; font-size: 0.9em; overflow-wrap: anywhere; }
+  .diffusion-maquettes .alerte { margin: 0; color: #a33; font-size: 0.9em; }
+  /* Aperçu */
+  .diffusion-maquettes .apercu { display: grid; gap: 0.3em; align-content: start; }
+  .diffusion-maquettes .titre-apercu { display: flex; justify-content: space-between; align-items: center; color: var(--principal); font-weight: 700; }
+  .diffusion-maquettes .rendu { background: #fff; border: 1px solid #ddd; padding: 0.8em 1em; }
+  .diffusion-maquettes .rendu p { margin: 0 0 0.8em; }
+  .diffusion-maquettes .rendu p:last-child { margin: 0; }
+  .diffusion-maquettes .rendu .t { font-weight: 700; font-size: 1.1em; }
+  .diffusion-maquettes .rendu .corps { white-space: pre-wrap; }
+  .diffusion-maquettes .rendu a { color: var(--vert-lien); }
+  .diffusion-maquettes .rendu .signature { font-style: italic; }
+  .diffusion-maquettes form.cote-a-cote { grid-template-columns: 1fr 1fr; gap: 1.6em; }
+  .diffusion-maquettes form.cote-a-cote .redaction { display: grid; gap: 0.6em; align-content: start; }
+  .diffusion-maquettes form.cote-a-cote .redaction .en-regard { grid-template-columns: 6em 1fr; }
+</style>
+</Base>

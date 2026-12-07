@@ -1,0 +1,69 @@
+// Section locale « Diffusion » : mise en forme des messages, données (base temporaire), absence du site construit.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+process.env.CAMI_DIFFUSION_DB = join(mkdtempSync(join(tmpdir(), 'diffusion-')), 'diffusion.sqlite');
+const F = await import('../src/diffusion/format.ts');
+const A = await import('../src/diffusion/actions.ts');
+const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+
+const LIENS = [{ id: 1, nom: 'Les Jeudis', url: 'https://ex.fr/j/' }, { id: 2, nom: 'YouTube', url: 'https://yt/x' }];
+
+test('liens en fin de message, signature, selon le format', () => {
+  const m = { corps: 'Bonjour', signature: 'cami', placement: 'fin', liens: LIENS };
+  assert.equal(F.corpsComplet(m, 'bbcode'), 'Bonjour\n\n→ Les Jeudis : [url=https://ex.fr/j/]https://ex.fr/j/[/url]\n→ YouTube : [url=https://yt/x]https://yt/x[/url]\n\n[i]La CAMI — Classe d’Analyse Musicale[/i]');
+  assert.match(F.corpsComplet(m, 'markdown'), /\[https:\/\/ex\.fr\/j\/\]\(https:\/\/ex\.fr\/j\/\)/);
+  assert.match(F.corpsComplet({ ...m, signature: 'phil' }, 'texte'), /→ Les Jeudis : https:\/\/ex\.fr\/j\/\n[\s\S]*Philippe Perret \(CAMI\)$/);
+});
+
+test('liens dans le texte : la désignation devient un lien', () => {
+  const m = { corps: 'Venez aux Les Jeudis !', signature: 'cami', placement: 'texte', liens: LIENS };
+  assert.match(F.corpsComplet(m, 'bbcode'), /^Venez aux \[url=https:\/\/ex\.fr\/j\/\]Les Jeudis\[\/url\] !/);
+  assert.doesNotMatch(F.corpsComplet(m, 'bbcode'), /→/);
+});
+
+test('aperçu HTML échappé et liens rendus', () => {
+  const h = F.rendreHtml('<b>x</b> [url=https://a.fr]A[/url]', 'bbcode');
+  assert.match(h, /&lt;b&gt;x&lt;\/b&gt;/);
+  assert.match(h, /<a href="https:\/\/a\.fr"[^>]*>A<\/a>/);
+});
+
+test('code secret généré : 24 caractères, différents à chaque fois', () => {
+  const a = F.genererCode(), b = F.genererCode();
+  assert.equal(a.length, 24);
+  assert.notEqual(a, b);
+});
+
+test('base : lieux initiaux, liens, message, lieu, envoi', () => {
+  const e = A.etat();
+  assert.ok(e.lieux.length >= 20, 'lieux initiaux importés');
+  assert.equal(e.liens.length, 7);
+  const id = A.enregistrerMessage({ titre: 'Jeudis', corps: 'Texte', sujets: ['jeudis'], signature: 'cami', liens: [1], placement: 'fin' });
+  const pm = e.lieux.find((l) => l.nom === 'Pianomajeur.net');
+  const p = A.preparerDiffusion(id, pm.id);
+  assert.equal(p.emplacement.url, 'https://www.pianomajeur.net/forum/viewforum.php?f=8');
+  assert.match(p.corps, /analyse-musicale\.fr\/jeudis-analyse/);
+  A.marquerDiffuse(id, pm.id);
+  assert.equal(A.etat().envois.length, 1);
+  assert.throws(() => A.enregistrerMessage({ titre: ' ' }), /Titre/);
+});
+
+test('lieu : code daté à chaque changement, emplacements remplacés', () => {
+  const id = A.enregistrerLieu({ nom: 'Essai', type: 'forum', format: 'texte', pseudo: 'CAMI', code: 'abc', emplacements: [{ sujet: 'cours', section: 'S', url: 'https://x' }] });
+  const l1 = A.etat().lieux.find((l) => l.id === id);
+  assert.ok(l1.code_le);
+  A.enregistrerLieu({ ...l1, code: 'abc', emplacements: [] });
+  assert.equal(A.etat().lieux.find((l) => l.id === id).code_le, l1.code_le);
+  assert.equal(A.etat().emplacements.filter((e) => e.lieu_id === id).length, 0);
+  A.supprimerLieu(id);
+  assert.ok(!A.etat().lieux.some((l) => l.id === id));
+});
+
+test('la section Diffusion est absente du site construit', () => {
+  if (!existsSync(DIST)) return;
+  assert.ok(!existsSync(join(DIST, 'diffusion')));
+});

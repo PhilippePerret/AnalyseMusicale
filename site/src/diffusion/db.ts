@@ -1,0 +1,99 @@
+// Section locale « Diffusion » : base SQLite sur le Mac (~/Library/Application Support/CAMI/diffusion.sqlite).
+// Jamais sur le serveur. Lieux initiaux : lieux-initiaux.json (à la création de la base).
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const CHEMIN_BASE = process.env.CAMI_DIFFUSION_DB
+  ?? join(homedir(), 'Library', 'Application Support', 'CAMI', 'diffusion.sqlite');
+
+const LIENS_INITIAUX: [string, string][] = [
+  ['Les Jeudis de l’analyse musicale', 'https://www.analyse-musicale.fr/jeudis-analyse/'],
+  ['Table d’analyse', 'https://www.analyse-musicale.fr/table-analyse/'],
+  ['Cours', 'https://www.analyse-musicale.fr/cours/'],
+  ['Chaîne YouTube', 'https://www.youtube.com/@philperret'],
+  ['Initiation à l’analyse musicale', 'https://www.youtube.com/watch?v=dT6RSHmyoN0'],
+  ['Gammes et Accords dans tous les Tons', 'https://www.amazon.fr/dp/248761305X'],
+  ['Icare éditions', 'https://www.icare-edition.fr'],
+];
+
+let base: DatabaseSync | null = null;
+
+export function db(): DatabaseSync {
+  if (base) return base;
+  mkdirSync(dirname(CHEMIN_BASE), { recursive: true });
+  base = new DatabaseSync(CHEMIN_BASE);
+  base.exec(`
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY,
+  titre TEXT NOT NULL,
+  corps TEXT NOT NULL DEFAULT '',
+  sujets TEXT NOT NULL DEFAULT '',          -- jeudis,table,cours
+  signature TEXT NOT NULL DEFAULT 'cami',   -- cami | phil
+  liens TEXT NOT NULL DEFAULT '[]',         -- ids des liens (JSON)
+  placement TEXT NOT NULL DEFAULT 'fin',    -- fin | texte
+  cree_le TEXT NOT NULL,
+  modifie_le TEXT
+);
+CREATE TABLE IF NOT EXISTS liens (
+  id INTEGER PRIMARY KEY,
+  nom TEXT NOT NULL,
+  url TEXT NOT NULL,
+  ordre INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS lieux (
+  id INTEGER PRIMARY KEY,
+  nom TEXT NOT NULL,
+  type TEXT NOT NULL DEFAULT 'forum',       -- forum | agenda | annonces | discord | social
+  format TEXT NOT NULL DEFAULT 'bbcode',    -- bbcode | markdown | texte
+  inscription TEXT NOT NULL DEFAULT '',
+  url_regles TEXT NOT NULL DEFAULT '',
+  regles TEXT NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  pseudo TEXT NOT NULL DEFAULT '',
+  code TEXT NOT NULL DEFAULT '',
+  code_le TEXT,                             -- date de dernière mise à jour du code (à renouveler chaque année)
+  cree_le TEXT NOT NULL,
+  modifie_le TEXT
+);
+CREATE TABLE IF NOT EXISTS emplacements (   -- où déposer, selon le sujet
+  id INTEGER PRIMARY KEY,
+  lieu_id INTEGER NOT NULL REFERENCES lieux(id) ON DELETE CASCADE,
+  sujet TEXT NOT NULL DEFAULT 'tous',       -- jeudis | table | cours | tous
+  section TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS envois (
+  id INTEGER PRIMARY KEY,
+  message_id INTEGER REFERENCES messages(id) ON DELETE SET NULL,
+  lieu_id INTEGER REFERENCES lieux(id) ON DELETE SET NULL,
+  titre TEXT NOT NULL,                      -- conservés si message ou lieu supprimé
+  lieu TEXT NOT NULL,
+  section TEXT NOT NULL DEFAULT '',
+  pseudo TEXT NOT NULL DEFAULT '',
+  le TEXT NOT NULL
+);`);
+  if (!(base.prepare('SELECT COUNT(*) n FROM liens').get() as { n: number }).n) {
+    const ins = base.prepare('INSERT INTO liens (nom, url, ordre) VALUES (?, ?, ?)');
+    LIENS_INITIAUX.forEach(([nom, url], i) => ins.run(nom, url, i));
+  }
+  if (!(base.prepare('SELECT COUNT(*) n FROM lieux').get() as { n: number }).n) importerLieux(base);
+  return base;
+}
+
+function importerLieux(b: DatabaseSync) {
+  const fichier = join(dirname(fileURLToPath(import.meta.url)), 'lieux-initiaux.json');
+  const lieux = JSON.parse(readFileSync(fichier, 'utf-8'));
+  const maintenant = new Date().toISOString();
+  const insLieu = b.prepare('INSERT INTO lieux (nom, type, format, inscription, url_regles, regles, notes, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+  const insEmpl = b.prepare('INSERT INTO emplacements (lieu_id, sujet, section, url) VALUES (?, ?, ?, ?)');
+  for (const l of lieux) {
+    const { lastInsertRowid } = insLieu.run(l.nom, l.type, l.format, l.inscription ?? '', l.url_regles ?? '', l.regles ?? '', l.notes ?? '', maintenant);
+    for (const e of l.emplacements ?? []) insEmpl.run(lastInsertRowid, e.sujet, e.section, e.url);
+  }
+}
+
+export function fermer() { base?.close(); base = null; }

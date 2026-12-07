@@ -1,0 +1,246 @@
+[
+  {
+    "nom": "Pianomajeur.net", "type": "forum", "format": "bbcode",
+    "inscription": "https://www.pianomajeur.net/forum/ucp.php?mode=register",
+    "url_regles": "https://www.pianomajeur.net/forum/app.php/rules",
+    "regles": "Publicité interdite sur les forums (1.7). L’annonce de manifestations musicales publiques est « vivement encouragée » dans « Evénements ». Une seule section par sujet, jamais plusieurs (1.2). Chercher avant de poster (1.1). Coordonnées d’un pro : par messagerie privée seulement. Avertissements, puis exclusion temporaire après 3.",
+    "notes": "≈ 14 000 membres, très actif (déc. 2026). Table d’analyse : aucune rubrique adaptée (publicité interdite).",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Evénements (concerts, interprètes, émissions)", "url": "https://www.pianomajeur.net/forum/viewforum.php?f=8" },
+      { "sujet": "cours", "section": "Les annonces de Pianomajeur.net (cours d’instruments…)", "url": "https://www.pianomajeur.net/forum/viewforum.php?f=2" }
+    ]
+  },
+  {
+    "nom": "Compositeur.org", "type": "forum", "format": "bbcode",
+    "inscription": "",
+    "url_regles": "https://www.compositeur.org/forum/viewtopic.php?p=1459",
+    "regles": "Publicité autorisée si en rapport avec la composition, la musique ou le son, UNIQUEMENT dans « Publicité ». Annonce répétée dans plusieurs forums : supprimée, bannissement possible. Créer son propre sujet (jamais répondre à une pub). Compte requis pour poster.",
+    "notes": "≈ 5 350 membres ; dernier message du forum : 21/10/2026. Lien d’inscription absent de l’index (passer par « Connexion »).",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Concerts et Évènements", "url": "https://www.compositeur.org/forum/viewforum.php?f=7" },
+      { "sujet": "table", "section": "Publicité", "url": "https://www.compositeur.org/forum/viewforum.php?f=17" },
+      { "sujet": "cours", "section": "Publicité", "url": "https://www.compositeur.org/forum/viewforum.php?f=17" }
+    ]
+  },
+  {
+    "nom": "Autour de la musique classique (Classik)", "type": "forum", "format": "bbcode",
+    "inscription": "https://classik.forumactif.com/register",
+    "url_regles": "",
+    "regles": "Charte non trouvée : à lire après inscription.",
+    "notes": "≈ 6 000 membres, 1,28 million de messages ; actif (déc. 2026).",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Concerts (concerts à venir)", "url": "https://classik.forumactif.com/f7-concerts" },
+      { "sujet": "tous", "section": "Musique (Divers) — théorie, livres, etc.", "url": "https://classik.forumactif.com/f8-musique-divers" }
+    ]
+  },
+  {
+    "nom": "Musique classique (forumpro)", "type": "forum", "format": "bbcode",
+    "inscription": "https://musiqueclassique.forumpro.fr/register",
+    "url_regles": "",
+    "regles": "Charte non trouvée : à lire après inscription.",
+    "notes": "≈ 740 membres ; actif (nov.-déc. 2026).",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Conseils, Festivals & informations", "url": "https://musiqueclassique.forumpro.fr/f6-conseils-festivals-informations" },
+      { "sujet": "cours", "section": "Oeuvres & analyses musicales", "url": "https://musiqueclassique.forumpro.fr/f21-oeuvres-analyses-musicales" }
+    ]
+  },
+  {
+    "nom": "EasyZic", "type": "forum", "format": "bbcode",
+    "inscription": "https://www.easyzic.com/acces-membres/index.php?file=nouveau-compte",
+    "url_regles": "https://www.easyzic.com/divers/aide.html?topic=47341",
+    "regles": "Promotion autorisée dans « Promotions » (« pour promouvoir ton projet du moment »), si en rapport avec la musique. Publipostage et prospection par messagerie interne interdits. Modération a posteriori.",
+    "notes": "≈ 190 000 membres annoncés ; « Promotions » actif (1er déc. 2026). Petites annonces : https://www.easyzic.com/annonces-musique/ (non lues).",
+    "emplacements": [
+      { "sujet": "tous", "section": "Promotions", "url": "https://www.easyzic.com/forums-musique/forum-promotions,f31.html" },
+      { "sujet": "cours", "section": "Solfège / Harmonie (discussion)", "url": "https://www.easyzic.com/forums-musique/forum-solfege-harmonie,f35.html" }
+    ]
+  },
+  {
+    "nom": "Le cahier du pianiste", "type": "forum", "format": "bbcode",
+    "inscription": "https://forum1.cahierdupianiste.com/ucp.php?mode=register",
+    "url_regles": "https://forum1.cahierdupianiste.com/viewtopic.php?t=2",
+    "regles": "Usage du forum « à des fins publicitaires ou de recrutement » totalement interdit (1.1.3). Pas de messages successifs ni de remontée dans les 24 h (1.3.3). Poster dans le forum approprié (1.3.1). Signature : 6 lignes max. DEMANDER D’ABORD L’ACCORD DU MODÉRATEUR. Présentation conseillée (« Présentez-vous », f=20).",
+    "notes": "≈ 630 membres ; activité faible (dernier message 03/11/2026).",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Parlons de musique", "url": "https://forum1.cahierdupianiste.com/viewforum.php?f=16" },
+      { "sujet": "cours", "section": "Solfège, Harmonie et théorie", "url": "https://forum1.cahierdupianiste.com/viewforum.php?f=11" }
+    ]
+  },
+  {
+    "nom": "Audiofanzine", "type": "forum", "format": "bbcode",
+    "inscription": "https://fr.audiofanzine.com/membres/a.register.html",
+    "url_regles": "",
+    "regles": "Charte des petites annonces illisible sans compte. Petite annonce gratuite, en ligne 3 mois. Forum « Théorie musicale » : discussion seulement (aucune rubrique événements).",
+    "notes": "Très actif (2 750 fils en théorie ; 22 000 annonces).",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Forum Théorie musicale (sujet de discussion)", "url": "https://fr.audiofanzine.com/theorie-musicale/forums/" },
+      { "sujet": "cours", "section": "Petites annonces — Cours de musique", "url": "https://fr.audiofanzine.com/annonces-musiciens/" }
+    ]
+  },
+  {
+    "nom": "Forum Delcamp (guitare classique)", "type": "forum", "format": "bbcode",
+    "inscription": "https://www.guitareclassiquedelcamp.com/ucp.php?mode=register",
+    "url_regles": "https://www.guitareclassiquedelcamp.com/viewtopic.php?t=1642",
+    "regles": "PREMIER MESSAGE OBLIGATOIRE dans l’heure qui suit l’inscription (votre guitare, vos musiques préférées), sinon compte supprimé ; premiers messages modérés. Auto-promotion : UN SEUL fil pour présenter son activité. Liens commerciaux désactivés ; aucune adresse, site ni téléphone dans les messages ou la signature. Pas d’IA (sauf traduction). Forum sans publicité.",
+    "notes": "Très actif. « Annonces des professionnels » : « sous certaines conditions » (message de conditions non lu).",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Annonces des professionnels", "url": "https://www.guitareclassiquedelcamp.com/viewforum.php?f=97" },
+      { "sujet": "table", "section": "Annonces des professionnels", "url": "https://www.guitareclassiquedelcamp.com/viewforum.php?f=97" },
+      { "sujet": "cours", "section": "Écoles de musique et cours particuliers de guitare", "url": "https://www.guitareclassiquedelcamp.com/viewforum.php?f=62" }
+    ]
+  },
+  {
+    "nom": "Forum-guitare.fr", "type": "forum", "format": "bbcode",
+    "inscription": "https://www.forum-guitare.fr/ucp.php?mode=register",
+    "url_regles": "https://www.forum-guitare.fr/viewforum.php?f=77",
+    "regles": "Règles non lues : voir « Explication des différentes règles de publication du forum » (t=42699) et « Règles concernant les signatures » (t=21086). Présentation des membres : f=66.",
+    "notes": "Très actif (déc. 2026) ; « Théorie » : dernier message 16/09/2026.",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Concert", "url": "https://www.forum-guitare.fr/viewforum.php?f=11" },
+      { "sujet": "tous", "section": "Le comptoir", "url": "https://www.forum-guitare.fr/viewforum.php?f=69" }
+    ]
+  },
+  {
+    "nom": "Le violoncelle (AFV)", "type": "forum", "format": "texte",
+    "inscription": "",
+    "url_regles": "",
+    "regles": "Règles non trouvées. Forum réservé au violoncelle.",
+    "notes": "Activité faible (derniers messages il y a 4-5 mois). Connexion : https://www.levioloncelle.com/wp-login.php",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Concerts, festivals", "url": "https://www.levioloncelle.com/forums/concerts-festivals/" },
+      { "sujet": "cours", "section": "Concours, recrutements, stages… les cours", "url": "https://www.levioloncelle.com/forums/concours-recrutements-stages-constitution-de-formations-les-cours/" }
+    ]
+  },
+  {
+    "nom": "clarinette.net", "type": "forum", "format": "bbcode",
+    "inscription": "",
+    "url_regles": "",
+    "regles": "Non vérifié (site inaccessible aux robots) : à lire sur place.",
+    "notes": "Association Clarafon ; ≈ 63 000 messages.",
+    "emplacements": [
+      { "sujet": "tous", "section": "Blabla musical et vie du forum", "url": "https://www.clarinette.net/forum/phpBB3/viewforum.php?f=4" }
+    ]
+  },
+  {
+    "nom": "le-violon.org", "type": "forum", "format": "bbcode",
+    "inscription": "",
+    "url_regles": "",
+    "regles": "Non vérifié (site inaccessible aux robots) : à lire sur place.",
+    "notes": "",
+    "emplacements": [
+      { "sujet": "tous", "section": "Informations et Annonces", "url": "https://forum.le-violon.org/viewforum.php?f=85" }
+    ]
+  },
+  {
+    "nom": "Guitariste.com", "type": "forum", "format": "bbcode",
+    "inscription": "https://www.guitariste.com/users/inscription.html",
+    "url_regles": "https://www.guitariste.com/apropos/conditions-utilisations.html",
+    "regles": "DÉCONSEILLÉ : « La publicité et l’auto-promo sont strictement interdites » hors « Sujets Pros » (partenariat payant).",
+    "notes": "Très actif (théorie : 07/12/2026).",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Concerts", "url": "https://www.guitariste.com/forums/concerts,14.html" }
+    ]
+  },
+  {
+    "nom": "Guitarspeed99", "type": "forum", "format": "bbcode",
+    "inscription": "https://www.guitarspeed99.com/inscription.html",
+    "url_regles": "https://www.guitarspeed99.com/regles-forum.html",
+    "regles": "DÉCONSEILLÉ : « Les messages à caractère publicitaires sont interdits. » Un sujet UNE seule fois sur tout le site. Deux messages à moins de 2 minutes impossibles. E-mail jetable interdit.",
+    "notes": "Théorie : dernier message 22/11/2026.",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Discussions diverses", "url": "https://www.guitarspeed99.com/forum/voirforum-3.html" }
+    ]
+  },
+  {
+    "nom": "imusic-events", "type": "agenda", "format": "texte",
+    "inscription": "",
+    "url_regles": "",
+    "regles": "Gratuit. Catégories : Masterclass, Cours / Ateliers / Stages, Concerts & Festivals, Jam Sessions. « Merci de ne pas poster ici d’événements autres, notamment vos dates de concerts. » Lieu « En ligne » proposé. Récurrence : peut-être réservée à la version payante. ATTENTION : liens de casinos sur la page d’accueil (site à manier avec prudence).",
+    "notes": "Éditeur : imusic-school (commercial).",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Soumettre un événement — Cours / Ateliers / Stages, lieu « En ligne »", "url": "https://www.imusic-events.com/calendrier/communaute/ajouter/" }
+    ]
+  },
+  {
+    "nom": "OpenAgenda", "type": "agenda", "format": "texte",
+    "inscription": "https://openagenda.com/agendas/new",
+    "url_regles": "https://doc.openagenda.com/fr/article/conditions-generales-dutilisation-xq325m",
+    "regles": "Compte requis ; on crée SON agenda, puis on y saisit les événements, repris par les agendas partenaires. Fonctions gratuites : https://openagenda.com/fr/p/fonctions",
+    "notes": "",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Créer un agenda « Jeudis de l’analyse musicale »", "url": "https://openagenda.com/agendas/new" }
+    ]
+  },
+  {
+    "nom": "Philharmonie de Paris — petites annonces", "type": "annonces", "format": "texte",
+    "inscription": "",
+    "url_regles": "",
+    "regles": "Service gratuit. Catégories : Cours de musique (offres), Stages / Master-classes, Rencontres / Ateliers / Congrès, Appels à candidatures… Règles non lues.",
+    "notes": "Rubriques proposées à vérifier lors du dépôt (bouton « Déposer une annonce »).",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Rencontres, Ateliers, Congrès", "url": "https://philharmoniedeparis.fr/fr/petites-annonces" },
+      { "sujet": "table", "section": "Appels à candidatures", "url": "https://philharmoniedeparis.fr/fr/petites-annonces" },
+      { "sujet": "cours", "section": "Cours de musique (offres)", "url": "https://philharmoniedeparis.fr/fr/petites-annonces" }
+    ]
+  },
+  {
+    "nom": "Musicologie.org", "type": "annonces", "format": "texte",
+    "inscription": "",
+    "url_regles": "https://www.musicologie.org/poste/annonce.html",
+    "regles": "Gratuit, sans compte. Texte « court et clair », relu avant publication (pas immédiat). Ne pas renvoyer plusieurs fois la même annonce. Annonces commerciales : pub@musicologie.org. Concerts : com@musicologie.org.",
+    "notes": "Site de musicologie (public universitaire).",
+    "emplacements": [
+      { "sujet": "tous", "section": "Petites annonces (formulaire sur la page)", "url": "https://www.musicologie.org/poste/annonce.html" }
+    ]
+  },
+  {
+    "nom": "Sympaphonie (Suisse)", "type": "agenda", "format": "texte",
+    "inscription": "https://www.sympaphonie.com/usermain2.asp",
+    "url_regles": "",
+    "regles": "Compte gratuit obligatoire. Règles non lues (FAQ : https://www.sympaphonie.com/db/faq/faq.asp).",
+    "notes": "Agenda suisse (classique, choral).",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "SympAgenda — ajouter un événement", "url": "https://www.sympaphonie.com/usermain.asp?red=/db/agenda/formagenda.asp" }
+    ]
+  },
+  {
+    "nom": "Quefaire.be (Belgique)", "type": "agenda", "format": "texte",
+    "inscription": "https://www.quefaire.be/enreve1.php",
+    "url_regles": "",
+    "regles": "Compte requis (e-mail + mot de passe). Toujours gratuit. Règles non lues.",
+    "notes": "Agenda des loisirs en Belgique ; filtre « Activités en ligne ».",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Enregistrer une activité — Activités en ligne / Stages-cours", "url": "https://www.quefaire.be/enreve1.php" }
+    ]
+  },
+  {
+    "nom": "La Lettre du Musicien — agenda", "type": "agenda", "format": "texte",
+    "inscription": "",
+    "url_regles": "",
+    "regles": "Publication gratuite (« Proposer un événement »). Page non lisible par robot : règles à lire sur place.",
+    "notes": "",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Proposer un événement", "url": "https://www.lalettredumusicien.fr/agenda/" }
+    ]
+  },
+  {
+    "nom": "Concertclassic", "type": "agenda", "format": "texte",
+    "inscription": "https://www.concertclassic.com/se-connecter",
+    "url_regles": "https://www.concertclassic.com/content/lagenda-collaboratif",
+    "regles": "Gratuit, compte requis. Agenda des CONCERTS de musique classique uniquement, en France : un événement en ligne sort probablement de l’objet du site.",
+    "notes": "",
+    "emplacements": [
+      { "sujet": "jeudis", "section": "Agenda collaboratif", "url": "https://www.concertclassic.com/content/lagenda-collaboratif" }
+    ]
+  },
+  {
+    "nom": "jlai.lu — communauté Musique (Lemmy)", "type": "social", "format": "markdown",
+    "inscription": "https://jlai.lu/signup",
+    "url_regles": "https://www.jlai.lu/post/5",
+    "regles": "Règles de la communauté non affichées ; CGU de l’instance non lues. Description : discussions sur la musique, la théorie musicale, recommandations.",
+    "notes": "≈ 510 abonnés ; activité modeste.",
+    "emplacements": [
+      { "sujet": "tous", "section": "c/musique", "url": "https://jlai.lu/c/musique" }
+    ]
+  }
+]

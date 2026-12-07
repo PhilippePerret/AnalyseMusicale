@@ -1,0 +1,55 @@
+/* Section locale « Diffusion » (maquette validée le 2026-12-07 : maquettes.astro) */
+.diffusion .sous { color: #777; font-size: 0.9em; }
+.diffusion .deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; margin-bottom: 1em; }
+.diffusion .deux-colonnes .barre { margin: 0 0 0.4em; }
+.diffusion .deux-colonnes .barre h2 { margin: 0; }
+.diffusion ul.liste { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--principal); }
+.diffusion ul.liste li { display: grid; grid-template-columns: 1fr auto; gap: 0 0.6em; padding: 0.35em 0.5em; border-bottom: 1px solid #e2e2e2; cursor: pointer; }
+.diffusion ul.liste li:hover { background: #f6f8fa; }
+.diffusion ul.liste li > .sous { grid-column: 1; }
+.diffusion ul.liste li > button { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 5.5em; }
+.diffusion ul.liste li.choisie { background: #eaf1f8; }
+.diffusion ul.liste li.vide { color: #999; font-style: italic; cursor: default; }
+.diffusion button.petit { font-size: 0.85em; padding: 0.05em 0.6em; }
+.diffusion .etape { margin: 0; color: var(--courant); }
+.diffusion .panneau div.en-regard { display: grid; grid-template-columns: 9.5em 1fr; gap: 0.8em; align-items: center; }
+.diffusion .panneau div.en-regard.haut { align-items: start; }
+.diffusion .panneau label.en-regard > input[type=text] { max-width: none; }
+.diffusion .envoi { display: grid; gap: 0.4em; }
+.diffusion .ligne { flex-wrap: nowrap; }
+.diffusion .ligne.double input.long { flex: 1; min-width: 0; }
+.diffusion .ligne.double > label { display: grid; grid-template-columns: 1fr 9em; width: 13em; flex: 0 0 13em; gap: 0.5em; margin-left: 0.8em; }
+.diffusion .ligne.double > label select { width: 100%; }
+.diffusion fieldset.cadre { border: 1px solid #bbb; padding: 0.5em 0.9em 0.7em; margin: 0 0 0 10.3em; max-width: 48em; display: grid; gap: 0.4em; }
+.diffusion fieldset.cadre legend { padding: 0 0.4em; color: var(--principal); font-weight: 700; }
+.diffusion fieldset.cadre p { margin: 0; }
+.diffusion fieldset.cadre input.pseudo { width: 9em; }
+.diffusion fieldset.cadre .lib { margin-left: 0.8em; }
+.diffusion fieldset.cadre input.code { flex: 1; min-width: 0; font-family: ui-monospace, monospace; }
+.diffusion fieldset.cadre .generer, .diffusion fieldset.cadre .confirmer-generer { width: 6.5em; white-space: nowrap; flex-shrink: 0; }
+.diffusion button.generer { color: #a33; border-color: #a33; opacity: 0.35; }
+.diffusion button.generer:hover { opacity: 1; color: #a33; border-color: #a33; }
+.diffusion button.confirmer-generer { color: #fff; background: #a33; border-color: #a33; }
+.diffusion button.confirmer-generer:hover { color: #fff; background: #8a2a2a; border-color: #8a2a2a; }
+.diffusion .alerte { margin: 0; color: #a33; font-size: 0.9em; }
+.diffusion table.liens-table { border-collapse: collapse; width: 100%; background: #fff; }
+.diffusion table.liens-table th { text-align: left; color: var(--principal); border-bottom: 2px solid var(--principal); padding: 0.2em 0.5em; }
+.diffusion table.liens-table td { border-bottom: 1px solid #e2e2e2; padding: 0.25em 0.5em; }
+.diffusion table.liens-table .case { width: 1.8em; }
+.diffusion table.liens-table td.url { color: #777; font-size: 0.9em; overflow-wrap: anywhere; }
+.diffusion table.emplacements th.sujet { width: 11.5em; }
+.diffusion table.emplacements td { padding: 0.2em 0.3em; }
+.diffusion table.emplacements input { width: 100%; box-sizing: border-box; }
+.diffusion table.emplacements select { width: 100%; }
+.diffusion table.emplacements .retirer { border: none; background: none; color: #a33; cursor: pointer; font: inherit; }
+/* Aperçu */
+.diffusion .apercu { display: grid; gap: 0.3em; align-content: start; }
+.diffusion .titre-apercu { display: flex; justify-content: space-between; align-items: center; color: var(--principal); font-weight: 700; }
+.diffusion .rendu { background: #fff; border: 1px solid #ddd; padding: 0.8em 1em; }
+.diffusion .rendu p { margin: 0 0 0.8em; }
+.diffusion .rendu p:last-child { margin: 0; }
+.diffusion .rendu p.t { font-weight: 700; font-size: 1.1em; }
+.diffusion .rendu a { color: var(--vert-lien); }
+.diffusion dl.infos dd a { overflow-wrap: anywhere; }
+.diffusion dl.infos dd.regles { white-space: pre-wrap; }
+.diffusion .panneau .zone-suppression { margin-top: 0; }
