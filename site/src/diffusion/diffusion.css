@@ -52,4 +52,8 @@
 .diffusion .rendu a { color: var(--vert-lien); }
 .diffusion dl.infos dd a { overflow-wrap: anywhere; }
 .diffusion dl.infos dd.regles { white-space: pre-wrap; }
-.diffusion .panneau .zone-suppression { margin-top: 0; }
+.diffusion .panneau .zone-suppression { margin-top: 0; padding-top: 0.6em; }
+.diffusion .panneau .zone-suppression .bascule { justify-items: start; }
+.diffusion .panneau .zone-suppression button.lien-supprimer { font-size: 0.85em; color: #a33; border: 1px solid #a33; background: var(--fond); padding: 0.1em 0.8em; text-decoration: none; }
+.diffusion .panneau .zone-suppression button.lien-supprimer:hover { color: #fff; background: #a33; text-decoration: none; }
+.diffusion .panneau .zone-suppression button.confirmer { font-size: 0.85em; padding: 0.1em 0.8em; }
