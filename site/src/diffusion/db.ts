@@ -57,6 +57,9 @@ CREATE TABLE IF NOT EXISTS lieux (
   pseudo TEXT NOT NULL DEFAULT '',
   code TEXT NOT NULL DEFAULT '',
   code_le TEXT,                             -- date de dernière mise à jour du code (à renouveler chaque année)
+  url_presentation TEXT NOT NULL DEFAULT '', -- fil où se présenter
+  inscrit_le TEXT,                          -- date à laquelle pseudo et code ont été enregistrés
+  presente INTEGER NOT NULL DEFAULT 0,      -- présenté sur le site (case cochée)
   cree_le TEXT NOT NULL,
   modifie_le TEXT
 );
@@ -77,6 +80,7 @@ CREATE TABLE IF NOT EXISTS envois (
   pseudo TEXT NOT NULL DEFAULT '',
   le TEXT NOT NULL
 );`);
+  migrer(base);
   if (!(base.prepare('SELECT COUNT(*) n FROM liens').get() as { n: number }).n) {
     const ins = base.prepare('INSERT INTO liens (nom, url, ordre) VALUES (?, ?, ?)');
     LIENS_INITIAUX.forEach(([nom, url], i) => ins.run(nom, url, i));
@@ -85,14 +89,28 @@ CREATE TABLE IF NOT EXISTS envois (
   return base;
 }
 
+const lieuxInitiaux = () => JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'lieux-initiaux.json'), 'utf-8'));
+
+// Colonnes ajoutées après la création de la base (inscription, présentation)
+function migrer(b: DatabaseSync) {
+  const colonnes = (b.prepare('PRAGMA table_info(lieux)').all() as { name: string }[]).map((c) => c.name);
+  if (!colonnes.includes('url_presentation')) {
+    b.exec(`ALTER TABLE lieux ADD COLUMN url_presentation TEXT NOT NULL DEFAULT '';
+ALTER TABLE lieux ADD COLUMN inscrit_le TEXT;
+ALTER TABLE lieux ADD COLUMN presente INTEGER NOT NULL DEFAULT 0;`);
+    const maj = b.prepare('UPDATE lieux SET url_presentation=? WHERE nom=?');
+    for (const l of lieuxInitiaux()) if (l.presentation) maj.run(l.presentation, l.nom);
+    b.exec("UPDATE lieux SET inscrit_le = COALESCE(code_le, modifie_le, cree_le) WHERE pseudo <> '' AND code <> ''");
+  }
+}
+
 function importerLieux(b: DatabaseSync) {
-  const fichier = join(dirname(fileURLToPath(import.meta.url)), 'lieux-initiaux.json');
-  const lieux = JSON.parse(readFileSync(fichier, 'utf-8'));
+  const lieux = lieuxInitiaux();
   const maintenant = new Date().toISOString();
-  const insLieu = b.prepare('INSERT INTO lieux (nom, type, format, inscription, url_regles, regles, notes, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+  const insLieu = b.prepare('INSERT INTO lieux (nom, type, format, inscription, url_regles, regles, notes, url_presentation, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
   const insEmpl = b.prepare('INSERT INTO emplacements (lieu_id, sujet, section, url) VALUES (?, ?, ?, ?)');
   for (const l of lieux) {
-    const { lastInsertRowid } = insLieu.run(l.nom, l.type, l.format, l.inscription ?? '', l.url_regles ?? '', l.regles ?? '', l.notes ?? '', maintenant);
+    const { lastInsertRowid } = insLieu.run(l.nom, l.type, l.format, l.inscription ?? '', l.url_regles ?? '', l.regles ?? '', l.notes ?? '', l.presentation ?? '', maintenant);
     for (const e of l.emplacements ?? []) insEmpl.run(lastInsertRowid, e.sujet, e.section, e.url);
   }
 }

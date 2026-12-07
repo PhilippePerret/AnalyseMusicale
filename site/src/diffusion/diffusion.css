@@ -58,8 +58,11 @@
 .diffusion .panneau .zone-suppression button.lien-supprimer:hover { color: #fff; background: #a33; text-decoration: none; }
 .diffusion .panneau .zone-suppression button.confirmer { font-size: 0.85em; padding: 0.1em 0.8em; }
 .diffusion .non-inscrit { color: #a33; }
-.diffusion fieldset.cadre p.inscription.invisible, .diffusion fieldset.cadre p.inscription:has(.invisible) { visibility: hidden; }
 .diffusion #lienInscription.invisible { visibility: hidden; }
 .diffusion button.inscrire { color: var(--survol); border-color: var(--survol); }
 .diffusion button.inscrire:hover { color: #fff; background: var(--survol); }
 .diffusion fieldset.cadre p.ok { color: var(--courant); font-size: 0.9em; }
+.diffusion fieldset.cadre p.inscription { display: flex; align-items: center; gap: 1.2em; }
+.diffusion fieldset.cadre p.inscription button { width: 7.5em; }
+.diffusion fieldset.cadre p.inscription label { display: flex; align-items: center; gap: 0.4em; }
+.diffusion .invisible { visibility: hidden; }

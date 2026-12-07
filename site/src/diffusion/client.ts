@@ -2,7 +2,7 @@
 import { corpsComplet, rendreHtml, genererCode, SUJETS, SIX_MOIS, UN_AN, type Format, type Lien } from './format.ts';
 
 type Message = { id: number; titre: string; corps: string; sujets: string; signature: string; liens: string; placement: 'fin' | 'signature' | 'texte' };
-type Lieu = { id: number; nom: string; type: string; format: Format; inscription: string; url_regles: string; regles: string; notes: string; pseudo: string; code: string; code_le: string | null };
+type Lieu = { id: number; nom: string; type: string; format: Format; inscription: string; url_regles: string; regles: string; notes: string; pseudo: string; code: string; code_le: string | null; url_presentation: string; inscrit_le: string | null; presente: number };
 type Emplacement = { id: number; lieu_id: number; sujet: string; section: string; url: string };
 type Envoi = { id: number; message_id: number | null; lieu_id: number | null; titre: string; lieu: string; section: string; pseudo: string; le: string };
 
@@ -44,14 +44,16 @@ function afficherLieux() {
     const env = dernierEnvoi(l.id, choisi);
     const aEmpl = data.emplacements.some((e) => e.lieu_id === l.id && e.url);
     const recent = env && Date.now() - new Date(env.le).getTime() < SIX_MOIS;
-    const inscrit = Boolean(l.pseudo || l.code);
+    const inscrit = Boolean(l.pseudo && l.code);
     const possible = choisi !== null && aEmpl && !recent;
     const sections = data.emplacements.filter((e) => e.lieu_id === l.id).map((e) => e.section).filter(Boolean);
     return `<li data-id="${l.id}"><span>${esc(l.nom)} <span class="sous">— ${esc(sections[0] ?? 'aucun emplacement')}${sections.length > 1 ? ` (+${sections.length - 1})` : ''}</span></span>`
-      + `<span class="sous">${esc(TYPES[l.type] ?? l.type)} · ${inscrit ? `dernier envoi${choisi ? ' de ce message' : ''} : ${dateFr(env?.le ?? null)}` : '<span class="non-inscrit">non inscrit</span>'}</span>`
+      + `<span class="sous">${esc(TYPES[l.type] ?? l.type)} · ${!inscrit ? '<span class="non-inscrit">non inscrit</span>'
+        : !l.presente ? `inscrit le ${dateFr(l.inscrit_le)} · <span class="non-inscrit">non présenté</span>`
+        : `dernier envoi${choisi ? ' de ce message' : ''} : ${dateFr(env?.le ?? null)}`}</span>`
       + (inscrit
         ? `<button type="button" class="bouton petit diffuser" ${possible ? '' : 'disabled'} title="${choisi === null ? 'Choisir d’abord un message' : recent ? 'Déjà diffusé il y a moins de 6 mois' : ''}">Diffuser</button></li>`
-        : `<button type="button" class="bouton petit inscrire" title="Ouvre la page d’inscription dans Safari">S’inscrire</button></li>`);
+        : `<button type="button" class="bouton petit inscrire" title="Ouvre la fiche du lieu">S’inscrire</button></li>`);
   }).join('') : '<li class="vide">Aucun lieu</li>';
 }
 const TYPES: Record<string, string> = { forum: 'Forum', agenda: 'Agenda', annonces: 'Petites annonces', discord: 'Discord', social: 'Réseau social' };
@@ -76,7 +78,6 @@ $('lieux').addEventListener('click', async (ev) => {
   if (!li) return;
   const id = Number(li.dataset.id);
   if (cible.closest('button.diffuser')) return diffuser(id);
-  if (cible.closest('button.inscrire')) return inscrire(data.lieux.find((l) => l.id === id)!);
   ouvrirLieu(data.lieux.find((l) => l.id === id)!);
 });
 $('nouveauMessage').addEventListener('click', () => { choisi = null; afficherMessages(); afficherLieux(); ouvrirMessage(null); });
@@ -219,7 +220,8 @@ function ouvrirLieu(l: Lieu | null) {
   fermerPanneaux();
   lieuEdite = l;
   $('titreFormLieu').textContent = l ? 'LIEU' : 'NOUVEAU LIEU';
-  for (const n of ['nom', 'inscription', 'pseudo', 'code', 'url_regles', 'regles', 'notes'] as const) (fl.elements.namedItem(n) as HTMLInputElement).value = l?.[n] ?? '';
+  (fl.elements.namedItem('presente') as HTMLInputElement).checked = Boolean(l?.presente);
+  for (const n of ['nom', 'inscription', 'url_presentation', 'pseudo', 'code', 'url_regles', 'regles', 'notes'] as const) (fl.elements.namedItem(n) as HTMLInputElement).value = l?.[n] ?? '';
   (fl.elements.namedItem('type') as HTMLSelectElement).value = l?.type ?? 'forum';
   (fl.elements.namedItem('format') as HTMLSelectElement).value = l?.format ?? 'bbcode';
   $('emplacements').innerHTML = '';
@@ -236,13 +238,28 @@ function ouvrirLieu(l: Lieu | null) {
   montrer(fl, 'nom');
 }
 
+// Bouton à trois états : « S'inscrire » (pseudo ou code manquant), « Se présenter » (inscrit, non présenté), rien (présenté).
+// Case « Présenté sur le site » : seulement une fois inscrit.
 function etatInscription() {
   const v = (n: string) => (fl.elements.namedItem(n) as HTMLInputElement).value.trim();
-  $('lienInscription').classList.toggle('invisible', Boolean(v('pseudo') || v('code')));
+  const inscrit = Boolean(v('pseudo') && v('code'));
+  const presente = (fl.elements.namedItem('presente') as HTMLInputElement).checked;
+  const bouton = $<HTMLButtonElement>('lienInscription');
+  bouton.dataset.action = inscrit ? 'presenter' : 'inscrire';
+  bouton.textContent = inscrit ? 'Se présenter' : 'S’inscrire';
+  bouton.title = inscrit ? (v('url_presentation') ? 'Ouvre le fil des présentations dans Safari' : 'Page de présentation inconnue (champ « Présentation »)') : 'Ouvre la page d’inscription dans Safari';
+  bouton.disabled = inscrit && !v('url_presentation');
+  bouton.classList.toggle('invisible', inscrit && presente);
+  $('casePresente').classList.toggle('invisible', !inscrit);
 }
-fl.elements.namedItem('pseudo')!.addEventListener('input', etatInscription);
-fl.elements.namedItem('code')!.addEventListener('input', etatInscription);
+for (const n of ['pseudo', 'code', 'url_presentation', 'presente']) fl.elements.namedItem(n)!.addEventListener('input', etatInscription);
+fl.elements.namedItem('presente')!.addEventListener('change', etatInscription);
 $('lienInscription').addEventListener('click', () => {
+  if ($('lienInscription').dataset.action === 'presenter') {
+    const url = (fl.elements.namedItem('url_presentation') as HTMLInputElement).value.trim();
+    if (url) api('ouvrir', { url });
+    return;
+  }
   inscrire(lieuEdite ?? ({ id: 0, inscription: '' } as Lieu));
 });
 
@@ -271,7 +288,7 @@ fl.addEventListener('submit', async (ev) => {
     url: (tr.querySelector('.e-url') as HTMLInputElement).value,
   }));
   try {
-    await api('lieu', { id: lieuEdite?.id, nom: v('nom'), type: v('type'), format: v('format'), inscription: v('inscription'), pseudo: v('pseudo'), code: v('code'), url_regles: v('url_regles'), regles: v('regles'), notes: v('notes'), emplacements });
+    await api('lieu', { id: lieuEdite?.id, nom: v('nom'), type: v('type'), format: v('format'), inscription: v('inscription'), url_presentation: v('url_presentation'), presente: (fl.elements.namedItem('presente') as HTMLInputElement).checked, pseudo: v('pseudo'), code: v('code'), url_regles: v('url_regles'), regles: v('regles'), notes: v('notes'), emplacements });
     fl.hidden = true;
     await charger();
   } catch (e) { messageErreur(fl, (e as Error).message); }

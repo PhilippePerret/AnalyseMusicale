@@ -80,3 +80,21 @@ test('liens sous la signature', () => {
   const t = F.corpsComplet({ corps: 'Bonjour', signature: 'phil', placement: 'signature', liens: LIENS }, 'texte');
   assert.match(t, /^Bonjour\n\nPhilippe Perret \(CAMI\)\n\n→ Les Jeudis : https:\/\/ex\.fr\/j\/\n→ YouTube : https:\/\/yt\/x$/);
 });
+
+test('inscription : date posée quand pseudo ET code enregistrés, présentation gardée', () => {
+  const id = A.enregistrerLieu({ nom: 'Insc', type: 'forum', format: 'texte', pseudo: 'CAMI', code: '', emplacements: [] });
+  assert.equal(A.etat().lieux.find((l) => l.id === id).inscrit_le, null);
+  A.enregistrerLieu({ id, nom: 'Insc', type: 'forum', format: 'texte', pseudo: 'CAMI', code: 'x', url_presentation: 'https://p', presente: false, emplacements: [] });
+  const l = A.etat().lieux.find((x) => x.id === id);
+  assert.ok(l.inscrit_le);
+  assert.equal(l.url_presentation, 'https://p');
+  A.enregistrerLieu({ ...l, presente: true, emplacements: [] });
+  const l2 = A.etat().lieux.find((x) => x.id === id);
+  assert.equal(l2.presente, 1);
+  assert.equal(l2.inscrit_le, l.inscrit_le);
+});
+
+test('lieux initiaux : fils de présentation connus', () => {
+  const fg = A.etat().lieux.find((l) => l.nom === 'Forum-guitare.fr');
+  assert.match(fg.url_presentation, /f=66$/);
+});

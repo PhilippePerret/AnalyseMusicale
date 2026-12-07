@@ -71,6 +71,7 @@ import { LIENS_ADMIN } from '../lib/site';
       <label>Type <select name="type"><option value="forum">Forum</option><option value="agenda">Agenda</option><option value="annonces">Petites annonces</option><option value="discord">Discord</option><option value="social">Réseau social</option></select></label></div></div>
     <div class="en-regard"><span>Inscription</span><div class="ligne double"><input type="text" name="inscription" class="long" placeholder="https://…">
       <label>Format <select name="format"><option value="bbcode">BBCode</option><option value="markdown">Markdown</option><option value="texte">Texte</option></select></label></div></div>
+    <label class="en-regard">Présentation <input type="text" name="url_presentation" placeholder="https://… (fil où se présenter)"></label>
     <div class="en-regard haut"><span>Emplacements</span><div class="envoi">
       <table class="liens-table emplacements">
         <thead><tr><th class="sujet">Sujet</th><th>Section</th><th>Page de dépôt</th><th class="case"></th></tr></thead>
@@ -82,7 +83,8 @@ import { LIENS_ADMIN } from '../lib/site';
       <div class="ligne"><label>Pseudo <input type="text" name="pseudo" class="pseudo"></label><span class="lib">Code</span>
         <button type="button" class="bouton petit generer" id="nouveauCode">Nouveau…</button><button type="button" class="bouton petit confirmer-generer" id="confirmerCode" hidden>Confirmer</button>
         <input type="text" name="code" class="code" autocomplete="off" spellcheck="false"><button type="button" class="bouton petit" id="copierIdentifiants" title="Copie le pseudo puis le code">Copier</button></div>
-      <p class="inscription"><button type="button" class="bouton petit inscrire" id="lienInscription" title="Ouvre la page d’inscription dans Safari">S’inscrire</button></p>
+      <p class="inscription"><button type="button" class="bouton petit inscrire" id="lienInscription">S’inscrire</button>
+        <label id="casePresente"><input type="checkbox" name="presente"> Présenté sur le site</label></p>
       <p class="ok" id="confInscription" hidden></p>
       <p class="alerte" id="alerteCode" hidden></p>
       <p class="sous" id="codeLe"></p>

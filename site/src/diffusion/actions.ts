@@ -33,17 +33,19 @@ export function enregistrerLieu(l: any) {
   const b = db();
   if (!texte(l.nom).trim()) throw new Error('Nom manquant.');
   const champs = [texte(l.nom, 200), texte(l.type, 20), texte(l.format, 20), texte(l.inscription, 1000), texte(l.url_regles, 1000),
-    texte(l.regles), texte(l.notes), texte(l.pseudo, 200), texte(l.code, 200)];
+    texte(l.regles), texte(l.notes), texte(l.pseudo, 200), texte(l.code, 200), texte(l.url_presentation, 1000), l.presente ? 1 : 0];
+  const inscrit = Boolean(champs[7].trim() && champs[8].trim());   // pseudo ET code
   let id = Number(l.id) || 0;
   if (id) {
-    const avant = b.prepare('SELECT code, code_le FROM lieux WHERE id=?').get(id) as { code: string; code_le: string | null } | undefined;
+    const avant = b.prepare('SELECT code, code_le, inscrit_le FROM lieux WHERE id=?').get(id) as { code: string; code_le: string | null; inscrit_le: string | null } | undefined;
     if (!avant) throw new Error('Lieu inconnu.');
     const codeLe = avant.code !== champs[8] ? (champs[8] ? maintenant() : null) : avant.code_le;
-    b.prepare('UPDATE lieux SET nom=?, type=?, format=?, inscription=?, url_regles=?, regles=?, notes=?, pseudo=?, code=?, code_le=?, modifie_le=? WHERE id=?')
-      .run(...champs, codeLe, maintenant(), id);
+    const inscritLe = inscrit ? (avant.inscrit_le ?? maintenant()) : null;
+    b.prepare('UPDATE lieux SET nom=?, type=?, format=?, inscription=?, url_regles=?, regles=?, notes=?, pseudo=?, code=?, url_presentation=?, presente=?, code_le=?, inscrit_le=?, modifie_le=? WHERE id=?')
+      .run(...champs, codeLe, inscritLe, maintenant(), id);
   } else {
-    id = Number(b.prepare('INSERT INTO lieux (nom, type, format, inscription, url_regles, regles, notes, pseudo, code, code_le, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(...champs, champs[8] ? maintenant() : null, maintenant()).lastInsertRowid);
+    id = Number(b.prepare('INSERT INTO lieux (nom, type, format, inscription, url_regles, regles, notes, pseudo, code, url_presentation, presente, code_le, inscrit_le, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(...champs, champs[8] ? maintenant() : null, inscrit ? maintenant() : null, maintenant()).lastInsertRowid);
   }
   b.prepare('DELETE FROM emplacements WHERE lieu_id=?').run(id);
   const ins = b.prepare('INSERT INTO emplacements (lieu_id, sujet, section, url) VALUES (?, ?, ?, ?)');
