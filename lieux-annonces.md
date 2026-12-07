@@ -67,7 +67,7 @@ Légende : ★ = cible très proche (théorie/analyse/classique) · (?) = activi
 
 | # | Cible | Accès |
 |---|-------|-------|
-| 5.1 | ★ Conservatoires (44 CRR, 96 CRD, 242 CRC/CRI) | Liste téléchargeable : culture.gouv.fr › Musique › Structures d'enseignement › Les conservatoires CRR CRD CRC CRI. Viser profs d'analyse, d'écriture, de FM |
+| 5.1 | ★ Conservatoires (44 CRR, 96 CRD, 242 CRC/CRI) | Liste téléchargeable : culture.gouv.fr › Musique › Structures d'enseignement › Les conservatoires CRR CRD CRC CRI |
 | 5.2 | ★ Universités, licence musicologie (28 établissements) | Liste Onisep « Licence mention musicologie ». Ex. Sorbonne (dont parcours à distance), Paris 8, Strasbourg, Poitiers, Grenoble, Bordeaux Montaigne, Besançon, Aix-Marseille, Montpellier 3, Nice, UCO Angers |
 | 5.3 | ★ Cycle préparatoire musicologie / analyse (CNSMDP, CRR de Paris) | Élèves préparant épreuves d'analyse |
 | 5.4 | ★ APFM (Association des Professeurs de Formation Musicale) — apfm.asso.fr | Rubrique annonces ; partenaire CMF et APEMu |
