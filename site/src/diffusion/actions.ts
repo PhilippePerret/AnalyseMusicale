@@ -18,7 +18,7 @@ export function etat() {
 export function enregistrerMessage(m: any) {
   const b = db();
   const champs = [texte(m.titre, 300), texte(m.corps), texte((m.sujets ?? []).join(',')), m.signature === 'phil' ? 'phil' : 'cami',
-    JSON.stringify((m.liens ?? []).map(Number)), m.placement === 'texte' ? 'texte' : 'fin'];
+    JSON.stringify((m.liens ?? []).map(Number)), ['texte', 'signature'].includes(m.placement) ? m.placement : 'fin'];
   if (!champs[0].trim()) throw new Error('Titre manquant.');
   if (m.id) {
     b.prepare('UPDATE messages SET titre=?, corps=?, sujets=?, signature=?, liens=?, placement=?, modifie_le=? WHERE id=?').run(...champs, maintenant(), Number(m.id));

@@ -2,7 +2,7 @@
 // Partagé par le serveur (presse-papier) et la page (aperçu).
 
 export type Format = 'bbcode' | 'markdown' | 'texte';
-export type Placement = 'fin' | 'texte';
+export type Placement = 'fin' | 'signature' | 'texte';
 export interface Lien { id: number; nom: string; url: string }
 export interface MessageMis { corps: string; signature: string; placement: Placement; liens: Lien[] }
 
@@ -36,7 +36,10 @@ export function corpsComplet(m: MessageMis, format: Format): string {
     morceaux.push(m.liens.map((l) => `→ ${l.nom} : ${format === 'texte' ? l.url : lienFormate(l.url, l.url, format)}`).join('\n'));
   }
   const signature = SIGNATURES[m.signature] ?? '';
-  return [corps, ...morceaux, signature && italique(signature, format)].filter(Boolean).join('\n\n');
+  const signe = signature && italique(signature, format);
+  // « sous la signature » : liens après la signature
+  const ordre = m.placement === 'signature' ? [corps, signe, ...morceaux] : [corps, ...morceaux, signe];
+  return ordre.filter(Boolean).join('\n\n');
 }
 
 const echapper = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

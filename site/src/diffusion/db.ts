@@ -10,6 +10,7 @@ export const CHEMIN_BASE = process.env.CAMI_DIFFUSION_DB
   ?? join(homedir(), 'Library', 'Application Support', 'CAMI', 'diffusion.sqlite');
 
 const LIENS_INITIAUX: [string, string][] = [
+  ['Site de la CAMI', 'https://www.analyse-musicale.fr'],
   ['Les Jeudis de l’analyse musicale', 'https://www.analyse-musicale.fr/jeudis-analyse/'],
   ['Table d’analyse', 'https://www.analyse-musicale.fr/table-analyse/'],
   ['Cours', 'https://www.analyse-musicale.fr/cours/'],
@@ -34,7 +35,7 @@ CREATE TABLE IF NOT EXISTS messages (
   sujets TEXT NOT NULL DEFAULT '',          -- jeudis,table,cours
   signature TEXT NOT NULL DEFAULT 'cami',   -- cami | phil
   liens TEXT NOT NULL DEFAULT '[]',         -- ids des liens (JSON)
-  placement TEXT NOT NULL DEFAULT 'fin',    -- fin | texte
+  placement TEXT NOT NULL DEFAULT 'fin',    -- fin | signature | texte
   cree_le TEXT NOT NULL,
   modifie_le TEXT
 );

@@ -1,7 +1,7 @@
 // Section locale « Diffusion » : interface (messages, lieux, diffusion, envois).
 import { corpsComplet, rendreHtml, genererCode, SUJETS, SIX_MOIS, UN_AN, type Format, type Lien } from './format.ts';
 
-type Message = { id: number; titre: string; corps: string; sujets: string; signature: string; liens: string; placement: 'fin' | 'texte' };
+type Message = { id: number; titre: string; corps: string; sujets: string; signature: string; liens: string; placement: 'fin' | 'signature' | 'texte' };
 type Lieu = { id: number; nom: string; type: string; format: Format; inscription: string; url_regles: string; regles: string; notes: string; pseudo: string; code: string; code_le: string | null };
 type Emplacement = { id: number; lieu_id: number; sujet: string; section: string; url: string };
 type Envoi = { id: number; message_id: number | null; lieu_id: number | null; titre: string; lieu: string; section: string; pseudo: string; le: string };
@@ -44,11 +44,14 @@ function afficherLieux() {
     const env = dernierEnvoi(l.id, choisi);
     const aEmpl = data.emplacements.some((e) => e.lieu_id === l.id && e.url);
     const recent = env && Date.now() - new Date(env.le).getTime() < SIX_MOIS;
+    const inscrit = Boolean(l.pseudo || l.code);
     const possible = choisi !== null && aEmpl && !recent;
     const sections = data.emplacements.filter((e) => e.lieu_id === l.id).map((e) => e.section).filter(Boolean);
     return `<li data-id="${l.id}"><span>${esc(l.nom)} <span class="sous">— ${esc(sections[0] ?? 'aucun emplacement')}${sections.length > 1 ? ` (+${sections.length - 1})` : ''}</span></span>`
-      + `<span class="sous">${esc(TYPES[l.type] ?? l.type)} · dernier envoi${choisi ? ' de ce message' : ''} : ${dateFr(env?.le ?? null)}</span>`
-      + `<button type="button" class="bouton petit diffuser" ${possible ? '' : 'disabled'} title="${choisi === null ? 'Choisir d’abord un message' : recent ? 'Déjà diffusé il y a moins de 6 mois' : ''}">Diffuser</button></li>`;
+      + `<span class="sous">${esc(TYPES[l.type] ?? l.type)} · ${inscrit ? `dernier envoi${choisi ? ' de ce message' : ''} : ${dateFr(env?.le ?? null)}` : '<span class="non-inscrit">non inscrit</span>'}</span>`
+      + (inscrit
+        ? `<button type="button" class="bouton petit diffuser" ${possible ? '' : 'disabled'} title="${choisi === null ? 'Choisir d’abord un message' : recent ? 'Déjà diffusé il y a moins de 6 mois' : ''}">Diffuser</button></li>`
+        : `<button type="button" class="bouton petit inscrire" title="Ouvre la page d’inscription dans Safari">S’inscrire</button></li>`);
   }).join('') : '<li class="vide">Aucun lieu</li>';
 }
 const TYPES: Record<string, string> = { forum: 'Forum', agenda: 'Agenda', annonces: 'Petites annonces', discord: 'Discord', social: 'Réseau social' };
@@ -73,6 +76,7 @@ $('lieux').addEventListener('click', async (ev) => {
   if (!li) return;
   const id = Number(li.dataset.id);
   if (cible.closest('button.diffuser')) return diffuser(id);
+  if (cible.closest('button.inscrire')) return inscrire(data.lieux.find((l) => l.id === id)!);
   ouvrirLieu(data.lieux.find((l) => l.id === id)!);
 });
 $('nouveauMessage').addEventListener('click', () => { choisi = null; afficherMessages(); afficherLieux(); ouvrirMessage(null); });
@@ -110,6 +114,12 @@ $('diffFait').addEventListener('click', async () => {
   await charger();
 });
 
+// Inscription : page d'inscription du lieu (sinon son premier emplacement) ouverte dans Safari
+function inscrire(l: Pick<Lieu, 'id' | 'inscription'>) {
+  const url = l.inscription || data.emplacements.find((e) => e.lieu_id === l.id && e.url)?.url;
+  if (url) api('ouvrir', { url });
+}
+
 // ---------- Message ----------
 const fm = $<HTMLFormElement>('formMessage');
 let messageEdite: number | null = null;
@@ -141,7 +151,7 @@ function lireMessage() {
     titre: v('titre'), corps: v('corps'), signature: v('signature'),
     sujets: [...fm.querySelectorAll<HTMLInputElement>('input[name=sujets]:checked')].map((c) => c.value),
     liens: [...fm.querySelectorAll<HTMLInputElement>('input[name=liens]:checked')].map((c) => Number(c.value)),
-    placement: (fm.querySelector<HTMLInputElement>('input[name=placement]:checked')?.value ?? 'fin') as 'fin' | 'texte',
+    placement: (fm.querySelector<HTMLInputElement>('input[name=placement]:checked')?.value ?? 'fin') as 'fin' | 'signature' | 'texte',
   };
 }
 
@@ -205,12 +215,24 @@ function ouvrirLieu(l: Lieu | null) {
   (empl.length ? empl : [undefined]).forEach((e) => ligneEmplacement(e));
   $('nouveauCode').hidden = false; $('confirmerCode').hidden = true;
   etatCode();
+  etatInscription();
   $('suppLieu').hidden = !l;
   $('suppLieu').querySelector('.bascule')!.classList.remove('confirmation');
   messageErreur(fl, '');
   fl.hidden = false;
   montrer(fl, 'nom');
 }
+
+function etatInscription() {
+  const v = (n: string) => (fl.elements.namedItem(n) as HTMLInputElement).value.trim();
+  $('lienInscription').classList.toggle('invisible', Boolean(v('pseudo') || v('code')));
+}
+fl.elements.namedItem('pseudo')!.addEventListener('input', etatInscription);
+fl.elements.namedItem('code')!.addEventListener('input', etatInscription);
+$('lienInscription').addEventListener('click', (ev) => {
+  ev.preventDefault();
+  inscrire({ id: lieuEdite?.id ?? 0, inscription: (fl.elements.namedItem('inscription') as HTMLInputElement).value.trim() });
+});
 
 $('nouveauCode').addEventListener('click', () => {
   $('nouveauCode').hidden = true; $('confirmerCode').hidden = false;

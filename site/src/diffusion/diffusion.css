@@ -57,3 +57,7 @@
 .diffusion .panneau .zone-suppression button.lien-supprimer { font-size: 0.85em; color: #a33; border: 1px solid #a33; background: var(--fond); padding: 0.1em 0.8em; text-decoration: none; }
 .diffusion .panneau .zone-suppression button.lien-supprimer:hover { color: #fff; background: #a33; text-decoration: none; }
 .diffusion .panneau .zone-suppression button.confirmer { font-size: 0.85em; padding: 0.1em 0.8em; }
+.diffusion .non-inscrit { color: #a33; }
+.diffusion fieldset.cadre p.inscription.invisible, .diffusion fieldset.cadre p.inscription:has(.invisible) { visibility: hidden; }
+.diffusion #lienInscription.invisible { visibility: hidden; }
+.diffusion ul.liste li > button.inscrire { color: var(--survol); border-color: var(--survol); }

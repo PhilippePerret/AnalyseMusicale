@@ -41,8 +41,8 @@ test('code secret généré : 24 caractères, différents à chaque fois', () =>
 test('base : lieux initiaux, liens, message, lieu, envoi', () => {
   const e = A.etat();
   assert.ok(e.lieux.length >= 20, 'lieux initiaux importés');
-  assert.equal(e.liens.length, 7);
-  const id = A.enregistrerMessage({ titre: 'Jeudis', corps: 'Texte', sujets: ['jeudis'], signature: 'cami', liens: [1], placement: 'fin' });
+  assert.equal(e.liens.length, 8);
+  const id = A.enregistrerMessage({ titre: 'Jeudis', corps: 'Texte', sujets: ['jeudis'], signature: 'cami', liens: [e.liens.find((l) => l.url.endsWith('/jeudis-analyse/')).id], placement: 'fin' });
   const pm = e.lieux.find((l) => l.nom === 'Pianomajeur.net');
   const p = A.preparerDiffusion(id, pm.id);
   assert.equal(p.emplacement.url, 'https://www.pianomajeur.net/forum/viewforum.php?f=8');
@@ -74,4 +74,9 @@ test('site local : « Administration » montré et lien « Diffusion » ajouté 
   assert.match(html, /localhost\|127\\\.0\\\.0\\\.1/);
   assert.match(html, /lienDiffusion\.href = '\/diffusion\/'/);
   assert.doesNotMatch(html, /href="\/diffusion\//);
+});
+
+test('liens sous la signature', () => {
+  const t = F.corpsComplet({ corps: 'Bonjour', signature: 'phil', placement: 'signature', liens: LIENS }, 'texte');
+  assert.match(t, /^Bonjour\n\nPhilippe Perret \(CAMI\)\n\n→ Les Jeudis : https:\/\/ex\.fr\/j\/\n→ YouTube : https:\/\/yt\/x$/);
 });

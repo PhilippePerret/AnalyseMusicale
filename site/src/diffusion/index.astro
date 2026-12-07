@@ -51,7 +51,7 @@ import { LIENS_ADMIN } from '../lib/site';
         <thead><tr><th class="case"></th><th>Désignation</th><th>URL</th></tr></thead>
         <tbody id="liensMessage"></tbody>
       </table>
-      <div class="ligne"><span>Placés</span><label><input type="radio" name="placement" value="fin" checked> en fin de message</label><label><input type="radio" name="placement" value="texte"> dans le texte (désignation reprise telle quelle)</label></div>
+      <div class="ligne"><span>Placés</span><label><input type="radio" name="placement" value="fin" checked> en fin de message</label><label><input type="radio" name="placement" value="signature"> sous la signature</label><label><input type="radio" name="placement" value="texte"> dans le texte (désignation reprise telle quelle)</label></div>
     </div></div>
     <div class="apercu">
       <div class="titre-apercu">APERÇU <span class="sous">format : <select id="formatApercu"><option value="bbcode">BBCode (forums)</option><option value="markdown">Markdown (Discord…)</option><option value="texte">Texte</option></select></span></div>
@@ -82,6 +82,7 @@ import { LIENS_ADMIN } from '../lib/site';
       <div class="ligne"><label>Pseudo <input type="text" name="pseudo" class="pseudo"></label><span class="lib">Code</span>
         <button type="button" class="bouton petit generer" id="nouveauCode">Nouveau…</button><button type="button" class="bouton petit confirmer-generer" id="confirmerCode" hidden>Confirmer</button>
         <input type="text" name="code" class="code" autocomplete="off" spellcheck="false"><button type="button" class="bouton petit" id="copierIdentifiants" title="Copie le pseudo puis le code">Copier</button></div>
+      <p class="inscription"><a href="#" id="lienInscription">S’inscrire</a> <span class="sous">— avec contact@analyse-musicale.fr, puis noter ici le pseudo et le code</span></p>
       <p class="alerte" id="alerteCode" hidden></p>
       <p class="sous" id="codeLe"></p>
     </fieldset>
