@@ -1,19 +1,21 @@
 # Lieux où annoncer les Jeudis de l'analyse musicale (et la CAMI)
 
 Recherche du 2026-12-07. Francophone uniquement, Facebook exclu.
+**Principe : on annonce l'ÉVÉNEMENT (Jeudis de l'analyse musicale), jamais les cours. Dans les sites d'annonces, viser les rubriques événements/stages/ateliers.**
+
 Légende : ★ = cible très proche (théorie/analyse/classique) · (?) = activité ou règles à vérifier sur place.
 
 ## 1. Forums
 
 | # | Forum | Où poster | Remarques |
 |---|-------|-----------|-----------|
-| 1.1 | ★ Audiofanzine — fr.audiofanzine.com/theorie-musicale/forums/ | Forum « Théorie musicale » ; + rubrique « Cours de musique » des petites annonces (fr.audiofanzine.com/annonces-musiciens/ et /services/) | Le plus actif (≈ 2 750 sujets, fils 2026). Forums aussi par instrument (piano, flûte, chant…) |
+| 1.1 | ★ Audiofanzine — fr.audiofanzine.com/theorie-musicale/forums/ | Forum « Théorie musicale » ; petites annonces musiciens (fr.audiofanzine.com/annonces-musiciens/) | Le plus actif (≈ 2 750 sujets, fils 2026). Forums aussi par instrument (piano, flûte, chant…) |
 | 1.2 | ★ Compositeur.org — compositeur.org/forum/ | Section « théorie et technique » / « Écriture, orchestration » | Communauté des compositeurs francophones (?) |
 | 1.3 | ★ Autour de la musique classique — classik.forumactif.com | « Autres sujets sur la musique : théorie, livres, etc » ; section « Concerts » | ≈ 6 000 membres, actif nov. 2026 |
 | 1.4 | ★ Musique Classique (forumpro) — musiqueclassique.forumpro.fr | « Discussions sur la musique » | Activité 2026 visible |
-| 1.5 | ★ Pianomajeur.net — pianomajeur.net/forum/ | « Evénements : Concerts, interprètes, émissions » ; « Les annonces de Pianomajeur.net » (cours) | ≈ 14 000 membres, fils sur l'analyse/l'harmonie |
+| 1.5 | ★ Pianomajeur.net — pianomajeur.net/forum/ | « Evénements : Concerts, interprètes, émissions » ; « Les annonces de Pianomajeur.net » | ≈ 14 000 membres, fils sur l'analyse/l'harmonie |
 | 1.6 | ★ Cahier du pianiste — forum1.cahierdupianiste.com | Section « solfège, harmonie, analyse de partitions » | Petit mais ciblé (30 sujets mi-2026) |
-| 1.7 | EasyZic — easyzic.com/forums-musique/ | « Solfège / Harmonie » ; « Classique / Baroque » ; petites annonces « Cours » | Gratuit, généraliste |
+| 1.7 | EasyZic — easyzic.com/forums-musique/ | « Solfège / Harmonie » ; « Classique / Baroque » ; petites annonces | Gratuit, généraliste |
 | 1.8 | Guitariste.com — guitariste.com/forums/theorie,35.html | Forum « Théorie » | Public guitare/basse |
 | 1.9 | Guitarspeed99 — guitarspeed99.com/forum/voirforum-6.html | Forum théorie musicale | (?) |
 | 1.10 | Classicguitare.com | Sous-forum « Concerts » | Guitare classique, sans publicité |
@@ -38,17 +40,15 @@ Légende : ★ = cible très proche (théorie/analyse/classique) · (?) = activi
 | 2.4 | Synth Society ; Composition/Musique Électronique Paris | MAO, cible éloignée |
 | 2.5 | Recherche : disboard.org/servers/tag/musique · /tag/composition | Salons « annonces »/« événements » propres à chaque serveur |
 
-## 3. Petites annonces / annuaires de cours
+## 3. Petites annonces (rubriques événements/ateliers)
 
 | # | Site | Où |
 |---|------|----|
-| 3.1 | ★ Philharmonie de Paris — philharmoniedeparis.fr/fr/petites-annonces/ | Catégories « Cours de musique (offres) », « Stages / master classes » |
+| 3.1 | ★ Philharmonie de Paris — philharmoniedeparis.fr/fr/petites-annonces/ | Catégorie « Stages / master classes » |
 | 3.2 | ★ Musicologie.org — musicologie.org/poste/annonce.html | Petites annonces (relues avant publication, reprises dans le bulletin) ; « Agenda » séparé |
-| 3.3 | Prof-musique.com | Annonce gratuite, modérée |
-| 3.4 | Find My Teacher — findmyteacher.com/fr/ | Annuaire gratuit |
-| 3.5 | Voscours.fr ; Jemepropose.com ; 1000-annonces.com (Cours particuliers / Musique) | Annonces gratuites généralistes |
-| 3.6 | Musiciens-dans-ta-ville.com ; lamiresol.free.fr | Annonces de musiciens |
-| 3.7 | Quefaire.be (Belgique) | Rubrique annonces cours |
+| 3.3 | Jemepropose.com ; 1000-annonces.com | Annonces gratuites généralistes (?) |
+| 3.4 | Musiciens-dans-ta-ville.com ; lamiresol.free.fr | Annonces de musiciens |
+| 3.5 | Quefaire.be (Belgique) | Agenda/annonces |
 
 ## 4. Agendas (dépôt d'événement)
 
