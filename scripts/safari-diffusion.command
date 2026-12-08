@@ -43,7 +43,7 @@ on run argv
       repeat with w in every window
         if (id of w) is not in avant then
           set {x1, y1, x2, y2} to bounds of w
-          set bounds of w to {0, y1, x2 - x1, y2}
+          set bounds of w to {0, y1, 1000, y1 + 900}
           if adresse is not "" then set URL of current tab of w to adresse
           return
         end if

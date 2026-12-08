@@ -50,7 +50,7 @@ on run argv
       return "ok"
     else if action is "gauche" then
       set {x1, y1, x2, y2} to bounds of w
-      set bounds of w to {0, y1, x2 - x1, y2}
+      set bounds of w to {0, y1, 1000, y1 + 900}
       return "ok"
     else if action is "js" then
       return (do JavaScript (item 3 of argv) in current tab of w) as text
@@ -303,10 +303,15 @@ def verifier(fenetre, g):
 
 def publier(fenetre, p):
     """Renvoie (statut, détail). Statut « ok » dès que « Publier » a été cliqué."""
-    etat = ouvrir(fenetre, p['url'])
-    if etat != 'invite':
-        time.sleep(2)
-    if js(fenetre, CLIC_INVITE) != 'ok':
+    # Page mal chargée (ex. HTTP_TRANSPORT_ERROR de Facebook) : rechargée jusqu'à 2 fois
+    for essai in range(3):
+        etat = ouvrir(fenetre, p['url'])
+        if etat != 'invite':
+            time.sleep(2)
+        if js(fenetre, CLIC_INVITE) == 'ok':
+            break
+        time.sleep(5)
+    else:
         return 'echec', 'invite de rédaction absente'
     if not attendre(fenetre, ZONE, 10):
         return 'echec', 'fenêtre de publication absente'
