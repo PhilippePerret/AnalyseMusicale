@@ -272,6 +272,14 @@ $('lienInscription').addEventListener('click', () => {
   inscrire(lieuEdite ?? ({ id: 0, inscription: '' } as Lieu));
 });
 
+// Accueil du forum : site de la page d'inscription, sinon de la première page de dépôt.
+function accueilForum(): string {
+  const urls = [(fl.elements.namedItem('inscription') as HTMLInputElement).value, ...[...$('emplacements').querySelectorAll<HTMLInputElement>('.e-url')].map((i) => i.value)];
+  for (const u of urls) { try { return new URL(u.trim()).origin + '/'; } catch { /* suivante */ } }
+  return '';
+}
+$('ouvrirForum').addEventListener('click', () => { const url = accueilForum(); if (url) api('ouvrir', { url }); });
+
 $('nouveauCode').addEventListener('click', () => {
   $('nouveauCode').hidden = true; $('confirmerCode').hidden = false;
   $('alerteCode').hidden = false;

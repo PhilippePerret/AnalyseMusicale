@@ -20,6 +20,7 @@
 .diffusion .ligne.double input.long { flex: 1; min-width: 0; }
 .diffusion .ligne.double > label { display: grid; grid-template-columns: 1fr 9em; width: 13em; flex: 0 0 13em; gap: 0.5em; margin-left: 0.8em; }
 .diffusion .ligne.double > label select { width: 100%; }
+.diffusion .ligne.double .ouvrir-forum { margin-left: 0.8em; white-space: nowrap; }
 .diffusion fieldset.cadre { border: 1px solid #bbb; padding: 0.5em 0.9em 0.7em; margin: 0 0 0 10.3em; max-width: 48em; display: grid; gap: 0.4em; }
 .diffusion fieldset.cadre legend { padding: 0 0.4em; color: var(--principal); font-weight: 700; }
 .diffusion fieldset.cadre p { margin: 0; }
