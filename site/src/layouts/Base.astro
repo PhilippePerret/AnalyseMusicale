@@ -90,20 +90,16 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
   </div>
 
   <script is:inline>
-    // Site LOCAL (serveur de développement du Mac) : lien « Administration » toujours montré,
-    // et lien vers la section locale « Diffusion » ajouté aux liens d'administration (absent du site en ligne).
+    // Site LOCAL (serveur de développement du Mac) : seul lien d'administration = section locale « Diffusion annonces »
+    // (lien du menu redirigé vers elle, liens d'administration du haut de page retirés).
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-      document.getElementById('lienAdmin').hidden = false;
+      var lienLocal = document.getElementById('lienAdmin');
+      lienLocal.href = '/diffusion/';
+      lienLocal.textContent = 'Diffusion annonces';
+      lienLocal.classList.toggle('actif', location.pathname.startsWith('/diffusion'));
+      lienLocal.hidden = false;
       var liensLocaux = document.getElementById('liensAdmin');
-      if (liensLocaux) {
-        if (!location.pathname.startsWith('/diffusion')) {
-          var lienDiffusion = document.createElement('a');
-          lienDiffusion.href = '/diffusion/';
-          lienDiffusion.textContent = 'Diffusion';
-          liensLocaux.append(lienDiffusion);
-        }
-        liensLocaux.hidden = false;
-      }
+      if (liensLocaux) liensLocaux.remove();
     }
     // Administrateur identifié seulement : lien « Administration » du menu, liens en haut de la page (liensAdmin)
     fetch('/api/moi.php', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
