@@ -222,6 +222,8 @@ function ouvrirLieu(l: Lieu | null) {
   $('titreFormLieu').textContent = l ? 'LIEU' : 'NOUVEAU LIEU';
   (fl.elements.namedItem('presente') as HTMLInputElement).checked = Boolean(l?.presente);
   for (const n of ['nom', 'inscription', 'url_presentation', 'pseudo', 'code', 'url_regles', 'regles', 'notes'] as const) (fl.elements.namedItem(n) as HTMLInputElement).value = l?.[n] ?? '';
+  const presentation = fl.elements.namedItem('url_presentation') as HTMLInputElement;
+  if (!presentation.value && l?.inscription) { try { presentation.value = new URL(l.inscription).origin + '/'; } catch { /* adresse invalide */ } }
   (fl.elements.namedItem('type') as HTMLSelectElement).value = l?.type ?? 'forum';
   (fl.elements.namedItem('format') as HTMLSelectElement).value = l?.format ?? 'bbcode';
   $('emplacements').innerHTML = '';
@@ -251,6 +253,13 @@ function etatInscription() {
   bouton.disabled = inscrit && !v('url_presentation');
   bouton.classList.toggle('invisible', inscrit && presente);
   $('casePresente').classList.toggle('invisible', !inscrit);
+  // Un seul champ selon l'étape : « Inscription » (pas inscrit), « Présentation » (inscrit), plus rien (présenté).
+  const champInscription = fl.elements.namedItem('inscription') as HTMLInputElement;
+  const champPresentation = fl.elements.namedItem('url_presentation') as HTMLInputElement;
+  champInscription.hidden = inscrit;
+  champPresentation.hidden = !inscrit;
+  $('libEtape').textContent = inscrit ? 'Présentation' : 'Inscription';
+  for (const el of [$('libEtape'), champPresentation]) el.classList.toggle('invisible', inscrit && presente);
 }
 for (const n of ['pseudo', 'code', 'url_presentation', 'presente']) fl.elements.namedItem(n)!.addEventListener('input', etatInscription);
 fl.elements.namedItem('presente')!.addEventListener('change', etatInscription);

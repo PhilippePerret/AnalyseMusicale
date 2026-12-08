@@ -68,9 +68,8 @@ import './diffusion.css';
     <h3 id="titreFormLieu">NOUVEAU LIEU</h3>
     <div class="en-regard"><span>Nom</span><div class="ligne double"><input type="text" name="nom" class="long" required maxlength="200">
       <label>Type <select name="type"><option value="forum">Forum</option><option value="agenda">Agenda</option><option value="annonces">Petites annonces</option><option value="discord">Discord</option><option value="social">Réseau social</option></select></label></div></div>
-    <div class="en-regard"><span>Inscription</span><div class="ligne double"><input type="text" name="inscription" class="long" placeholder="https://…">
+    <div class="en-regard"><span id="libEtape">Inscription</span><div class="ligne double"><input type="text" name="inscription" class="long" placeholder="https://… (page d’inscription)"><input type="text" name="url_presentation" class="long" placeholder="https://… (fil où se présenter)" hidden>
       <label>Format <select name="format"><option value="bbcode">BBCode</option><option value="markdown">Markdown</option><option value="texte">Texte</option></select></label></div></div>
-    <label class="en-regard">Présentation <input type="text" name="url_presentation" placeholder="https://… (fil où se présenter)"></label>
     <div class="en-regard haut"><span>Emplacements</span><div class="envoi">
       <table class="liens-table emplacements">
         <thead><tr><th class="sujet">Sujet</th><th>Section</th><th>Page de dépôt</th><th class="case"></th></tr></thead>
