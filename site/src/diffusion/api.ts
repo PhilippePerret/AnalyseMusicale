@@ -1,7 +1,8 @@
 // Section locale « Diffusion » : API du serveur de développement (jamais construite ni déployée).
-// Safari pour ouvrir les pages de dépôt ; presse-papier par pbcopy (une copie par texte, pour l'historique de Paste).
+// Safari (profil « CAMI Diffusion », fenêtre à gauche : scripts/safari-diffusion.command) pour ouvrir les pages de dépôt ; presse-papier par pbcopy (une copie par texte, pour l'historique de Paste).
 import type { APIRoute } from 'astro';
 import { execFile, spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import * as A from './actions.ts';
 import { db } from './db.ts';
 
@@ -19,9 +20,10 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function copierSuite(textes: string[]) {
   for (const [i, t] of textes.entries()) { if (i) await pause(700); await copier(t); }
 }
+const SAFARI_DIFFUSION = fileURLToPath(new URL('../../../scripts/safari-diffusion.command', import.meta.url));
 function ouvrirSafari(url: string) {
   if (!/^https?:\/\//.test(url)) return;
-  execFile('open', ['-a', 'Safari', url]);
+  execFile(SAFARI_DIFFUSION, [url], (err) => { if (err) execFile('open', ['-a', 'Safari', url]); });
 }
 
 const json = (donnees: unknown, status = 200) => new Response(JSON.stringify(donnees), { status, headers: { 'Content-Type': 'application/json' } });

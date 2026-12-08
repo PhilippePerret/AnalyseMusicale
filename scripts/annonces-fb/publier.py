@@ -1,29 +1,54 @@
 #!/usr/bin/env python3
-# Publication des annonces Facebook dans Chrome, piloté par AppleScript (sans Claude).
+# Publication des annonces Facebook dans Safari, piloté par AppleScript (sans Claude).
 # Lit le travail (~/.cami/travail-fb.json, écrit par informer-groupes-fb.command) : groupes à vérifier, publications dues.
 # Chaque résultat est renvoyé AUSSITÔT au site (rapporter.py) : une publication réussie n'est jamais refaite.
-# Chrome travaille masqué : on peut utiliser le Mac pendant l'envoi.
-# Prérequis Chrome (une fois) : Affichage > Développeur > « Autoriser JavaScript à partir des Apple Events ».
+# Fenêtre Safari du profil PROFIL_SAFARI, placée tout à gauche de l'écran ; navigation sans la ramener au premier plan.
+# Prérequis Safari (une fois) : Réglages > Développeurs > « Autoriser JavaScript à partir des Apple Events » ;
+#   le Terminal autorisé dans Réglages Système > Confidentialité > Accessibilité (clic du menu Fichier de Safari).
 # Sécurité anti-doublon : dès que « Publier » a été cliqué, le résultat est « ok » (au pire « non confirmée »), jamais « échec ».
 import json, os, subprocess, sys, time
 
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 TRAVAIL = os.path.expanduser('~/.cami/travail-fb.json')
 
+# Profil Safari utilisé, TOUJOURS le même (session Facebook active) ; sert aussi à la diffusion sur les forums
+PROFIL_SAFARI = 'CAMI Diffusion'
+
 APPLESCRIPT = '''
 on run argv
   set action to item 1 of argv
-  tell application "Google Chrome"
+  if action is "nouvelle" then
+    tell application "Safari" to activate
+    tell application "System Events" to tell process "Safari"
+      set voulu to "Nouvelle fenêtre " & (item 2 of argv)
+      repeat with mi in menu items of menu 1 of menu bar item 3 of menu bar 1
+        if (name of mi as text) is voulu then
+          click mi
+          return "ok"
+        end if
+      end repeat
+    end tell
+    return "absent"
+  end if
+  tell application "Safari"
     if action is "ids" then
       set AppleScript's text item delimiters to ","
       return (id of every window) as text
     end if
     set w to window id ((item 2 of argv) as integer)
     if action is "ouvrir" then
-      set URL of active tab of w to (item 3 of argv)
+      set URL of current tab of w to (item 3 of argv)
+      return "ok"
+    else if action is "gauche" then
+      set {x1, y1, x2, y2} to bounds of w
+      set bounds of w to {0, y1, x2 - x1, y2}
       return "ok"
     else if action is "js" then
-      return (execute active tab of w javascript (item 3 of argv)) as text
+      return (do JavaScript (item 3 of argv) in current tab of w) as text
+    else if action is "montrer" then
+      set index of w to 1
+      activate
+      return "ok"
     else if action is "fermer" then
       close w
       return "ok"
@@ -33,19 +58,15 @@ end run
 '''
 
 
-# Profil Chrome utilisé, TOUJOURS le même : « Phil (Yahoo) » (option JavaScript cochée, session Facebook active)
-PROFIL_CHROME = 'Profile 18'
-
-
-class ErreurChrome(Exception):
+class ErreurNavigateur(Exception):
     pass
 
 
-class JsDesactive(ErreurChrome):
+class JsDesactive(ErreurNavigateur):
     pass
 
 
-ATTENTE_PHIL = 600   # secondes laissées pour cocher l'option de Chrome ou se connecter à Facebook
+ATTENTE_PHIL = 600   # secondes laissées pour cocher l'option de Safari ou se connecter à Facebook
 
 
 def osa(*args):
@@ -54,27 +75,30 @@ def osa(*args):
         erreur = r.stderr.strip()
         if 'JavaScript' in erreur and ('Apple' in erreur or 'désactivé' in erreur or 'turned off' in erreur):
             raise JsDesactive(erreur)
-        raise ErreurChrome(erreur)
+        raise ErreurNavigateur(erreur)
     return r.stdout.strip()
 
 
 def nouvelle_fenetre(url):
-    """Ouvre url dans une nouvelle fenêtre du profil PROFIL_CHROME ; renvoie l'id de cette fenêtre."""
+    """Ouvre url dans une nouvelle fenêtre du profil PROFIL_SAFARI, placée tout à gauche ; renvoie l'id de cette fenêtre."""
     def ids():
         try:
-            return set(filter(None, osa('ids', '0').split(',')))
-        except ErreurChrome:
+            return set(filter(None, osa('ids').split(',')))
+        except ErreurNavigateur:
             return set()
     avant = ids()
-    subprocess.run(['open', '-na', 'Google Chrome', '--args', f'--profile-directory={PROFIL_CHROME}', '--new-window', url],
-                   capture_output=True)
+    if osa('nouvelle', PROFIL_SAFARI) != 'ok':
+        raise ErreurNavigateur(f'Profil Safari « {PROFIL_SAFARI} » introuvable (menu Fichier de Safari).')
     fin = time.time() + 30
     while time.time() < fin:
         time.sleep(1)
         nouvelles = ids() - avant
         if nouvelles:
-            return nouvelles.pop()
-    raise ErreurChrome(f'Fenêtre Chrome (profil {PROFIL_CHROME}) non ouverte.')
+            fenetre = nouvelles.pop()
+            osa('gauche', fenetre)
+            osa('ouvrir', fenetre, url)
+            return fenetre
+    raise ErreurNavigateur(f'Fenêtre Safari (profil {PROFIL_SAFARI}) non ouverte.')
 
 
 def js(fenetre, code):
@@ -192,9 +216,11 @@ FENETRE_FERMEE = r'''(() => {
 })()'''
 
 
-def montrer_chrome(fenetre):
-    subprocess.run(['osascript', '-e', 'tell application "Google Chrome"\nset index of window id %s to 1\nactivate\nend tell' % fenetre],
-                   capture_output=True)
+def montrer(fenetre):
+    try:
+        osa('montrer', fenetre)
+    except ErreurNavigateur:
+        pass
 
 
 def notifier(texte):
@@ -203,7 +229,7 @@ def notifier(texte):
 
 
 def js_actif(fenetre):
-    """Attend que Chrome accepte le JavaScript d'AppleScript (option cochée par Phil pendant l'attente)."""
+    """Attend que Safari accepte le JavaScript d'AppleScript (option cochée par Phil pendant l'attente)."""
     signale = False
     fin = time.time() + ATTENTE_PHIL
     while True:
@@ -214,20 +240,20 @@ def js_actif(fenetre):
             return
         except JsDesactive:
             if time.time() > fin:
-                raise ErreurChrome('Option « Autoriser JavaScript à partir des Apple Events » toujours désactivée dans Chrome.')
+                raise ErreurNavigateur('Option « Autoriser JavaScript à partir des Apple Events » toujours désactivée dans Safari.')
             if not signale:
                 signale = True
-                montrer_chrome(fenetre)
-                print('⏸ Chrome : Affichage > Développeur > cocher « Autoriser JavaScript à partir des Apple Events » (envoi en attente).', flush=True)
-                notifier('Chrome : cocher « Autoriser JavaScript à partir des Apple Events »')
+                montrer(fenetre)
+                print('⏸ Safari : Réglages > Développeurs > cocher « Autoriser JavaScript à partir des Apple Events » (envoi en attente).', flush=True)
+                notifier('Safari : cocher « Autoriser JavaScript à partir des Apple Events »')
             time.sleep(3)
 
 
 def connecte(fenetre):
-    """Facebook demande la connexion : Chrome montré, attente que Phil se connecte, puis Chrome remasqué."""
-    print('⏸ Facebook demande la connexion dans Chrome (envoi en attente).', flush=True)
-    montrer_chrome(fenetre)
-    notifier('Se connecter à Facebook dans Chrome')
+    """Facebook demande la connexion : fenêtre montrée, attente que Phil se connecte."""
+    print('⏸ Facebook demande la connexion dans Safari (envoi en attente).', flush=True)
+    montrer(fenetre)
+    notifier('Se connecter à Facebook dans Safari')
     fin = time.time() + ATTENTE_PHIL
     while time.time() < fin:
         time.sleep(3)
@@ -239,22 +265,16 @@ def connecte(fenetre):
         if etat and etat != 'missing value' and etat != 'connexion':
             print('   Connecté : envoi repris.', flush=True)
             time.sleep(3)
-            masquer_chrome()
             return
-    raise ErreurChrome('Connexion à Facebook non faite dans Chrome.')
+    raise ErreurNavigateur('Connexion à Facebook non faite dans Safari.')
 
 
 def normal(t):
     return ' '.join(t.split())
 
 
-def masquer_chrome():
-    subprocess.run(['osascript', '-e', 'tell application "System Events" to set visible of process "Google Chrome" to false'],
-                   capture_output=True)
-
-
 def ouvrir(fenetre, url):
-    # Navigation par la page elle-même : Chrome reste masqué (« set URL » d'AppleScript le ramène au premier plan)
+    # Navigation par la page elle-même : la fenêtre reste à sa place, sans passer au premier plan
     for _ in range(2):
         js(fenetre, 'location.href = %s; "ok"' % json.dumps(url))
         time.sleep(1.5)
@@ -323,7 +343,6 @@ def main():
         js_actif(fenetre)
         if attendre(fenetre, ETAT_PAGE, 20) == 'connexion':
             connecte(fenetre)
-        masquer_chrome()
         for i, g in enumerate(verifier_liste, 1):
             debut = time.time()
             r = verifier(fenetre, g)
@@ -338,17 +357,17 @@ def main():
             rapporter(p['id'], 'publication', p['annonce'], statut, *([detail] if detail else []))
             print(f"{'✓' if statut == 'ok' else '✗'} [{i}/{len(publier_liste)}] {p['nom']} (annonce {p['annonce']}) : "
                   f"{'publiée' if statut == 'ok' else 'ÉCHEC'}{' — ' + detail if detail else ''} ({time.time() - debut:.0f} s)", flush=True)
-    except ErreurChrome as e:
+    except ErreurNavigateur as e:
         print(f'ARRÊT : {e}', flush=True)
         garder_fenetre = True   # laissée ouverte (connexion ou réglage en cours)
         if fenetre:
-            montrer_chrome(fenetre)
+            montrer(fenetre)
         return 1
     finally:
         if fenetre and not garder_fenetre:
             try:
                 osa('fermer', fenetre)
-            except ErreurChrome:
+            except ErreurNavigateur:
                 pass
     return 0
 
