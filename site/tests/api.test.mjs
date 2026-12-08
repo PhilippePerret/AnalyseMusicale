@@ -886,6 +886,20 @@ test('annonces Facebook : au prochain clic, un texte par groupe, échec retenté
   assert.equal(Number(a.dernier_envoi_groupes), 2);
   assert.equal((await mac()).a_faire, 0);
 
+  // Échec au second passage : abandonné, jamais retenté ; échéance close, abandon signalé dans le mail
+  r = await admin.post('annonces-fb.php', { action: 'enregistrer', id: 0, texte: 'Abandon', groupes: [harmonie.id, musiciens.id], mode: 'clic' });
+  const abandon = r.id;
+  await mac({ annonce: abandon, groupe: harmonie.id, publication: 'ok' });
+  await mac({ annonce: abandon, groupe: musiciens.id, publication: 'echec', detail: 'invite absente' });
+  assert.deepEqual((await mac()).publier.map((g) => [g.annonce, g.id]), [[abandon, musiciens.id]]);
+  const avantAbandon = readFileSync(mailFile, 'utf-8').length;
+  await mac({ annonce: abandon, groupe: musiciens.id, publication: 'abandon', detail: 'invite absente' });
+  assert.equal((await mac()).a_faire, 0);
+  assert.match(readFileSync(mailFile, 'utf-8').slice(avantAbandon), /dans 1 groupe : Harmonie\.[\s\S]*Abandonnée dans : Musiciens \(invite absente\)\./);
+  r = await (await admin.get('/api/annonces-fb.php')).json();
+  assert.deepEqual(r.annonces.map((x) => x.id), [id]);
+  assert.match(readFileSync(join(tmp, 'annonces-fb-archive.jsonl'), 'utf-8'), /"dernier_envoi_groupes":1,"id":\d+,"texte":"Abandon".*"raison":"terminée"/);
+
   // Texte seul modifié : cycle conservé ; suppression d'un groupe : retiré de l'annonce
   r = await admin.post('annonces-fb.php', { action: 'enregistrer', id, texte: 'Annonce corrigée', groupes: [harmonie.id, musiciens.id], mode: 'clic', repeter: true, repeter_n: 2, repeter_unite: 'jours', repeter_fois: 2 });
   assert.equal(Number(r.annonces[0].numero), 2);

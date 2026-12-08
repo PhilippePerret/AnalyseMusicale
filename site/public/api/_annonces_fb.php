@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS publications_annonces_fb (   -- résultat d'une publi
   annonce_id INTEGER NOT NULL REFERENCES annonces_fb(id) ON DELETE CASCADE,
   groupe_id INTEGER NOT NULL REFERENCES groupes_fb(id) ON DELETE CASCADE,
   echeance TEXT NOT NULL,
-  statut TEXT NOT NULL,                       -- ok | echec
+  statut TEXT NOT NULL,                       -- ok | echec (retentée) | abandon (échec au second passage du Mac)
   detail TEXT NOT NULL DEFAULT '',
   le TEXT NOT NULL,
   PRIMARY KEY (annonce_id, groupe_id, echeance)
@@ -276,9 +276,11 @@ function cloturer_echeance_fb(int $id): void {
   $a = annonce_fb($id);
   if (!$a || !echeance_due($a)) return;
   $cibles = cibles_fb($a);
-  if (!$cibles || array_filter($cibles, fn($g) => $g['statut'] !== 'ok')) return;
-  confirmer_publication_fb($a, $cibles);
-  echeance_suivante_fb($a, count($cibles));
+  if (!$cibles || array_filter($cibles, fn($g) => !in_array($g['statut'], ['ok', 'abandon'], true))) return;
+  $publies = array_values(array_filter($cibles, fn($g) => $g['statut'] === 'ok'));
+  $abandons = array_values(array_filter($cibles, fn($g) => $g['statut'] === 'abandon'));
+  confirmer_publication_fb($a, $publies, $abandons);
+  echeance_suivante_fb($a, count($publies));
 }
 
 function cloturer_echeances_fb(): void {
@@ -295,7 +297,7 @@ function travail_fb(): array {
   foreach (annonces_fb() as $a) {
     if (!echeance_due($a)) continue;
     foreach (cibles_fb($a) as $g) {
-      if ($g['statut'] === 'ok') continue;
+      if ($g['statut'] === 'ok' || $g['statut'] === 'abandon') continue;
       $publier[] = ['annonce' => (int) $a['id'], 'id' => (int) $g['id'], 'nom' => $g['nom'], 'url' => $g['url'],
         'texte' => texte_pour_groupe_fb($a['texte'], $g['nom'])];
     }
@@ -323,20 +325,21 @@ function resultat_fb(array $e): bool {
   }
   $publication = $e['publication'] ?? '';
   $a = annonce_fb((int) ($e['annonce'] ?? 0));
-  if (!$a || !in_array($publication, ['ok', 'echec'], true) || !echeance_due($a)) return false;
+  if (!$a || !in_array($publication, ['ok', 'echec', 'abandon'], true) || !echeance_due($a)) return false;
   db()->prepare('INSERT OR REPLACE INTO publications_annonces_fb (annonce_id, groupe_id, echeance, statut, detail, le) VALUES (?, ?, ?, ?, ?, ?)')
     ->execute([$a['id'], $id, $a['echeance'], $publication, texte($e['detail'] ?? '', 300), $maintenant]);
   cloturer_echeance_fb((int) $a['id']);
   return true;
 }
 
-// Mail de confirmation : échéance publiée dans tous ses groupes (publication automatique du Mac)
-function confirmer_publication_fb(array $a, array $cibles): void {
+// Mail de confirmation : échéance traitée dans tous ses groupes (publication automatique du Mac) ; abandons signalés
+function confirmer_publication_fb(array $a, array $cibles, array $abandons = []): void {
   $noms = array_map(fn($g) => $g['nom'], $cibles);
   [$objet, $corps] = mail_modele('prof-annonce-fb-publiee', [
     'annonce' => trim($a['texte']), 'quand' => date('d/m/Y à H:i'),   // texte complet
     'nombre' => count($noms) . ' groupe' . (count($noms) > 1 ? 's' : ''), 'groupes' => implode(', ', $noms), 'page' => ANNONCE_FB_PAGE,
   ], null);
+  if ($abandons) $corps .= "\n\nAbandonnée dans : " . implode(', ', array_map(fn($g) => $g['nom'] . ($g['detail'] !== '' ? ' (' . $g['detail'] . ')' : ''), $abandons)) . ".\n";
   envoyer_mail(ANNONCE_FB_AVIS, $objet, $corps);
 }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Renvoie au site le résultat d'un groupe Facebook (utilisé par Claude, lancé par informer-groupes-fb.command).
 #   rapporter.py <groupe> verification existant|introuvable
-#   rapporter.py <groupe> publication <annonce> ok|echec [détail]
+#   rapporter.py <groupe> publication <annonce> ok|echec|abandon [détail]
 import json, os, sys, urllib.request
 
 API = os.environ.get('CAMI_API_FB', 'https://www.analyse-musicale.fr/api/annonces-fb.php')
@@ -13,7 +13,7 @@ donnees = {'groupe': int(sys.argv[1])}
 reste = sys.argv[3:]
 if sys.argv[2] == 'publication':
     if len(reste) < 2:
-        sys.exit('Usage : rapporter.py <groupe> publication <annonce> ok|echec [détail]')
+        sys.exit('Usage : rapporter.py <groupe> publication <annonce> ok|echec|abandon [détail]')
     donnees['annonce'] = int(reste.pop(0))
 donnees[sys.argv[2]] = reste[0]
 if len(reste) > 1:

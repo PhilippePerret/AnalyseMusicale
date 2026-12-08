@@ -76,6 +76,7 @@ class JsDesactive(ErreurNavigateur):
 
 
 ATTENTE_PHIL = 600   # secondes laissées pour cocher l'option de Safari ou se connecter à Facebook
+ATTENTE_SECOND_PASSAGE = 180   # secondes avant de retenter les publications en échec
 
 
 def osa(*args):
@@ -363,14 +364,28 @@ def main():
             if r == 'introuvable':
                 introuvables.add(g['id'])
             print(f"{'✓' if r == 'existant' else '✗'} [{i}/{len(verifier_liste)}] {g['nom']} : groupe {r} ({time.time() - debut:.0f} s)", flush=True)
+        echecs = []
         for i, p in enumerate(publier_liste, 1):
             if p['id'] in introuvables:
                 continue
             debut = time.time()
             statut, detail = publier(fenetre, p)
             rapporter(p['id'], 'publication', p['annonce'], statut, *([detail] if detail else []))
+            if statut != 'ok':
+                echecs.append(p)
             print(f"{'✓' if statut == 'ok' else '✗'} [{i}/{len(publier_liste)}] {p['nom']} (annonce {p['annonce']}) : "
                   f"{'publiée' if statut == 'ok' else 'ÉCHEC'}{' — ' + detail if detail else ''} ({time.time() - debut:.0f} s)", flush=True)
+        # Second passage, quelques minutes plus tard : ce qui échoue encore est abandonné (signalé, jamais retenté)
+        if echecs:
+            print(f'⏳ Second passage dans {ATTENTE_SECOND_PASSAGE // 60} min ({len(echecs)} échec(s))…', flush=True)
+            time.sleep(ATTENTE_SECOND_PASSAGE)
+            for i, p in enumerate(echecs, 1):
+                debut = time.time()
+                statut, detail = publier(fenetre, p)
+                statut = 'ok' if statut == 'ok' else 'abandon'
+                rapporter(p['id'], 'publication', p['annonce'], statut, *([detail] if detail else []))
+                print(f"{'✓' if statut == 'ok' else '✗'} [second passage {i}/{len(echecs)}] {p['nom']} (annonce {p['annonce']}) : "
+                      f"{'publiée' if statut == 'ok' else 'ABANDONNÉE'}{' — ' + detail if detail else ''} ({time.time() - debut:.0f} s)", flush=True)
     except ErreurNavigateur as e:
         print(f'ARRÊT : {e}', flush=True)
         garder_fenetre = True   # laissée ouverte (connexion ou réglage en cours)
