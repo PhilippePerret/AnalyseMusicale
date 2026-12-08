@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Double-clic : ouvre une fenêtre Safari du profil « CAMI Diffusion », placée tout à gauche de l'écran
+# Double-clic : ouvre une fenêtre Safari du profil « CAMI », placée tout à gauche de l'écran
 # (annonces Facebook et diffusion des Jeudis de l'analyse musicale sur les forums, agendas…).
 # Usage : safari-diffusion.command [URL]   (aussi appelé par la section Diffusion du site local)
 # Prérequis : le Terminal (ou l'appli qui lance ce script) autorisé dans Réglages Système > Confidentialité > Accessibilité.
-PROFIL="CAMI Diffusion"
+PROFIL="CAMI"
 osascript - "$PROFIL" "${1:-}" <<'APPLESCRIPT'
 on run argv
   set voulu to "Nouvelle fenêtre " & (item 1 of argv)
@@ -14,12 +14,23 @@ on run argv
   end tell
   tell application "System Events" to tell process "Safari"
     set trouve to false
+    -- Entrée directe du menu Fichier, ou sous-menu « Nouvelle fenêtre » (selon la fenêtre au premier plan)
     repeat with mi in menu items of menu 1 of menu bar item 3 of menu bar 1
       if (name of mi as text) is voulu then
         click mi
         set trouve to true
-        exit repeat
+      else
+        try
+          repeat with si in menu items of menu 1 of mi
+            if (name of si as text) is voulu then
+              click si
+              set trouve to true
+              exit repeat
+            end if
+          end repeat
+        end try
       end if
+      if trouve then exit repeat
     end repeat
   end tell
   if not trouve then

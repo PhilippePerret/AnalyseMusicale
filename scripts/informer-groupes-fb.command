@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Double-clic (bouton « Informer les groupes FB ») : publie les annonces Facebook dues de /admin/annonces/.
 # 1. Lit sur le site les groupes à vérifier et les publications dues (clé ~/.cami/annonces-fb.key).
-# 2. Pilote Safari par AppleScript (annonces-fb/publier.py ; profil Safari « CAMI Diffusion », session Facebook active) :
+# 2. Pilote Safari par AppleScript (annonces-fb/publier.py ; profil Safari « CAMI », session Facebook active) :
 #    vérifie l'existence des nouveaux groupes, publie les annonces dues en texte seul dans leurs groupes,
 #    renvoie chaque résultat au site (annonces-fb/rapporter.py). Échec : retenté au clic suivant.
 #    Safari (une fois) : Réglages > Développeurs > « Autoriser JavaScript à partir des Apple Events ».
@@ -22,7 +22,7 @@ printf '%s' "$TRAVAIL" > "$HOME/.cami/travail-fb.json"
 printf '%s' "$TRAVAIL" | python3 "$DOSSIER/liste.py"
 
 echo
-echo "Envoi en cours (Safari, profil « CAMI Diffusion », fenêtre à gauche) — résultats au fur et à mesure :"
+echo "Envoi en cours (Safari, profil « CAMI », fenêtre à gauche) — résultats au fur et à mesure :"
 mkdir -p ../journaux   # journaux du projet (hors git)
 JOURNAL="$(cd .. && pwd)/journaux/annonces-fb-envois.log"
 { echo; echo "=== $(date '+%d/%m/%Y %H:%M')"; } >> "$JOURNAL"

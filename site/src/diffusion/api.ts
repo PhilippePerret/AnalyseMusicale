@@ -1,5 +1,5 @@
 // Section locale « Diffusion » : API du serveur de développement (jamais construite ni déployée).
-// Safari (profil « CAMI Diffusion », fenêtre à gauche : scripts/safari-diffusion.command) pour ouvrir les pages de dépôt ; presse-papier par pbcopy (une copie par texte, pour l'historique de Paste).
+// Safari (profil « CAMI », fenêtre à gauche : scripts/safari-diffusion.command) pour ouvrir les pages de dépôt ; presse-papier par pbcopy (une copie par texte, pour l'historique de Paste).
 import type { APIRoute } from 'astro';
 import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

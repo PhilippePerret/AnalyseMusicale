@@ -12,7 +12,7 @@ DOSSIER = os.path.dirname(os.path.abspath(__file__))
 TRAVAIL = os.path.expanduser('~/.cami/travail-fb.json')
 
 # Profil Safari utilisé, TOUJOURS le même (session Facebook active) ; sert aussi à la diffusion sur les forums
-PROFIL_SAFARI = 'CAMI Diffusion'
+PROFIL_SAFARI = 'CAMI'
 
 APPLESCRIPT = '''
 on run argv
@@ -21,11 +21,20 @@ on run argv
     tell application "Safari" to activate
     tell application "System Events" to tell process "Safari"
       set voulu to "Nouvelle fenêtre " & (item 2 of argv)
+      -- Entrée directe du menu Fichier, ou sous-menu « Nouvelle fenêtre » (selon la fenêtre au premier plan)
       repeat with mi in menu items of menu 1 of menu bar item 3 of menu bar 1
         if (name of mi as text) is voulu then
           click mi
           return "ok"
         end if
+        try
+          repeat with si in menu items of menu 1 of mi
+            if (name of si as text) is voulu then
+              click si
+              return "ok"
+            end if
+          end repeat
+        end try
       end repeat
     end tell
     return "absent"
@@ -33,7 +42,7 @@ on run argv
   tell application "Safari"
     if action is "ids" then
       set AppleScript's text item delimiters to ","
-      return (id of every window) as text
+      return (id of every window whose visible is true) as text
     end if
     set w to window id ((item 2 of argv) as integer)
     if action is "ouvrir" then
