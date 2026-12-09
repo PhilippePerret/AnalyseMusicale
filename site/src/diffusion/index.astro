@@ -16,7 +16,9 @@ import './diffusion.css';
       <ul class="liste" id="messages"></ul>
     </div>
     <div>
-      <div class="barre"><h2 class="rubrique-admin">Lieux</h2><button type="button" class="bouton" id="nouveauLieu">Nouveau</button></div>
+      <div class="barre"><span class="titre-filtre"><h2 class="rubrique-admin">Lieux</h2>
+        <span class="filtre"><button type="button" class="declencheur" id="filtreBouton"><span id="filtreLibelle">Afficher</span> <span class="ch">▼</span></button><div class="menu-filtre" id="filtreMenu" hidden></div></span></span>
+        <button type="button" class="bouton" id="nouveauLieu">Nouveau</button></div>
       <ul class="liste" id="lieux"></ul>
     </div>
   </div>
@@ -111,8 +113,13 @@ import './diffusion.css';
       <span class="bascule"><button type="button" class="bouton supprimer lien-supprimer">Supprimer le lieu…</button><button type="button" class="bouton confirmer">Confirmer la suppression</button></span>
     </div>
     <p class="message" hidden></p>
-    <div class="boutons"><button type="button" class="bouton annuler">Annuler</button><button class="bouton">Enregistrer</button></div>
+    <div class="boutons"><button type="button" class="bouton annuler">Annuler</button><button class="bouton" id="enregistrerLieu">Enregistrer</button></div>
   </form>
+
+  <dialog class="quitter" id="dlgQuitterLieu">
+    <p>Les modifications n’ont pas été enregistrées.</p>
+    <div class="boutons"><button type="button" class="bouton" id="quitterAnnuler">Annuler</button><button type="button" class="bouton perdre" id="quitterPerdre">Ne pas les enregistrer</button></div>
+  </dialog>
 
   <h2 class="rubrique-admin">Envois</h2>
   <table class="annonces">

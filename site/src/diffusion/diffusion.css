@@ -82,3 +82,23 @@
 .diffusion button.plus { margin-left: auto; font-family: inherit; font-size: 1.15em; font-weight: 700; line-height: 1; width: 1.6em; height: 1.6em; padding: 0 0 0.1em; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--principal); background: #fff; color: var(--principal); cursor: pointer; }
 .diffusion button.plus:hover { background: var(--survol); border-color: var(--survol); color: #fff; }
 .diffusion button.plus.ok { width: auto; font-size: 0.95em; height: 1.85em; padding: 0 0.7em; }
+/* Fiche lieu modifiée : confirmation avant de la quitter */
+.diffusion dialog.quitter { border: none; border-top: 4px solid #a33; padding: 1em 1.3em; margin: auto; box-shadow: 0 6px 30px rgba(0,0,0,0.25); min-width: 24em; }
+.diffusion dialog.quitter::backdrop { background: rgba(0,0,0,0.35); }
+.diffusion dialog.quitter p { margin: 0 0 1em; }
+.diffusion dialog.quitter .boutons { display: flex; justify-content: space-between; gap: 2em; }
+.diffusion dialog.quitter button.perdre { color: #fff; background: #a33; border-color: #a33; }
+.diffusion dialog.quitter button.perdre:hover { background: #8a2a2a; border-color: #8a2a2a; color: #fff; }
+/* Filtre des lieux (maquette A validée le 2026-12-09) */
+.diffusion .titre-filtre { display: flex; align-items: center; gap: 1em; }
+.diffusion .filtre { position: relative; }
+.diffusion .filtre .declencheur { font: inherit; font-size: 0.9em; display: inline-flex; align-items: center; gap: 0.5em; padding: 0.2em 0.7em; border: 1px solid #bbb; background: #fff; cursor: pointer; color: var(--texte, #222); }
+.diffusion .filtre .declencheur:hover { border-color: var(--survol); }
+.diffusion .filtre .ch { font-size: 0.7em; color: #777; }
+.diffusion .menu-filtre { position: absolute; top: 2em; left: 0; z-index: 5; background: #fff; border: 1px solid #ccc; box-shadow: 0 4px 16px rgba(0,0,0,0.15); padding: 0.3em 0; min-width: 12em; border-radius: 4px; }
+.diffusion .menu-filtre[hidden] { display: none; }
+.diffusion .menu-filtre div { display: grid; grid-template-columns: 1.4em 1fr auto; padding: 0.3em 0.8em 0.3em 0.5em; cursor: pointer; }
+.diffusion .menu-filtre div:hover { background: var(--survol); color: #fff; }
+.diffusion .menu-filtre .coche { color: var(--principal); font-weight: 700; }
+.diffusion .menu-filtre .n { color: #999; font-size: 0.85em; }
+.diffusion .menu-filtre div:hover .coche, .diffusion .menu-filtre div:hover .n { color: #fff; }

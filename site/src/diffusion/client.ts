@@ -39,9 +39,38 @@ function dernierEnvoi(lieuId: number, messageId: number | null) {
   return data.envois.find((e) => e.lieu_id === lieuId && (messageId === null || e.message_id === messageId)) ?? null;
 }
 
+// Filtre de la liste des lieux : un lieu s'affiche s'il a au moins un état coché ; non inscrit = toujours affiché.
+const FILTRES: Record<string, string> = { inscrit: 'Inscrit', presente: 'Présenté', annonce: 'Annoncé', participe: 'Participé' };
+let filtre: string[] = JSON.parse(localStorage.getItem('diffusion.filtre') ?? 'null') ?? Object.keys(FILTRES);
+function etatsLieu(l: Lieu) {
+  const e: string[] = [];
+  if (l.pseudo && l.code) e.push('inscrit');
+  if (l.presente) e.push('presente');
+  if (data.envois.some((x) => x.lieu_id === l.id)) e.push('annonce');
+  if (data.participations.filter((p) => p.lieu_id === l.id).length >= 2) e.push('participe');
+  return e;
+}
+function afficherFiltre() {
+  const etats = data.lieux.map(etatsLieu);
+  $('filtreMenu').innerHTML = Object.entries(FILTRES).map(([k, t]) => `<div data-f="${k}"><span class="coche">${filtre.includes(k) ? '✓' : ''}</span><span>${t}</span><span class="n">${etats.filter((e) => e.includes(k)).length}</span></div>`).join('');
+  $('filtreLibelle').textContent = `Afficher : ${filtre.length} sur ${Object.keys(FILTRES).length}`;
+}
+$('filtreBouton').addEventListener('click', (ev) => { ev.stopPropagation(); $('filtreMenu').hidden = !$('filtreMenu').hidden; });
+$('filtreMenu').addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  const f = ((ev.target as HTMLElement).closest('[data-f]') as HTMLElement | null)?.dataset.f;
+  if (!f) return;
+  filtre = filtre.includes(f) ? filtre.filter((x) => x !== f) : [...filtre, f];
+  localStorage.setItem('diffusion.filtre', JSON.stringify(filtre));
+  afficherLieux();
+});
+document.addEventListener('click', () => { $('filtreMenu').hidden = true; });
+
 function afficherLieux() {
+  afficherFiltre();
   const ul = $('lieux');
-  ul.innerHTML = data.lieux.length ? data.lieux.map((l) => {
+  const lieux = data.lieux.filter((l) => { const e = etatsLieu(l); return !e.length || e.some((x) => filtre.includes(x)); });
+  ul.innerHTML = lieux.length ? lieux.map((l) => {
     const env = dernierEnvoi(l.id, choisi);
     const aEmpl = data.emplacements.some((e) => e.lieu_id === l.id && e.url);
     const recent = env && Date.now() - new Date(env.le).getTime() < SIX_MOIS;
@@ -69,20 +98,22 @@ function fermerPanneaux() { for (const id of ['panDiffusion', 'formMessage', 'fo
 $('messages').addEventListener('click', (ev) => {
   const li = (ev.target as HTMLElement).closest('li[data-id]') as HTMLElement | null;
   if (!li) return;
-  choisi = Number(li.dataset.id);
-  afficherMessages(); afficherLieux();
-  ouvrirMessage(data.messages.find((m) => m.id === choisi)!);
+  siQuitterLieu(() => {
+    choisi = Number(li.dataset.id);
+    afficherMessages(); afficherLieux();
+    ouvrirMessage(data.messages.find((m) => m.id === choisi)!);
+  });
 });
 $('lieux').addEventListener('click', async (ev) => {
   const cible = ev.target as HTMLElement;
   const li = cible.closest('li[data-id]') as HTMLElement | null;
   if (!li) return;
   const id = Number(li.dataset.id);
-  if (cible.closest('button.diffuser')) return diffuser(id);
-  ouvrirLieu(data.lieux.find((l) => l.id === id)!);
+  if (cible.closest('button.diffuser')) return siQuitterLieu(() => diffuser(id));
+  siQuitterLieu(() => ouvrirLieu(data.lieux.find((l) => l.id === id)!));
 });
-$('nouveauMessage').addEventListener('click', () => { choisi = null; afficherMessages(); afficherLieux(); ouvrirMessage(null); });
-$('nouveauLieu').addEventListener('click', () => ouvrirLieu(null));
+$('nouveauMessage').addEventListener('click', () => siQuitterLieu(() => { choisi = null; afficherMessages(); afficherLieux(); ouvrirMessage(null); }));
+$('nouveauLieu').addEventListener('click', () => siQuitterLieu(() => ouvrirLieu(null)));
 
 // ---------- Diffusion ----------
 async function diffuser(lieuId: number) {
@@ -240,6 +271,8 @@ function ouvrirLieu(l: Lieu | null) {
   $('suppLieu').querySelector('.bascule')!.classList.remove('confirmation');
   messageErreur(fl, '');
   fl.hidden = false;
+  instantaneLieu = etatLieu();
+  majEnregistrer();
   montrer(fl, 'nom');
 }
 
@@ -256,6 +289,7 @@ function etatInscription() {
   bouton.disabled = inscrit && !v('url_presentation');
   bouton.classList.toggle('invisible', inscrit && presente);
   $('casePresente').classList.toggle('invisible', !inscrit);
+  majEnregistrer();
   // Un seul champ selon l'étape : « Inscription » (pas inscrit), « Présentation » (inscrit), plus rien (présenté).
   const champInscription = fl.elements.namedItem('inscription') as HTMLInputElement;
   const champPresentation = fl.elements.namedItem('url_presentation') as HTMLInputElement;
@@ -343,23 +377,52 @@ $('partConfirmer').addEventListener('click', () => {
   afficherParticipations(Math.min(i, participations.length - 1));
 });
 
-fl.addEventListener('submit', async (ev) => {
-  ev.preventDefault();
+// Données de la fiche (enregistrement et détection des modifications)
+function etatLieu() {
   const v = (n: string) => (fl.elements.namedItem(n) as HTMLInputElement).value;
   const emplacements = [...$('emplacements').querySelectorAll('tr')].map((tr) => ({
     sujet: (tr.querySelector('.e-sujet') as HTMLSelectElement).value,
     section: (tr.querySelector('.e-section') as HTMLInputElement).value,
     url: (tr.querySelector('.e-url') as HTMLInputElement).value,
   }));
+  return { id: lieuEdite?.id, nom: v('nom'), type: v('type'), format: v('format'), inscription: v('inscription'), url_presentation: v('url_presentation'), presente: (fl.elements.namedItem('presente') as HTMLInputElement).checked, pseudo: v('pseudo'), code: v('code'), url_regles: v('url_regles'), regles: v('regles'), notes: v('notes'), emplacements, participations: participations.map((p) => ({ ...p })) };
+}
+let instantaneLieu: ReturnType<typeof etatLieu> | null = null;
+const lieuModifie = () => !fl.hidden && instantaneLieu !== null && JSON.stringify(etatLieu()) !== JSON.stringify(instantaneLieu);
+function majEnregistrer() { $<HTMLButtonElement>('enregistrerLieu').disabled = !lieuModifie(); }
+for (const t of ['input', 'change', 'click']) fl.addEventListener(t, () => setTimeout(majEnregistrer));
+
+// Quitter la fiche modifiée : confirmation (fenêtre modale)
+let suiteQuitter: (() => void) | null = null;
+const dlgQuitter = $<HTMLDialogElement>('dlgQuitterLieu');
+function siQuitterLieu(suite: () => void) {
+  if (!lieuModifie()) return suite();
+  suiteQuitter = suite;
+  dlgQuitter.showModal();
+}
+dlgQuitter.addEventListener('cancel', (ev) => ev.preventDefault());
+$('quitterAnnuler').addEventListener('click', () => { suiteQuitter = null; dlgQuitter.close(); });
+$('quitterPerdre').addEventListener('click', () => {
+  const suite = suiteQuitter; suiteQuitter = null;
+  instantaneLieu = null;
+  dlgQuitter.close();
+  suite?.();
+});
+window.addEventListener('beforeunload', (ev) => { if (lieuModifie()) ev.preventDefault(); });
+
+fl.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
   try {
-    await api('lieu', { id: lieuEdite?.id, nom: v('nom'), type: v('type'), format: v('format'), inscription: v('inscription'), url_presentation: v('url_presentation'), presente: (fl.elements.namedItem('presente') as HTMLInputElement).checked, pseudo: v('pseudo'), code: v('code'), url_regles: v('url_regles'), regles: v('regles'), notes: v('notes'), emplacements, participations });
+    await api('lieu', etatLieu());
+    instantaneLieu = null;
     fl.hidden = true;
     await charger();
   } catch (e) { messageErreur(fl, (e as Error).message); }
 });
-fl.querySelector('.annuler')!.addEventListener('click', () => { fl.hidden = true; });
+fl.querySelector('.annuler')!.addEventListener('click', () => siQuitterLieu(() => { fl.hidden = true; }));
 basculeSuppression($('suppLieu'), async () => {
   await api('supprimer-lieu', { id: lieuEdite?.id });
+  instantaneLieu = null;
   fl.hidden = true; await charger();
 });
 
