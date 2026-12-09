@@ -68,11 +68,11 @@ test('la section Diffusion est absente du site construit', () => {
   assert.ok(!existsSync(join(DIST, 'diffusion')));
 });
 
-test('site local : « Administration » montré et lien « Diffusion » ajouté par script (aucun lien dans le HTML en ligne)', () => {
+test('site local : lien du menu redirigé par script vers « Diffusion annonces » (aucun lien dans le HTML en ligne)', () => {
   if (!existsSync(DIST)) return;
   const html = readFileSync(join(DIST, 'admin', 'index.html'), 'utf-8');
   assert.match(html, /localhost\|127\\\.0\\\.0\\\.1/);
-  assert.match(html, /lienDiffusion\.href = '\/diffusion\/'/);
+  assert.match(html, /lienLocal\.href = '\/diffusion\/'/);
   assert.doesNotMatch(html, /href="\/diffusion\//);
 });
 

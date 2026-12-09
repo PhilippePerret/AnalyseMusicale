@@ -482,6 +482,20 @@ test('alertes des directs : 3 jours, 1 jour, 1 heure avant ; refus pour la sessi
 
 // --- Cours (issue #13) ---
 
+test('user ajouté par l’administrateur (issue #45) : inscription possible, mot de passe actif après confirmation', { skip }, async () => {
+  const admin = await adminConnecte();
+  assert.equal((await admin.post('cours.php', { action: 'eleve_ajouter', email: 'ajoute45@example.com', pseudo: 'Paul', genre: 'H' })).ok, true);
+  const c = client();
+  const r = await c.post('compte.php', { action: 'inscription', email: 'ajoute45@example.com', mdp: 'nouveaumdp', genre: 'H', cgu: true });
+  assert.equal(r.ok, true);
+  assert.equal((await c.post('compte.php', { action: 'connexion', email: 'ajoute45@example.com', mdp: 'nouveaumdp' })).erreur, 'identifiants');
+  const rep = await c.get(`/api/confirmer.php?jeton=${dernierLien()}`);
+  assert.equal(rep.status, 303);
+  assert.equal((await client().post('compte.php', { action: 'connexion', email: 'ajoute45@example.com', mdp: 'nouveaumdp' })).ok, true);
+  // Identifié une fois : nouvelle inscription refusée
+  assert.equal((await client().post('compte.php', { action: 'inscription', email: 'ajoute45@example.com', mdp: 'autremdp1', genre: 'H', cgu: true })).erreur, 'existe');
+});
+
 test('cours : élèves, disponibilités, placement, demandes, rendez-vous régulier, délais, rappels', { skip }, async () => {
   const admin = await adminConnecte();
   const cours = async (c) => (await c.get('/api/cours.php')).json();

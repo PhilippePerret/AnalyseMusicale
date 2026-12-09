@@ -105,7 +105,7 @@ if ($action === 'definir_mdp') {
   $st->execute([$jeton]);
   $u = $st->fetch();
   if (!$u) erreur('jeton');
-  db()->prepare('UPDATE users SET mdp = ?, jeton = NULL, confirme = 1, vu_le = ? WHERE id = ?')
+  db()->prepare('UPDATE users SET mdp = ?, mdp_attente = NULL, jeton = NULL, confirme = 1, vu_le = ? WHERE id = ?')
     ->execute([password_hash($mdp, PASSWORD_DEFAULT), date('Y-m-d H:i:s'), $u['id']]);
   connecter($u);
   repondre(['ok' => true]);

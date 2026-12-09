@@ -12,7 +12,7 @@ if (!$user) {
   exit;
 }
 
-db()->prepare('UPDATE users SET confirme = 1, jeton = NULL, presence_attente = NULL, vu_le = ? WHERE id = ?')->execute([date('Y-m-d H:i:s'), $user['id']]);
+db()->prepare('UPDATE users SET confirme = 1, jeton = NULL, presence_attente = NULL, mdp = COALESCE(mdp_attente, mdp), mdp_attente = NULL, vu_le = ? WHERE id = ?')->execute([date('Y-m-d H:i:s'), $user['id']]);
 brevo_ajouter($user['email'], 'inscrit', (string) $user['genre']);
 if ($user['presence_attente']) ajouter_presence((int) $user['id'], $user['presence_attente']);
 connecter($user);
