@@ -39,9 +39,9 @@ function dernierEnvoi(lieuId: number, messageId: number | null) {
   return data.envois.find((e) => e.lieu_id === lieuId && (messageId === null || e.message_id === messageId)) ?? null;
 }
 
-// Filtre de la liste des lieux : un lieu s'affiche s'il a au moins un état coché ; non inscrit = toujours affiché.
+// Filtre de la liste des lieux (exclusif) : seuls les lieux ayant TOUS les états cochés s'affichent ; rien de coché = tous les lieux.
 const FILTRES: Record<string, string> = { inscrit: 'Inscrit', presente: 'Présenté', annonce: 'Annoncé', participe: 'Participé' };
-let filtre: string[] = JSON.parse(localStorage.getItem('diffusion.filtre') ?? 'null') ?? Object.keys(FILTRES);
+let filtre: string[] = JSON.parse(localStorage.getItem('diffusion.filtre') ?? 'null') ?? [];
 function etatsLieu(l: Lieu) {
   const e: string[] = [];
   if (l.pseudo && l.code) e.push('inscrit');
@@ -69,7 +69,7 @@ document.addEventListener('click', () => { $('filtreMenu').hidden = true; });
 function afficherLieux() {
   afficherFiltre();
   const ul = $('lieux');
-  const lieux = data.lieux.filter((l) => { const e = etatsLieu(l); return !e.length || e.some((x) => filtre.includes(x)); });
+  const lieux = data.lieux.filter((l) => { const e = etatsLieu(l); return filtre.every((x) => e.includes(x)); });
   ul.innerHTML = lieux.length ? lieux.map((l) => {
     const env = dernierEnvoi(l.id, choisi);
     const aEmpl = data.emplacements.some((e) => e.lieu_id === l.id && e.url);
