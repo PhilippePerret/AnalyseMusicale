@@ -67,3 +67,18 @@
 .diffusion fieldset.cadre p.inscription button { width: 7.5em; }
 .diffusion fieldset.cadre p.inscription label { display: flex; align-items: center; gap: 0.4em; }
 .diffusion .invisible { visibility: hidden; }
+/* Participations (maquette validée le 2026-12-09) */
+.diffusion fieldset.participations select.menu { width: 100%; }
+.diffusion fieldset.participations #partAffichage, .diffusion fieldset.participations #partFormulaire { display: grid; gap: 0.45em; }
+.diffusion fieldset.participations [hidden] { display: none !important; }
+.diffusion fieldset.participations .detail { background: #fff; border: 1px solid #ddd; padding: 0.6em 0.9em; display: grid; gap: 0.35em; }
+.diffusion fieldset.participations .detail .resume { margin: 0; }
+.diffusion fieldset.participations .detail .url { overflow-wrap: anywhere; font-size: 0.92em; }
+.diffusion fieldset.participations label.champ { display: grid; grid-template-columns: 5.5em 1fr; gap: 0.6em; align-items: center; }
+.diffusion fieldset.participations label.champ input { width: 100%; max-width: none; box-sizing: border-box; }
+.diffusion fieldset.participations .pied-cadre { display: flex; justify-content: space-between; align-items: center; margin-top: 0.2em; }
+.diffusion fieldset.participations button.supp { color: #a33; border-color: #a33; background: #fff; opacity: 0.35; }
+.diffusion fieldset.participations button.supp:hover { opacity: 1; color: #a33; border-color: #a33; }
+.diffusion button.plus { margin-left: auto; font-family: inherit; font-size: 1.15em; font-weight: 700; line-height: 1; width: 1.6em; height: 1.6em; padding: 0 0 0.1em; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--principal); background: #fff; color: var(--principal); cursor: pointer; }
+.diffusion button.plus:hover { background: var(--survol); border-color: var(--survol); color: #fff; }
+.diffusion button.plus.ok { width: auto; font-size: 0.95em; height: 1.85em; padding: 0 0.7em; }

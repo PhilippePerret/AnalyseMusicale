@@ -4,13 +4,14 @@ import { corpsComplet, rendreHtml, genererCode, SUJETS, SIX_MOIS, UN_AN, type Fo
 type Message = { id: number; titre: string; corps: string; sujets: string; signature: string; liens: string; placement: 'fin' | 'signature' | 'texte' };
 type Lieu = { id: number; nom: string; type: string; format: Format; inscription: string; url_regles: string; regles: string; notes: string; pseudo: string; code: string; code_le: string | null; url_presentation: string; inscrit_le: string | null; presente: number };
 type Emplacement = { id: number; lieu_id: number; sujet: string; section: string; url: string };
+type Participation = { titre: string; resume: string; url: string };
 type Envoi = { id: number; message_id: number | null; lieu_id: number | null; titre: string; lieu: string; section: string; pseudo: string; le: string };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (t: string) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const dateFr = (iso: string | null) => iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 
-let data: { messages: Message[]; liens: Lien[]; lieux: Lieu[]; emplacements: Emplacement[]; envois: Envoi[] };
+let data: { messages: Message[]; liens: Lien[]; lieux: Lieu[]; emplacements: Emplacement[]; envois: Envoi[]; participations: (Participation & { lieu_id: number })[] };
 let choisi: number | null = null;          // message choisi
 let diffusion: { message_id: number; lieu_id: number } | null = null;
 
@@ -233,6 +234,8 @@ function ouvrirLieu(l: Lieu | null) {
   etatCode();
   etatInscription();
   $('confInscription').hidden = true;
+  participations = l ? data.participations.filter((p) => p.lieu_id === l.id).map(({ titre, resume, url }) => ({ titre, resume, url })) : [];
+  afficherParticipations(participations.length - 1);
   $('suppLieu').hidden = !l;
   $('suppLieu').querySelector('.bascule')!.classList.remove('confirmation');
   messageErreur(fl, '');
@@ -296,6 +299,50 @@ $('copierIdentifiants').addEventListener('click', () => {
   api('copier', { textes: [v('pseudo'), v('code')] });
 });
 
+// Participations (messages laissés sur le lieu, hors annonces) : enregistrées avec le lieu.
+let participations: Participation[] = [];
+function afficherParticipations(index: number, formulaire = false) {
+  const menu = $<HTMLSelectElement>('partMenu');
+  menu.innerHTML = participations.map((p, i) => `<option value="${i}">${esc(p.titre)}</option>`).join('');
+  const vide = !participations.length;
+  $('partAffichage').hidden = formulaire || vide;
+  $('partFormulaire').hidden = !formulaire;
+  $('partPiedAffichage').hidden = formulaire || vide;
+  $('partSupprimer').hidden = false; $('partConfirmer').hidden = true;
+  $('partPlus').hidden = formulaire;
+  $('partAnnuler').hidden = $('partOk').hidden = !formulaire;
+  if (formulaire) {
+    for (const id of ['partTitre', 'partResumeChamp', 'partUrl']) $<HTMLInputElement>(id).value = '';
+    $('partTitre').focus();
+  } else if (!vide) {
+    menu.value = String(Math.max(0, index));
+    detailParticipation();
+  }
+}
+function detailParticipation() {
+  const p = participations[Number($<HTMLSelectElement>('partMenu').value)];
+  if (!p) return;
+  $('partResume').textContent = p.resume;
+  $('partResume').hidden = !p.resume;
+  const a = $<HTMLAnchorElement>('partLien');
+  a.textContent = p.url; a.href = p.url; a.hidden = !p.url;
+}
+$('partMenu').addEventListener('change', () => { $('partSupprimer').hidden = false; $('partConfirmer').hidden = true; detailParticipation(); });
+$('partPlus').addEventListener('click', () => afficherParticipations(0, true));
+$('partAnnuler').addEventListener('click', () => afficherParticipations(participations.length - 1));
+$('partOk').addEventListener('click', () => {
+  const v = (id: string) => $<HTMLInputElement>(id).value.trim();
+  if (!v('partTitre')) { $('partTitre').focus(); return; }
+  participations.push({ titre: v('partTitre'), resume: v('partResumeChamp'), url: v('partUrl') });
+  afficherParticipations(participations.length - 1);
+});
+$('partSupprimer').addEventListener('click', () => { $('partSupprimer').hidden = true; $('partConfirmer').hidden = false; });
+$('partConfirmer').addEventListener('click', () => {
+  const i = Number($<HTMLSelectElement>('partMenu').value);
+  participations.splice(i, 1);
+  afficherParticipations(Math.min(i, participations.length - 1));
+});
+
 fl.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const v = (n: string) => (fl.elements.namedItem(n) as HTMLInputElement).value;
@@ -305,7 +352,7 @@ fl.addEventListener('submit', async (ev) => {
     url: (tr.querySelector('.e-url') as HTMLInputElement).value,
   }));
   try {
-    await api('lieu', { id: lieuEdite?.id, nom: v('nom'), type: v('type'), format: v('format'), inscription: v('inscription'), url_presentation: v('url_presentation'), presente: (fl.elements.namedItem('presente') as HTMLInputElement).checked, pseudo: v('pseudo'), code: v('code'), url_regles: v('url_regles'), regles: v('regles'), notes: v('notes'), emplacements });
+    await api('lieu', { id: lieuEdite?.id, nom: v('nom'), type: v('type'), format: v('format'), inscription: v('inscription'), url_presentation: v('url_presentation'), presente: (fl.elements.namedItem('presente') as HTMLInputElement).checked, pseudo: v('pseudo'), code: v('code'), url_regles: v('url_regles'), regles: v('regles'), notes: v('notes'), emplacements, participations });
     fl.hidden = true;
     await charger();
   } catch (e) { messageErreur(fl, (e as Error).message); }

@@ -12,7 +12,8 @@ export function etat() {
   const lieux = b.prepare('SELECT * FROM lieux ORDER BY nom COLLATE NOCASE').all();
   const emplacements = b.prepare('SELECT * FROM emplacements ORDER BY id').all();
   const envois = b.prepare('SELECT * FROM envois ORDER BY le DESC, id DESC').all();
-  return { messages, liens, lieux, emplacements, envois };
+  const participations = b.prepare('SELECT * FROM participations ORDER BY id').all();
+  return { messages, liens, lieux, emplacements, envois, participations };
 }
 
 export function enregistrerMessage(m: any) {
@@ -52,6 +53,12 @@ export function enregistrerLieu(l: any) {
   for (const e of l.emplacements ?? []) {
     if (!texte(e.url).trim() && !texte(e.section).trim()) continue;
     ins.run(id, ['jeudis', 'table', 'cours'].includes(e.sujet) ? e.sujet : 'tous', texte(e.section, 300), texte(e.url, 1000));
+  }
+  b.prepare('DELETE FROM participations WHERE lieu_id=?').run(id);
+  const insP = b.prepare('INSERT INTO participations (lieu_id, titre, resume, url) VALUES (?, ?, ?, ?)');
+  for (const p of l.participations ?? []) {
+    if (!texte(p.titre).trim()) continue;
+    insP.run(id, texte(p.titre, 300), texte(p.resume, 1000), texte(p.url, 1000));
   }
   return id;
 }

@@ -90,6 +90,23 @@ import './diffusion.css';
     <label class="en-regard">Page des règles <input type="text" name="url_regles" placeholder="https://…"></label>
     <label class="en-regard haut">Règles du lieu <textarea name="regles" rows="4"></textarea></label>
     <label class="en-regard haut">Notes <textarea name="notes" rows="2"></textarea></label>
+    <fieldset class="cadre participations"><legend>Participations</legend>
+      <div id="partAffichage">
+        <select id="partMenu" class="menu"></select>
+        <div class="detail" id="partDetail"><p class="resume" id="partResume"></p><a class="url" id="partLien" target="_blank" rel="noopener"></a></div>
+      </div>
+      <div id="partFormulaire" hidden>
+        <label class="champ">Titre <input type="text" id="partTitre" maxlength="300"></label>
+        <label class="champ">Résumé <input type="text" id="partResumeChamp" maxlength="1000"></label>
+        <label class="champ">Lien <input type="text" id="partUrl" placeholder="https://…" maxlength="1000"></label>
+      </div>
+      <div class="pied-cadre">
+        <span id="partPiedAffichage"><button type="button" class="bouton petit supp" id="partSupprimer">Supprimer</button><button type="button" class="bouton petit confirmer-generer" id="partConfirmer" hidden>Confirmer</button></span>
+        <button type="button" class="bouton petit" id="partAnnuler" hidden>Annuler</button>
+        <button type="button" class="plus" id="partPlus" title="Ajouter une participation">+</button>
+        <button type="button" class="plus ok" id="partOk" hidden>OK</button>
+      </div>
+    </fieldset>
     <div class="zone-suppression" id="suppLieu" hidden>
       <span class="bascule"><button type="button" class="bouton supprimer lien-supprimer">Supprimer le lieu…</button><button type="button" class="bouton confirmer">Confirmer la suppression</button></span>
     </div>

@@ -70,6 +70,13 @@ CREATE TABLE IF NOT EXISTS emplacements (   -- où déposer, selon le sujet
   section TEXT NOT NULL DEFAULT '',
   url TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS participations ( -- messages laissés sur le lieu, hors annonces
+  id INTEGER PRIMARY KEY,
+  lieu_id INTEGER NOT NULL REFERENCES lieux(id) ON DELETE CASCADE,
+  titre TEXT NOT NULL,
+  resume TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL DEFAULT ''
+);
 CREATE TABLE IF NOT EXISTS envois (
   id INTEGER PRIMARY KEY,
   message_id INTEGER REFERENCES messages(id) ON DELETE SET NULL,
