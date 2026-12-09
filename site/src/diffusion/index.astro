@@ -79,12 +79,14 @@ import './diffusion.css';
       </table>
       <div><button type="button" class="bouton petit" id="ajoutEmplacement">Ajouter un emplacement</button></div>
     </div></div>
-    <fieldset class="cadre"><legend>Identifiants</legend>
+    <label class="hors-cadre"><input type="checkbox" name="sans_inscription"> Pas d’inscription</label>
+    <fieldset class="cadre" id="cadreIdentifiants"><legend>Identifiants</legend>
       <div class="ligne"><label>Pseudo <input type="text" name="pseudo" class="pseudo"></label><span class="lib">Code</span>
         <button type="button" class="bouton petit generer" id="nouveauCode">Nouveau…</button><button type="button" class="bouton petit confirmer-generer" id="confirmerCode" hidden>Confirmer</button>
         <input type="text" name="code" class="code" autocomplete="off" spellcheck="false"><button type="button" class="bouton petit" id="copierIdentifiants" title="Copie le pseudo puis le code">Copier</button></div>
-      <p class="inscription"><button type="button" class="bouton petit inscrire" id="lienInscription">S’inscrire</button>
-        <label id="casePresente"><input type="checkbox" name="presente"> Présenté sur le site</label></p>
+      <p class="inscription"><span id="casesPresentation"><label><input type="checkbox" name="presente"> Présenté sur le site</label>
+        <label><input type="checkbox" name="presentation_impossible"> Présentation impossible</label></span>
+        <button type="button" class="bouton petit inscrire" id="lienInscription">S’inscrire</button></p>
       <p class="ok" id="confInscription" hidden></p>
       <p class="alerte" id="alerteCode" hidden></p>
       <p class="sous" id="codeLe"></p>

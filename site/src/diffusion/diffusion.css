@@ -64,8 +64,9 @@
 .diffusion button.inscrire:hover { color: #fff; background: var(--survol); }
 .diffusion fieldset.cadre p.ok { color: var(--courant); font-size: 0.9em; }
 .diffusion fieldset.cadre p.inscription { display: flex; align-items: center; gap: 1.2em; }
-.diffusion fieldset.cadre p.inscription button { width: 7.5em; }
+.diffusion fieldset.cadre p.inscription button { width: 7.5em; margin-left: auto; }
 .diffusion fieldset.cadre p.inscription label { display: flex; align-items: center; gap: 0.4em; }
+.diffusion fieldset.cadre #casesPresentation { display: flex; gap: 1.2em; }
 .diffusion .invisible { visibility: hidden; }
 /* Participations (maquette validée le 2026-12-09) */
 .diffusion fieldset.participations select.menu { width: 100%; }
@@ -102,3 +103,6 @@
 .diffusion .menu-filtre .coche { color: var(--principal); font-weight: 700; }
 .diffusion .menu-filtre .n { color: #999; font-size: 0.85em; }
 .diffusion .menu-filtre div:hover .coche, .diffusion .menu-filtre div:hover .n { color: #fff; }
+/* « Pas d'inscription » (maquette A validée le 2026-12-09) */
+.diffusion label.hors-cadre { margin-left: 10.3em; display: flex; align-items: center; gap: 0.4em; justify-self: start; }
+.diffusion fieldset.cadre:disabled { opacity: 0.4; }

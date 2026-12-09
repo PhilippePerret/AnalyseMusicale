@@ -60,6 +60,8 @@ CREATE TABLE IF NOT EXISTS lieux (
   url_presentation TEXT NOT NULL DEFAULT '', -- fil où se présenter
   inscrit_le TEXT,                          -- date à laquelle pseudo et code ont été enregistrés
   presente INTEGER NOT NULL DEFAULT 0,      -- présenté sur le site (case cochée)
+  presentation_impossible INTEGER NOT NULL DEFAULT 0,
+  sans_inscription INTEGER NOT NULL DEFAULT 0, -- lieu sans inscription (identifiants désactivés)
   cree_le TEXT NOT NULL,
   modifie_le TEXT
 );
@@ -108,6 +110,10 @@ ALTER TABLE lieux ADD COLUMN presente INTEGER NOT NULL DEFAULT 0;`);
     const maj = b.prepare('UPDATE lieux SET url_presentation=? WHERE nom=?');
     for (const l of lieuxInitiaux()) if (l.presentation) maj.run(l.presentation, l.nom);
     b.exec("UPDATE lieux SET inscrit_le = COALESCE(code_le, modifie_le, cree_le) WHERE pseudo <> '' AND code <> ''");
+  }
+  if (!colonnes.includes('sans_inscription')) {
+    b.exec(`ALTER TABLE lieux ADD COLUMN presentation_impossible INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE lieux ADD COLUMN sans_inscription INTEGER NOT NULL DEFAULT 0;`);
   }
 }
 

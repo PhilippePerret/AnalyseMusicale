@@ -2,7 +2,7 @@
 import { corpsComplet, rendreHtml, genererCode, SUJETS, SIX_MOIS, UN_AN, type Format, type Lien } from './format.ts';
 
 type Message = { id: number; titre: string; corps: string; sujets: string; signature: string; liens: string; placement: 'fin' | 'signature' | 'texte' };
-type Lieu = { id: number; nom: string; type: string; format: Format; inscription: string; url_regles: string; regles: string; notes: string; pseudo: string; code: string; code_le: string | null; url_presentation: string; inscrit_le: string | null; presente: number };
+type Lieu = { id: number; nom: string; type: string; format: Format; inscription: string; url_regles: string; regles: string; notes: string; pseudo: string; code: string; code_le: string | null; url_presentation: string; inscrit_le: string | null; presente: number; presentation_impossible: number; sans_inscription: number };
 type Emplacement = { id: number; lieu_id: number; sujet: string; section: string; url: string };
 type Participation = { titre: string; resume: string; url: string };
 type Envoi = { id: number; message_id: number | null; lieu_id: number | null; titre: string; lieu: string; section: string; pseudo: string; le: string };
@@ -74,12 +74,13 @@ function afficherLieux() {
     const env = dernierEnvoi(l.id, choisi);
     const aEmpl = data.emplacements.some((e) => e.lieu_id === l.id && e.url);
     const recent = env && Date.now() - new Date(env.le).getTime() < SIX_MOIS;
-    const inscrit = Boolean(l.pseudo && l.code);
+    const sans = Boolean(l.sans_inscription);
+    const inscrit = sans || Boolean(l.pseudo && l.code);
     const possible = choisi !== null && aEmpl && !recent;
     const sections = data.emplacements.filter((e) => e.lieu_id === l.id).map((e) => e.section).filter(Boolean);
     return `<li data-id="${l.id}"><span>${esc(l.nom)} <span class="sous">— ${esc(sections[0] ?? 'aucun emplacement')}${sections.length > 1 ? ` (+${sections.length - 1})` : ''}</span></span>`
       + `<span class="sous">${esc(TYPES[l.type] ?? l.type)} · ${!inscrit ? '<span class="non-inscrit">non inscrit</span>'
-        : !l.presente ? `inscrit le ${dateFr(l.inscrit_le)} · <span class="non-inscrit">non présenté</span>`
+        : !sans && !l.presente && !l.presentation_impossible ? `inscrit le ${dateFr(l.inscrit_le)} · <span class="non-inscrit">non présenté</span>`
         : `dernier envoi${choisi ? ' de ce message' : ''} : ${dateFr(env?.le ?? null)}`}</span>`
       + (inscrit
         ? `<button type="button" class="bouton petit diffuser" ${possible ? '' : 'disabled'} title="${choisi === null ? 'Choisir d’abord un message' : recent ? 'Déjà diffusé il y a moins de 6 mois' : ''}">Diffuser</button></li>`
@@ -252,7 +253,7 @@ function ouvrirLieu(l: Lieu | null) {
   fermerPanneaux();
   lieuEdite = l;
   $('titreFormLieu').textContent = l ? 'LIEU' : 'NOUVEAU LIEU';
-  (fl.elements.namedItem('presente') as HTMLInputElement).checked = Boolean(l?.presente);
+  for (const n of ['presente', 'presentation_impossible', 'sans_inscription'] as const) (fl.elements.namedItem(n) as HTMLInputElement).checked = Boolean(l?.[n]);
   for (const n of ['nom', 'inscription', 'url_presentation', 'pseudo', 'code', 'url_regles', 'regles', 'notes'] as const) (fl.elements.namedItem(n) as HTMLInputElement).value = l?.[n] ?? '';
   const presentation = fl.elements.namedItem('url_presentation') as HTMLInputElement;
   if (!presentation.value && l?.inscription) { try { presentation.value = new URL(l.inscription).origin + '/'; } catch { /* adresse invalide */ } }
@@ -281,14 +282,17 @@ function ouvrirLieu(l: Lieu | null) {
 function etatInscription() {
   const v = (n: string) => (fl.elements.namedItem(n) as HTMLInputElement).value.trim();
   const inscrit = Boolean(v('pseudo') && v('code'));
-  const presente = (fl.elements.namedItem('presente') as HTMLInputElement).checked;
+  const coche = (n: string) => (fl.elements.namedItem(n) as HTMLInputElement).checked;
+  const presente = coche('presente') || coche('presentation_impossible');
+  const sans = coche('sans_inscription');
+  ($('cadreIdentifiants') as HTMLFieldSetElement).disabled = sans;
   const bouton = $<HTMLButtonElement>('lienInscription');
   bouton.dataset.action = inscrit ? 'presenter' : 'inscrire';
   bouton.textContent = inscrit ? 'Se présenter' : 'S’inscrire';
   bouton.title = inscrit ? (v('url_presentation') ? 'Ouvre le fil des présentations dans Safari' : 'Page de présentation inconnue (champ « Présentation »)') : 'Ouvre la page d’inscription dans Safari';
   bouton.disabled = inscrit && !v('url_presentation');
   bouton.classList.toggle('invisible', inscrit && presente);
-  $('casePresente').classList.toggle('invisible', !inscrit);
+  $('casesPresentation').classList.toggle('invisible', !inscrit);
   majEnregistrer();
   // Un seul champ selon l'étape : « Inscription » (pas inscrit), « Présentation » (inscrit), plus rien (présenté).
   const champInscription = fl.elements.namedItem('inscription') as HTMLInputElement;
@@ -297,9 +301,17 @@ function etatInscription() {
   champPresentation.hidden = !inscrit;
   $('libEtape').textContent = inscrit ? 'Présentation' : 'Inscription';
   for (const el of [$('libEtape'), champPresentation]) el.classList.toggle('invisible', inscrit && presente);
+  for (const el of [$('libEtape'), champInscription, champPresentation]) if (sans) el.classList.add('invisible');
 }
 for (const n of ['pseudo', 'code', 'url_presentation', 'presente']) fl.elements.namedItem(n)!.addEventListener('input', etatInscription);
-fl.elements.namedItem('presente')!.addEventListener('change', etatInscription);
+// « Présenté sur le site » et « Présentation impossible » : l'une exclut l'autre
+for (const [n, autre] of [['presente', 'presentation_impossible'], ['presentation_impossible', 'presente']]) {
+  fl.elements.namedItem(n)!.addEventListener('change', () => {
+    if ((fl.elements.namedItem(n) as HTMLInputElement).checked) (fl.elements.namedItem(autre) as HTMLInputElement).checked = false;
+    etatInscription();
+  });
+}
+fl.elements.namedItem('sans_inscription')!.addEventListener('change', etatInscription);
 $('lienInscription').addEventListener('click', () => {
   if ($('lienInscription').dataset.action === 'presenter') {
     const url = (fl.elements.namedItem('url_presentation') as HTMLInputElement).value.trim();
@@ -385,7 +397,7 @@ function etatLieu() {
     section: (tr.querySelector('.e-section') as HTMLInputElement).value,
     url: (tr.querySelector('.e-url') as HTMLInputElement).value,
   }));
-  return { id: lieuEdite?.id, nom: v('nom'), type: v('type'), format: v('format'), inscription: v('inscription'), url_presentation: v('url_presentation'), presente: (fl.elements.namedItem('presente') as HTMLInputElement).checked, pseudo: v('pseudo'), code: v('code'), url_regles: v('url_regles'), regles: v('regles'), notes: v('notes'), emplacements, participations: participations.map((p) => ({ ...p })) };
+  return { id: lieuEdite?.id, nom: v('nom'), type: v('type'), format: v('format'), inscription: v('inscription'), url_presentation: v('url_presentation'), presente: (fl.elements.namedItem('presente') as HTMLInputElement).checked, presentation_impossible: (fl.elements.namedItem('presentation_impossible') as HTMLInputElement).checked, sans_inscription: (fl.elements.namedItem('sans_inscription') as HTMLInputElement).checked, pseudo: v('pseudo'), code: v('code'), url_regles: v('url_regles'), regles: v('regles'), notes: v('notes'), emplacements, participations: participations.map((p) => ({ ...p })) };
 }
 let instantaneLieu: ReturnType<typeof etatLieu> | null = null;
 const lieuModifie = () => !fl.hidden && instantaneLieu !== null && JSON.stringify(etatLieu()) !== JSON.stringify(instantaneLieu);
