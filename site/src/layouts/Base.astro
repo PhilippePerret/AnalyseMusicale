@@ -51,6 +51,10 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
     <nav class="menu">
       {Astro.url.pathname !== '/' && MENU.map(([href, texte]) => <a href={href} class={Astro.url.pathname.startsWith(href) ? 'actif' : undefined}>{texte}</a>)}
       <a href="/admin/" id="lienAdmin" class={Astro.url.pathname.startsWith('/admin/') ? 'actif' : undefined} hidden>Administration</a>
+      <a href="/jeudis-analyse/?compte=connexion" id="boutonCompte" class="compte" title="S’inscrire ou s’identifier" hidden>
+        <span class="mots"><span>s’inscrire</span><span>s’identifier</span></span>
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v16h-5"/><path d="M4 12h10"/><path d="M10 8l4 4-4 4"/></svg>
+      </a>
       <button type="button" id="boutonDeconnexion" class="deconnexion" title="Se déconnecter" aria-label="Se déconnecter" hidden>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M10 12h10"/><path d="M16 8l4 4-4 4"/></svg>
       </button>
@@ -102,8 +106,27 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
       if (liensLocaux) liensLocaux.remove();
     }
     // Administrateur identifié seulement : lien « Administration » du menu, liens en haut de la page (liensAdmin)
+    // Visiteur non identifié : bouton « s'inscrire / s'identifier » (fenêtre de connexion de la page des Jeudis, retour à la page courante)
+    function montrerBoutonCompte() {
+      var compte = document.getElementById('boutonCompte');
+      compte.href = '/jeudis-analyse/?compte=connexion&retour=' + encodeURIComponent(location.pathname);
+      compte.hidden = false;
+      // Mots de même longueur : espacement des lettres du plus court (espacement final non visible déduit)
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+        var mots = compte.querySelectorAll('.mots span');
+        var w = function (e) { return e.getBoundingClientRect().width; };
+        var court = w(mots[0]) < w(mots[1]) ? mots[0] : mots[1], long = court === mots[0] ? mots[1] : mots[0];
+        var ls = 0;
+        for (var i = 0; i < 30; i++) {
+          var ecart = w(long) - (w(court) - ls);
+          if (Math.abs(ecart) < 0.2) break;
+          ls += ecart / (court.textContent.length - 1);
+          court.style.letterSpacing = ls + 'px'; court.style.marginRight = -ls + 'px';
+        }
+      });
+    }
     fetch('/api/moi.php', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d || !d.user) return;
+      if (!d || !d.user) return montrerBoutonCompte();
       // Visiteur identifié : bouton de déconnexion (en haut à droite, toutes les pages)
       var bouton = document.getElementById('boutonDeconnexion');
       bouton.hidden = false;

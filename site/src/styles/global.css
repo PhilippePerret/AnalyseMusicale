@@ -91,6 +91,12 @@ header.site nav.menu { align-self: flex-start; padding-top: 0.2em; display: flex
 header.site nav.menu a[hidden], header.site nav.menu button[hidden] { display: none; }
 header.site nav.menu button.deconnexion { border: none; background: none; padding: 0; margin: 0; color: var(--gris-logo); cursor: pointer; line-height: 0; align-self: center; }
 header.site nav.menu button.deconnexion:hover { color: var(--survol); }
+/* Bouton « s'inscrire / s'identifier » (issue #43) : visiteur non identifié */
+header.site nav.menu a.compte { font-size: 0.6em; letter-spacing: 0; text-transform: none; display: inline-flex; align-items: center; gap: 0.15em; color: var(--gris-logo); text-decoration: none; align-self: center; line-height: 0; }
+header.site nav.menu a.compte[hidden] { display: none; }
+header.site nav.menu a.compte:hover { color: var(--survol); }
+header.site nav.menu a.compte .mots { display: inline-grid; font-size: 0.78em; line-height: 1.15; letter-spacing: 0; text-transform: none; }
+header.site nav.menu a.compte .mots span { white-space: nowrap; justify-self: end; }
 /* Liens de l'administrateur, en haut à droite de la page */
 .liens-admin.row { margin-top: 0.6em; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.3em 1.4em; font-size: 0.7em; }
 .liens-admin + .row { margin-top: 1em; }
