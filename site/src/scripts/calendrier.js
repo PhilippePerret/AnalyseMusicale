@@ -206,7 +206,6 @@ function editer(k, erreur = '') {
        <label class="en-ligne lien"><span class="libelle-youtube">${s.diffusion === 'zoom' ? 'Lien de la vidéo YouTube' : 'Lien du direct YouTube'}</span> <input type="url" name="youtube" value="${esc(s.youtube)}" maxlength="300" placeholder="https://www.youtube.com/live/…"></label>
        <label class="en-ligne lien">URL de la partition <input type="url" name="partition" value="${esc(s.partition)}" maxlength="300" placeholder="https://…"></label>
        ${s.youtube ? '' : `<label class="case-direct${s.diffusion === 'zoom' ? ' inactive' : ''}"><input type="checkbox" name="creer_direct"${s.diffusion === 'zoom' ? ' disabled' : ''}> Créer le direct YouTube (programmé à l’heure de début)</label>`}
-       <div class="aide">^texte^ = exposant (ex. 1^er^)</div>
        ${erreur ? `<p class="erreur">${erreur}</p>` : ''}
        <div class="boutons">
          <button type="button" class="bouton annuler" data-action="annuler">Annuler</button>

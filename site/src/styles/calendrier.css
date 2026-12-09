@@ -88,7 +88,6 @@ form.edition .diffusion { gap: 0.7em 1.4em; }
 form.edition .diffusion > span { font-size: 0.85em; }
 form.edition .libelle-youtube { display: inline-block; min-width: 11.5em; }
 form.edition .attente { margin: 0; color: var(--survol); font-style: italic; }
-form.edition .aide { font-size: 0.75em; color: #888; }
 form.edition .boutons { display: flex; gap: 1.2em; align-items: center; justify-content: space-between; margin-top: 0.3em; }
 form.edition button.annuler { font-size: 0.75em; }
 /* Suppression : à l'écart, avec confirmation */
