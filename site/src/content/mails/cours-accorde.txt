@@ -1,5 +1,5 @@
 // Cours — un cours à placer est accordé à l'élève
-// Variables : {pseudo}, {duree} (ex. 1 h), {lien} (lien vers le cours dans le calendrier)
+// Variables : {pseudo}, {duree} (ex. 1 h), {lien} (lien vers le cours dans le calendrier), {lieu} (lien visio ou adresse)
 Objet : CAMI • Un cours vous est accordé
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
@@ -7,6 +7,10 @@ Un cours d’analyse de {duree} vous est accordé.
 
 Vous pouvez dès maintenant le placer sur un créneau libre de votre calendrier de cours :
 {lien}
+{if lieu}
+
+Lieu : {lieu}
+{/if lieu}
 
 Philippe Perret
 Classe d’Analyse Musicale — {site}

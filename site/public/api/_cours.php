@@ -179,7 +179,13 @@ function armer_rappels(int $cid): void {
 // Modèles : src/content/mails/cours-*.txt (élèves) et prof-*.txt (avis à l'administrateur)
 
 // Mail à chaque élève du groupe (modèle + variables ; {pseudo} ajouté pour chacun) ; renvoie les élèves informés [{nom, genre}]
+// Lieu d'un cours (lien visio ou adresse) : celui du cours, sinon le lieu habituel du groupe
+function lieu_cours(string $lieu, int $gid): string {
+  return $lieu !== '' ? $lieu : (string) (groupe($gid)['lieu'] ?? '');
+}
+
 function mail_groupe(int $gid, string $modele, array $v): array {
+  $v['lieu'] = lieu_cours((string) ($v['lieu'] ?? ''), $gid);
   $informes = [];
   foreach (eleves_groupe($gid) as $e) {
     [$sujet, $corps] = mail_modele($modele, $v + ['pseudo' => (string) $e['pseudo']], $e['genre']);
@@ -198,7 +204,7 @@ function mail_prof(string $modele, array $v, string $repondre_a = ''): void {
 function mail_rappel(array $c, array $e): array {
   return mail_modele('cours-rappel', [
     'pseudo' => (string) $e['pseudo'], 'date' => date_fr(substr($c['debut'], 0, 10)),
-    'quand' => quand_fr($c['debut'], (int) $c['duree']), 'lieu' => $c['lieu'], 'oeuvres' => $c['oeuvres'],
+    'quand' => quand_fr($c['debut'], (int) $c['duree']), 'lieu' => lieu_cours($c['lieu'], (int) $c['groupe_id']), 'oeuvres' => $c['oeuvres'],
   ], $e['genre']);
 }
 
@@ -224,7 +230,7 @@ function envoyer_rappels_cours(): int {
       $u = $a_envoyer === min(rappels_student(['rappels' => $e['rappels']])) ? user_sms($e['email']) : null;
       if ($u) {
         if (brevo_sms($u['phone'], sms_modele('sms-rappel-cours', [
-          'pseudo' => (string) $e['pseudo'], 'date' => date_courte(substr($c['debut'], 0, 10)), 'heure' => heure_fr(substr($c['debut'], 11)), 'lieu' => $c['lieu'],
+          'pseudo' => (string) $e['pseudo'], 'date' => date_courte(substr($c['debut'], 0, 10)), 'heure' => heure_fr(substr($c['debut'], 11)), 'lieu' => lieu_cours($c['lieu'], (int) $c['groupe_id']),
         ], $e['genre']))) $envoyes++;
         continue;
       }
