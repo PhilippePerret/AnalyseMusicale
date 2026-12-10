@@ -3,6 +3,8 @@
 // Retenus : disposition B, formulaire message version 1, lieu version 2. Page statique, données fictives.
 import Base from '../layouts/Base.astro';
 import '../styles/admin.css';
+import MaquettesCopier from './MaquettesCopier.astro';
+const vue = Astro.url.searchParams.get('v');
 
 const MESSAGES = [
   { titre: 'Les Jeudis de l’analyse musicale : analyses en direct, gratuites et ouvertes à tous', sujets: ['Jeudis'], signature: 'La CAMI' },
@@ -36,7 +38,7 @@ Chaque jeudi soir, de 19 h à 22 h, une œuvre est analysée en direct : chiffra
 
 Les séances sont gratuites et ouvertes à tous, en auditeur ou auditrice libre ou active.`;
 ---
-<Base title="Diffusion — maquettes" indexer={false} piedDePage={false}>
+{vue === 'copier' ? <MaquettesCopier /> : (<Base title="Diffusion — maquettes" indexer={false} piedDePage={false}>
 <div class="row admin annonces-fb diffusion-maquettes">
   <h1 class="titre-page">Diffusion — maquettes</h1>
   <p class="intro">Section locale (serveur du Mac seulement). Disposition B, formulaire message version 1, lieu version 2, avec les corrections demandées. Données fictives.</p>
@@ -186,4 +188,4 @@ Les séances sont gratuites et ouvertes à tous, en auditeur ou auditrice libre 
   .diffusion-maquettes form.cote-a-cote .redaction { display: grid; gap: 0.6em; align-content: start; }
   .diffusion-maquettes form.cote-a-cote .redaction .en-regard { grid-template-columns: 6em 1fr; }
 </style>
-</Base>
+</Base>)}

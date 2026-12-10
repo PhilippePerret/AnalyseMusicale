@@ -25,11 +25,9 @@ import './diffusion.css';
 
   <!-- Diffusion d'un message dans un lieu -->
   <div class="panneau" id="panDiffusion" hidden>
-    <h3 id="diffTitre"></h3>
+    <div class="tete-diffusion"><h3 id="diffTitre"></h3><button type="button" class="picto-copie" id="diffCopierTextes" title="Titre et message dans le presse-papier"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg></button></div>
     <p class="etape" id="diffEtape"></p>
     <dl class="infos">
-      <dt>Titre</dt><dd><span id="diffTitreMessage"></span> <button type="button" class="bouton petit" id="diffCopierTitre">Copier</button></dd>
-      <dt>Message</dt><dd><button type="button" class="bouton petit" id="diffCopierMessage">Copier</button></dd>
       <dt>Emplacement</dt><dd id="diffEmplacement"></dd>
       <dt>Pseudo</dt><dd id="diffPseudo"></dd>
       <dt>Code secret</dt><dd><span id="diffCode"></span> <button type="button" class="bouton petit" id="diffCopier" title="Copie le pseudo puis le code">Copier</button> <span class="sous" id="diffCodeLe"></span></dd>

@@ -128,7 +128,6 @@ async function diffuser(lieuId: number) {
   $('diffTitre').textContent = `${l.nom}${e?.section ? ` — ${e.section}` : ''}`.toUpperCase();
   $('diffEtape').textContent = 'Safari ouvert sur la page de dépôt. Titre, puis message mis dans le presse-papier.';
   textesDiffusion = { titre: r.titre ?? '', corps: r.corps ?? '' };
-  $('diffTitreMessage').textContent = textesDiffusion.titre;
   $('diffEmplacement').innerHTML = e ? `${esc(e.section)} — <a href="${esc(e.url)}" class="ouvrir">${esc(e.url)}</a>` : '—';
   $('diffPseudo').textContent = l.pseudo || '—';
   $('diffCode').textContent = l.code ? '••••••••••••' : '—';
@@ -143,8 +142,7 @@ $('panDiffusion').addEventListener('click', (ev) => {
   if (a) { ev.preventDefault(); api('ouvrir', { url: a.getAttribute('href') }); }
 });
 $('diffCopier').addEventListener('click', () => diffusion && api('copier-identifiants', { lieu_id: diffusion.lieu_id }));
-$('diffCopierTitre').addEventListener('click', () => api('copier', { texte: textesDiffusion.titre }));
-$('diffCopierMessage').addEventListener('click', () => api('copier', { texte: textesDiffusion.corps }));
+$('diffCopierTextes').addEventListener('click', () => api('copier', { textes: [textesDiffusion.titre, textesDiffusion.corps] }));
 $('diffAbandon').addEventListener('click', fermerPanneaux);
 $('diffFait').addEventListener('click', async () => {
   if (!diffusion) return;
