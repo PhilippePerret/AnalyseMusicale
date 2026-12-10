@@ -85,7 +85,7 @@
 .diffusion button.plus:hover { background: var(--survol); border-color: var(--survol); color: #fff; }
 .diffusion button.plus.ok { width: auto; font-size: 0.95em; height: 1.85em; padding: 0 0.7em; }
 /* Fiche lieu modifiée : confirmation avant de la quitter */
-.diffusion dialog.quitter { border: none; border-top: 4px solid #a33; padding: 1em 1.3em; margin: auto; box-shadow: 0 6px 30px rgba(0,0,0,0.25); min-width: 24em; }
+.diffusion dialog.quitter { border: none; border-top: 4px solid #a33; padding: 1em 1.3em; margin: auto; box-shadow: 0 6px 30px rgba(0,0,0,0.25); min-width: 24em; max-width: 28em; }
 .diffusion dialog.quitter::backdrop { background: rgba(0,0,0,0.35); }
 .diffusion dialog.quitter p { margin: 0 0 1em; }
 .diffusion dialog.quitter .boutons { display: flex; justify-content: space-between; gap: 2em; }
