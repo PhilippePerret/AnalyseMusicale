@@ -25,15 +25,16 @@ import './diffusion.css';
 
   <!-- Diffusion d'un message dans un lieu -->
   <div class="panneau" id="panDiffusion" hidden>
-    <h3 id="diffTitre"></h3>
-    <p class="etape" id="diffEtape"></p>
+    <h3>ANNONCE SUR FORUM</h3>
     <dl class="infos">
-      <dt>Emplacement</dt><dd id="diffEmplacement"></dd>
-      <dt>Pseudo</dt><dd id="diffPseudo"></dd>
-      <dt>Code secret</dt><dd><span id="diffCode"></span> <button type="button" class="bouton petit" id="diffCopier" title="Copie le pseudo puis le code">Copier</button> <span class="sous" id="diffCodeLe"></span></dd>
-      <dt>Règles du lieu</dt><dd id="diffRegles"></dd>
+      <dt>Message</dt><dd class="avec-picto"><span id="diffMessage"></span> <button type="button" class="picto" id="diffVoirMessage" title="Afficher le message"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button></dd>
+      <dt>Lieu</dt><dd class="avec-picto"><span id="diffLieu"></span> <button type="button" class="picto" id="diffVoirLieu" title="Afficher le lieu"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button></dd>
+      <dt>Page de dépôt</dt><dd id="diffEmplacement"></dd>
+      <dt>Pseudo</dt><dd class="avec-picto"><span id="diffPseudo"></span> <button type="button" class="picto" id="diffCopier" title="Pseudo et mot de passe dans le presse-papier"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg></button></dd>
+      <dt>Code secret</dt><dd id="diffCode"></dd>
+      <dt>URL de l’annonce</dt><dd><input type="text" id="diffUrl" class="url-annonce"></dd>
     </dl>
-    <div class="boutons"><button type="button" class="bouton annuler" id="diffAbandon">Abandonner</button><button type="button" class="bouton" id="diffFait">Marquer comme diffusé</button></div>
+    <div class="boutons pied"><button type="button" class="bouton annuler" id="diffAbandon">Abandonner</button><button type="button" class="bouton" id="diffFait">Marquer comme diffusé</button></div>
   </div>
 
   <!-- Message -->

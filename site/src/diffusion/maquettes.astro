@@ -4,6 +4,7 @@
 import Base from '../layouts/Base.astro';
 import '../styles/admin.css';
 import MaquettesCopier from './MaquettesCopier.astro';
+import MaquettesPanneau from './MaquettesPanneau.astro';
 const vue = Astro.url.searchParams.get('v');
 
 const MESSAGES = [
@@ -38,7 +39,7 @@ Chaque jeudi soir, de 19 h à 22 h, une œuvre est analysée en direct : chiffra
 
 Les séances sont gratuites et ouvertes à tous, en auditeur ou auditrice libre ou active.`;
 ---
-{vue === 'copier' ? <MaquettesCopier /> : (<Base title="Diffusion — maquettes" indexer={false} piedDePage={false}>
+{vue === 'copier' ? <MaquettesCopier /> : vue === 'diffuser' ? <MaquettesPanneau /> : (<Base title="Diffusion — maquettes" indexer={false} piedDePage={false}>
 <div class="row admin annonces-fb diffusion-maquettes">
   <h1 class="titre-page">Diffusion — maquettes</h1>
   <p class="intro">Section locale (serveur du Mac seulement). Disposition B, formulaire message version 1, lieu version 2, avec les corrections demandées. Données fictives.</p>

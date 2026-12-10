@@ -1,0 +1,47 @@
+---
+// PROPOSITIONS (à valider) : panneau ouvert par « Diffuser » (titre du message, lieu, URL de l'annonce publiée).
+import Base from '../layouts/Base.astro';
+import '../styles/admin.css';
+import './diffusion.css';
+const TITRE = 'Les jeudis de l’analyse musicale';
+const LIEU = 'Pianomajeur.net';
+const SECTION = 'Evénements (concerts, interprètes, émissions)';
+const DEPOT = 'https://www.pianomajeur.net/forum/viewforum.php?f=12';
+const COPIE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>';
+const YEUX = [
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>',
+];
+---
+<Base title="Diffusion — panneau Diffuser" indexer={false} piedDePage={false}>
+<div class="row admin annonces-fb diffusion">
+  {YEUX.map((oeil, i) => (
+    <section class="variante">
+      <h2 class="nom-variante">Version 1.{i + 1}</h2>
+      <div class="panneau">
+        <h3>ANNONCE SUR FORUM</h3>
+        <dl class="infos">
+          <dt>Message</dt><dd class="avec-picto">{TITRE} <button type="button" class="picto" title="Afficher le message" set:html={oeil} /></dd>
+          <dt>Lieu</dt><dd class="avec-picto">{LIEU} — {SECTION} <button type="button" class="picto" title="Afficher le lieu" set:html={oeil} /></dd>
+          <dt>Page de dépôt</dt><dd><a href="#">{DEPOT}</a></dd>
+          <dt>Pseudo</dt><dd class="avec-picto">CAMI <button type="button" class="picto" title="Pseudo et mot de passe dans le presse-papier" set:html={COPIE} /></dd>
+          <dt>Code secret</dt><dd>••••••••••••</dd>
+          <dt>URL de l’annonce</dt><dd><input type="text" class="url-annonce"></dd>
+        </dl>
+        <div class="boutons pied"><button type="button" class="bouton annuler">Abandonner</button><button type="button" class="bouton">Marquer comme diffusé</button></div>
+      </div>
+    </section>
+  ))}
+</div>
+<style>
+  .variante { margin: 2.5em 0; }
+  .nom-variante { font-size: 1.1em; color: #a33; margin: 0 0 0.6em; }
+  .avec-picto { display: flex; align-items: center; gap: 0.5em; }
+  .picto { border: none; background: none; padding: 0; margin: 0; cursor: pointer; color: var(--principal); line-height: 0; }
+  .picto:hover { color: #000; }
+  .picto :global(svg) { width: 1rem; height: 1rem; display: block; }
+  .url-annonce { width: 30em; max-width: 100%; box-sizing: border-box; }
+  .pied { margin-top: 1.8em; }
+</style>
+</Base>

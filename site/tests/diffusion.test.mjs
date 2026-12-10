@@ -126,3 +126,20 @@ test('picto de copie (titre, puis message) : listing des messages et formulaire,
   assert.match(src, /<dialog class="quitter" id="dlgSupprimerMessage">/);
   assert.match(client, /api\('copier', \{ textes: \[m\.titre, corpsComplet\(/);
 });
+
+test('envoi : URL de l’annonce publiée enregistrée pour ce message dans ce lieu', () => {
+  const pm = A.etat().lieux[0];
+  const id = A.enregistrerMessage({ titre: 'Avec URL', corps: 'x', sujets: [], signature: 'cami', liens: [], placement: 'fin' });
+  A.marquerDiffuse(id, pm.id, ' https://forum.ex/t/42 ');
+  assert.equal(A.etat().envois.find((e) => e.message_id === id).url, 'https://forum.ex/t/42');
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'index.astro'), 'utf8');
+  assert.match(src, /<h3>ANNONCE SUR FORUM<\/h3>/);
+  assert.match(src, /id="diffCopier" title="Pseudo et mot de passe dans le presse-papier"/);
+  assert.match(src, /<dt>URL de l’annonce<\/dt><dd><input type="text" id="diffUrl"/);
+  assert.doesNotMatch(src, /Règles du lieu<\/dt><dd id="diffRegles"/);
+});
+
+test('page Diffusion : balises <div> équilibrées', () => {
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'index.astro'), 'utf8');
+  assert.equal((src.match(/<div[\s>]/g) ?? []).length, (src.match(/<\/div>/g) ?? []).length);
+});

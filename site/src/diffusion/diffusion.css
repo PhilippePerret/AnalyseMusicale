@@ -118,3 +118,10 @@
 .diffusion #messages .pictos button.supprimer:hover { color: #7a1f1f; }
 .diffusion #messages .pictos svg { width: 0.85rem; height: 0.85rem; display: block; }
 .diffusion .ligne.double > button.picto-copie { margin-left: 0.6em; }
+/* Panneau « Annonce sur forum » (version 1.2 validée le 2026-12-10) */
+.diffusion dl.infos dd.avec-picto { display: flex; align-items: center; gap: 0.5em; }
+.diffusion button.picto { border: none; background: none; padding: 0; margin: 0; cursor: pointer; color: var(--principal); line-height: 0; }
+.diffusion button.picto:hover { color: #000; }
+.diffusion button.picto svg { width: 0.85rem; height: 0.85rem; display: block; }
+.diffusion input.url-annonce { width: 30em; max-width: 100%; box-sizing: border-box; }
+.diffusion .boutons.pied { margin-top: 1.8em; }

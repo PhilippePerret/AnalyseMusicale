@@ -161,14 +161,12 @@ async function diffuser(lieuId: number) {
   diffusion = { message_id: choisi, lieu_id: lieuId };
   const r = await api('diffuser', diffusion);
   const e: Emplacement | null = r.emplacement;
-  $('diffTitre').textContent = `${l.nom}${e?.section ? ` — ${e.section}` : ''}`.toUpperCase();
-  $('diffEtape').textContent = 'Safari ouvert sur la page de dépôt. Titre, puis message mis dans le presse-papier.';
-  $('diffEmplacement').innerHTML = e ? `${esc(e.section)} — <a href="${esc(e.url)}" class="ouvrir">${esc(e.url)}</a>` : '—';
+  $('diffMessage').textContent = data.messages.find((m) => m.id === choisi)?.titre ?? '';
+  $('diffLieu').textContent = `${l.nom}${e?.section ? ` — ${e.section}` : ''}`;
+  $('diffEmplacement').innerHTML = e?.url ? `<a href="${esc(e.url)}" class="ouvrir">${esc(e.url)}</a>` : '—';
   $('diffPseudo').textContent = l.pseudo || '—';
   $('diffCode').textContent = l.code ? '••••••••••••' : '—';
-  $('diffCodeLe').textContent = l.code_le ? `mis à jour le ${dateFr(l.code_le)}` : '';
-  $('diffRegles').textContent = l.regles || '—';
-  $('diffRegles').classList.add('regles');
+  $<HTMLInputElement>('diffUrl').value = '';
   $('panDiffusion').hidden = false;
   montrer($('panDiffusion'));
 }
@@ -178,9 +176,18 @@ $('panDiffusion').addEventListener('click', (ev) => {
 });
 $('diffCopier').addEventListener('click', () => diffusion && api('copier-identifiants', { lieu_id: diffusion.lieu_id }));
 $('diffAbandon').addEventListener('click', fermerPanneaux);
+// Œil : la fiche du message ou du lieu s'ouvre sous le panneau, qui reste ouvert
+$('diffVoirMessage').addEventListener('click', () => {
+  const m = diffusion && data.messages.find((x) => x.id === diffusion!.message_id);
+  if (m) siQuitterLieu(() => ouvrirMessage(m, true));
+});
+$('diffVoirLieu').addEventListener('click', () => {
+  const l = diffusion && data.lieux.find((x) => x.id === diffusion!.lieu_id);
+  if (l) siQuitterLieu(() => ouvrirLieu(l, true));
+});
 $('diffFait').addEventListener('click', async () => {
   if (!diffusion) return;
-  await api('diffuse', diffusion);
+  await api('diffuse', { ...diffusion, url: $<HTMLInputElement>('diffUrl').value.trim() });
   fermerPanneaux();
   await charger();
 });
@@ -207,8 +214,8 @@ function inscrire(l: Lieu) {
 const fm = $<HTMLFormElement>('formMessage');
 let messageEdite: number | null = null;
 
-function ouvrirMessage(m: Message | null) {
-  fermerPanneaux();
+function ouvrirMessage(m: Message | null, garderDiffusion = false) {
+  if (garderDiffusion) { fm.hidden = true; $('formLieu').hidden = true; } else fermerPanneaux();
   messageEdite = m?.id ?? null;
   $('titreFormMessage').textContent = m ? 'MESSAGE' : 'NOUVEAU MESSAGE';
   (fm.elements.namedItem('titre') as HTMLInputElement).value = m?.titre ?? '';
@@ -287,8 +294,8 @@ function etatCode() {
   $('codeLe').textContent = le && !vieux ? `Code mis à jour le ${dateFr(le)}.` : '';
 }
 
-function ouvrirLieu(l: Lieu | null) {
-  fermerPanneaux();
+function ouvrirLieu(l: Lieu | null, garderDiffusion = false) {
+  if (garderDiffusion) { fm.hidden = true; fl.hidden = true; } else fermerPanneaux();
   lieuEdite = l;
   $('titreFormLieu').textContent = l ? 'LIEU' : 'NOUVEAU LIEU';
   for (const n of ['presente', 'presentation_impossible', 'sans_inscription'] as const) (fl.elements.namedItem(n) as HTMLInputElement).checked = Boolean(l?.[n]);

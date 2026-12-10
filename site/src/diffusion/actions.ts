@@ -86,8 +86,9 @@ export function preparerDiffusion(messageId: number, lieuId: number) {
   return { message: m, lieu: l, emplacement: empl, titre: m.titre, corps };
 }
 
-export function marquerDiffuse(messageId: number, lieuId: number) {
+// URL de l'annonce publiée : propre à cet envoi (ce message dans ce lieu)
+export function marquerDiffuse(messageId: number, lieuId: number, url = '') {
   const { message, lieu, emplacement } = preparerDiffusion(messageId, lieuId);
-  db().prepare('INSERT INTO envois (message_id, lieu_id, titre, lieu, section, pseudo, le) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run(message.id, lieu.id, message.titre, lieu.nom, emplacement?.section ?? '', lieu.pseudo, maintenant());
+  db().prepare('INSERT INTO envois (message_id, lieu_id, titre, lieu, section, pseudo, url, le) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(message.id, lieu.id, message.titre, lieu.nom, emplacement?.section ?? '', lieu.pseudo, url.trim().slice(0, 2000), maintenant());
 }

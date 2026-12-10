@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS envois (
   lieu TEXT NOT NULL,
   section TEXT NOT NULL DEFAULT '',
   pseudo TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL DEFAULT '',             -- adresse de l'annonce publiée
   le TEXT NOT NULL
 );`);
   migrer(base);
@@ -111,6 +112,8 @@ ALTER TABLE lieux ADD COLUMN presente INTEGER NOT NULL DEFAULT 0;`);
     for (const l of lieuxInitiaux()) if (l.presentation) maj.run(l.presentation, l.nom);
     b.exec("UPDATE lieux SET inscrit_le = COALESCE(code_le, modifie_le, cree_le) WHERE pseudo <> '' AND code <> ''");
   }
+  const colEnvois = (b.prepare('PRAGMA table_info(envois)').all() as { name: string }[]).map((c) => c.name);
+  if (!colEnvois.includes('url')) b.exec("ALTER TABLE envois ADD COLUMN url TEXT NOT NULL DEFAULT ''");
   if (!colonnes.includes('sans_inscription')) {
     b.exec(`ALTER TABLE lieux ADD COLUMN presentation_impossible INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE lieux ADD COLUMN sans_inscription INTEGER NOT NULL DEFAULT 0;`);

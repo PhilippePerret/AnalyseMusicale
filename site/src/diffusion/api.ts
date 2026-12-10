@@ -55,7 +55,7 @@ export const POST: APIRoute = async ({ params, request }) => {
       }
       case 'copier': await copierSuite((Array.isArray(d.textes) ? d.textes : [d.texte]).map((t: unknown) => String(t ?? '')).filter(Boolean)); return json({ ok: true });
       case 'ouvrir': ouvrirSafari(String(d.url ?? '')); return json({ ok: true });
-      case 'diffuse': A.marquerDiffuse(d.message_id, d.lieu_id); return json({ ok: true });
+      case 'diffuse': A.marquerDiffuse(d.message_id, d.lieu_id, String(d.url ?? '')); return json({ ok: true });
     }
     return json({ erreur: 'Action inconnue.' }, 404);
   } catch (e) {
