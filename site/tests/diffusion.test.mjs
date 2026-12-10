@@ -121,6 +121,8 @@ test('picto de copie (titre, puis message) : listing des messages et formulaire,
   assert.match(src, /<span>Titre<\/span><div class="ligne double"><input type="text" name="titre" class="long"[^>]*><button[^>]*class="picto-copie" id="copierMessageForm" title="Titre et message dans le presse-papier">/);
   assert.doesNotMatch(src, /diffCopierTextes/);
   const client = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'client.ts'), 'utf8');
-  assert.match(client, /<span>\$\{esc\(m\.titre\)\}<\/span><button type="button" class="picto-copie" title="Titre et message dans le presse-papier">/);
+  assert.match(client, /<span class="pictos"><button[^>]*class="picto editer" title="Éditer le message">\$\{PICTO_EDITER\}<\/button><button[^>]*class="picto-copie" title="Titre et message dans le presse-papier">\$\{PICTO_COPIE\}<\/button><button[^>]*class="picto supprimer" title="Supprimer le message">/);
+  assert.match(client, /if \(editer\) ouvrirMessage/);
+  assert.match(src, /<dialog class="quitter" id="dlgSupprimerMessage">/);
   assert.match(client, /api\('copier', \{ textes: \[m\.titre, corpsComplet\(/);
 });

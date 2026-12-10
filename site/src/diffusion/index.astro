@@ -118,6 +118,11 @@ import './diffusion.css';
     <div class="boutons"><button type="button" class="bouton annuler">Annuler</button><button class="bouton" id="enregistrerLieu">Enregistrer</button></div>
   </form>
 
+  <dialog class="quitter" id="dlgSupprimerMessage">
+    <p>Supprimer le message « <span id="dlgSupprimerTitre"></span> » ?</p>
+    <div class="boutons"><button type="button" class="bouton" id="supprimerAnnuler">Annuler</button><button type="button" class="bouton perdre" id="supprimerConfirmer">Supprimer</button></div>
+  </dialog>
+
   <dialog class="quitter" id="dlgQuitterLieu">
     <p>Les modifications n’ont pas été enregistrées.</p>
     <div class="boutons"><button type="button" class="bouton" id="quitterAnnuler">Annuler</button><button type="button" class="bouton perdre" id="quitterPerdre">Ne pas les enregistrer</button><button type="button" class="bouton" id="quitterEnregistrer">Les enregistrer</button></div>

@@ -29,6 +29,8 @@ async function charger() {
 }
 
 // ---------- Copie d'un message : titre, puis message (format de l'aperçu), en deux copies séparées ----------
+const PICTO_EDITER = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
+const PICTO_SUPPRIMER = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>';
 const PICTO_COPIE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>';
 function copierMessage(m: { titre: string; corps: string; signature: string; placement: 'fin' | 'signature' | 'texte'; liens: number[] }) {
   const format = ($('formatApercu') as HTMLSelectElement).value as Format;
@@ -39,7 +41,7 @@ function copierMessage(m: { titre: string; corps: string; signature: string; pla
 // ---------- Listes ----------
 function afficherMessages() {
   const ul = $('messages');
-  ul.innerHTML = data.messages.length ? data.messages.map((m) => `<li data-id="${m.id}" class="${m.id === choisi ? 'choisie' : ''}"><span>${esc(m.titre)}</span><button type="button" class="picto-copie" title="Titre et message dans le presse-papier">${PICTO_COPIE}</button><span class="sous">${m.sujets.split(',').filter(Boolean).map((s) => SUJETS[s]).join(', ') || 'sans sujet'} · ${m.signature === 'phil' ? 'Philippe Perret (CAMI)' : m.signature === 'aucune' ? 'sans signature' : 'La CAMI'}</span></li>`).join('')
+  ul.innerHTML = data.messages.length ? data.messages.map((m) => `<li data-id="${m.id}" class="${m.id === choisi ? 'choisie' : ''}"><span>${esc(m.titre)}</span><span class="pictos"><button type="button" class="picto editer" title="Éditer le message">${PICTO_EDITER}</button><button type="button" class="picto-copie" title="Titre et message dans le presse-papier">${PICTO_COPIE}</button><button type="button" class="picto supprimer" title="Supprimer le message">${PICTO_SUPPRIMER}</button></span><span class="sous">${m.sujets.split(',').filter(Boolean).map((s) => SUJETS[s]).join(', ') || 'sans sujet'} · ${m.signature === 'phil' ? 'Philippe Perret (CAMI)' : m.signature === 'aucune' ? 'sans signature' : 'La CAMI'}</span></li>`).join('')
     : '<li class="vide">Aucun message</li>';
 }
 
@@ -111,11 +113,34 @@ $('messages').addEventListener('click', (ev) => {
     const m = data.messages.find((x) => x.id === Number(li.dataset.id))!;
     return copierMessage({ titre: m.titre, corps: m.corps, signature: m.signature, placement: m.placement, liens: JSON.parse(m.liens || '[]') });
   }
+  const id = Number(li.dataset.id);
+  if ((ev.target as HTMLElement).closest('button.supprimer')) {
+    aSupprimer = id;
+    $('dlgSupprimerTitre').textContent = data.messages.find((m) => m.id === id)!.titre;
+    return dlgSupprimer.showModal();
+  }
+  const editer = !!(ev.target as HTMLElement).closest('button.editer');
+  // Clic sur le message : simple choix (pour le diffuser) ; crayon : édition (le formulaire s'ouvre et la page y défile)
   siQuitterLieu(() => {
-    choisi = Number(li.dataset.id);
+    choisi = id;
     afficherMessages(); afficherLieux();
-    ouvrirMessage(data.messages.find((m) => m.id === choisi)!);
+    if (editer) ouvrirMessage(data.messages.find((m) => m.id === choisi)!);
+    else if (!fm.hidden && messageEdite !== id) fm.hidden = true;
   });
+});
+// Suppression depuis le listing : confirmation (fenêtre modale)
+let aSupprimer: number | null = null;
+const dlgSupprimer = $<HTMLDialogElement>('dlgSupprimerMessage');
+dlgSupprimer.addEventListener('cancel', (ev) => ev.preventDefault());
+$('supprimerAnnuler').addEventListener('click', () => { aSupprimer = null; dlgSupprimer.close(); });
+$('supprimerConfirmer').addEventListener('click', async () => {
+  const id = aSupprimer; aSupprimer = null;
+  dlgSupprimer.close();
+  if (id === null) return;
+  await api('supprimer-message', { id });
+  if (choisi === id) choisi = null;
+  if (messageEdite === id) fm.hidden = true;
+  await charger();
 });
 $('lieux').addEventListener('click', async (ev) => {
   const cible = ev.target as HTMLElement;
