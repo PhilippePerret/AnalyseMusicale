@@ -106,3 +106,12 @@ test('fiche du lieu : nom mis en valeur (issue #46), fenêtre de sortie avec « 
   const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'diffusion.css'), 'utf8');
   assert.match(css, /input\.nom-lieu \{[^}]*font-weight: bold/);
 });
+
+test('message « sans signature » (issue #48) : aucune signature, enregistré tel quel', () => {
+  const m = { corps: 'Bonjour', signature: 'aucune', placement: 'fin', liens: LIENS };
+  assert.equal(F.corpsComplet(m, 'texte'), 'Bonjour\n\n→ Les Jeudis : https://ex.fr/j/\n→ YouTube : https://yt/x');
+  const id = A.enregistrerMessage({ titre: 'Sans signature', corps: 'x', sujets: [], signature: 'aucune', liens: [], placement: 'fin' });
+  assert.equal(A.etat().messages.find((x) => x.id === id).signature, 'aucune');
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'index.astro'), 'utf8');
+  assert.match(src, /<option value="aucune">sans signature<\/option>/);
+});

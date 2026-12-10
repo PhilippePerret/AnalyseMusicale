@@ -31,7 +31,7 @@ async function charger() {
 // ---------- Listes ----------
 function afficherMessages() {
   const ul = $('messages');
-  ul.innerHTML = data.messages.length ? data.messages.map((m) => `<li data-id="${m.id}" class="${m.id === choisi ? 'choisie' : ''}"><span>${esc(m.titre)}</span><span class="sous">${m.sujets.split(',').filter(Boolean).map((s) => SUJETS[s]).join(', ') || 'sans sujet'} · ${m.signature === 'phil' ? 'Philippe Perret (CAMI)' : 'La CAMI'}</span></li>`).join('')
+  ul.innerHTML = data.messages.length ? data.messages.map((m) => `<li data-id="${m.id}" class="${m.id === choisi ? 'choisie' : ''}"><span>${esc(m.titre)}</span><span class="sous">${m.sujets.split(',').filter(Boolean).map((s) => SUJETS[s]).join(', ') || 'sans sujet'} · ${m.signature === 'phil' ? 'Philippe Perret (CAMI)' : m.signature === 'aucune' ? 'sans signature' : 'La CAMI'}</span></li>`).join('')
     : '<li class="vide">Aucun message</li>';
 }
 

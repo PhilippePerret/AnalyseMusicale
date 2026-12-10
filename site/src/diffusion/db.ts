@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS messages (
   titre TEXT NOT NULL,
   corps TEXT NOT NULL DEFAULT '',
   sujets TEXT NOT NULL DEFAULT '',          -- jeudis,table,cours
-  signature TEXT NOT NULL DEFAULT 'cami',   -- cami | phil
+  signature TEXT NOT NULL DEFAULT 'cami',   -- cami | phil | aucune
   liens TEXT NOT NULL DEFAULT '[]',         -- ids des liens (JSON)
   placement TEXT NOT NULL DEFAULT 'fin',    -- fin | signature | texte
   cree_le TEXT NOT NULL,
