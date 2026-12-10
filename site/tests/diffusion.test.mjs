@@ -115,3 +115,11 @@ test('message « sans signature » (issue #48) : aucune signature, enregistré t
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'index.astro'), 'utf8');
   assert.match(src, /<option value="aucune">sans signature<\/option>/);
 });
+
+test('panneau de diffusion : titre et message copiables séparément', () => {
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'index.astro'), 'utf8');
+  assert.match(src, /<dt>Titre<\/dt><dd><span id="diffTitreMessage"><\/span> <button[^>]*id="diffCopierTitre">Copier<\/button><\/dd>/);
+  assert.match(src, /<dt>Message<\/dt><dd><button[^>]*id="diffCopierMessage">Copier<\/button><\/dd>/);
+  const api = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'api.ts'), 'utf8');
+  assert.match(api, /titre: p\.titre, corps: p\.corps/);
+});

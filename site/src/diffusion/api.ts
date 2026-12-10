@@ -45,7 +45,7 @@ export const POST: APIRoute = async ({ params, request }) => {
         const p = A.preparerDiffusion(d.message_id, d.lieu_id);
         if (p.emplacement?.url) ouvrirSafari(p.emplacement.url);
         await copierSuite([p.titre, p.corps]);
-        return json({ ok: true, emplacement: p.emplacement });
+        return json({ ok: true, emplacement: p.emplacement, titre: p.titre, corps: p.corps });
       }
       case 'copier-identifiants': {
         const l = db().prepare('SELECT pseudo, code FROM lieux WHERE id=?').get(Number(d.lieu_id)) as { pseudo: string; code: string } | undefined;
