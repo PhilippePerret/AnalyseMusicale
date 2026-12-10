@@ -68,7 +68,7 @@ import './diffusion.css';
   <!-- Lieu -->
   <form class="panneau" id="formLieu" hidden>
     <h3 id="titreFormLieu">NOUVEAU LIEU</h3>
-    <div class="en-regard"><span>Nom</span><div class="ligne double"><input type="text" name="nom" class="long" required maxlength="200"><button type="button" class="bouton petit ouvrir-forum" id="ouvrirForum" title="Ouvre l’accueil du forum dans Safari">Ouvrir le forum</button>
+    <div class="en-regard"><span>Nom</span><div class="ligne double"><input type="text" name="nom" class="long nom-lieu" required maxlength="200"><button type="button" class="bouton petit ouvrir-forum" id="ouvrirForum" title="Ouvre l’accueil du forum dans Safari">Ouvrir le forum</button>
       <label>Type <select name="type"><option value="forum">Forum</option><option value="agenda">Agenda</option><option value="annonces">Petites annonces</option><option value="discord">Discord</option><option value="social">Réseau social</option></select></label></div></div>
     <div class="en-regard"><span id="libEtape">Inscription</span><div class="ligne double"><input type="text" name="inscription" class="long" placeholder="https://… (page d’inscription)"><input type="text" name="url_presentation" class="long" placeholder="https://… (fil où se présenter)" hidden>
       <label>Format <select name="format"><option value="bbcode">BBCode</option><option value="markdown">Markdown</option><option value="texte">Texte</option></select></label></div></div>
@@ -120,7 +120,7 @@ import './diffusion.css';
 
   <dialog class="quitter" id="dlgQuitterLieu">
     <p>Les modifications n’ont pas été enregistrées.</p>
-    <div class="boutons"><button type="button" class="bouton" id="quitterAnnuler">Annuler</button><button type="button" class="bouton perdre" id="quitterPerdre">Ne pas les enregistrer</button></div>
+    <div class="boutons"><button type="button" class="bouton" id="quitterAnnuler">Annuler</button><button type="button" class="bouton perdre" id="quitterPerdre">Ne pas les enregistrer</button><button type="button" class="bouton" id="quitterEnregistrer">Les enregistrer</button></div>
   </dialog>
 
   <h2 class="rubrique-admin">Envois</h2>

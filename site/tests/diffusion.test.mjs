@@ -98,3 +98,11 @@ test('lieux initiaux : fils de présentation connus', () => {
   const fg = A.etat().lieux.find((l) => l.nom === 'Forum-guitare.fr');
   assert.match(fg.url_presentation, /f=66$/);
 });
+
+test('fiche du lieu : nom mis en valeur (issue #46), fenêtre de sortie avec « Les enregistrer » à droite (issue #47)', () => {
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'index.astro'), 'utf8');
+  assert.match(src, /name="nom" class="long nom-lieu"/);
+  assert.match(src, /id="quitterAnnuler">Annuler<\/button><button[^>]*id="quitterPerdre">Ne pas les enregistrer<\/button><button[^>]*id="quitterEnregistrer">Les enregistrer<\/button><\/div>/);
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'diffusion.css'), 'utf8');
+  assert.match(css, /input\.nom-lieu \{[^}]*font-weight: bold/);
+});

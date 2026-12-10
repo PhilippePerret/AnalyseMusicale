@@ -422,14 +422,21 @@ $('quitterPerdre').addEventListener('click', () => {
 });
 window.addEventListener('beforeunload', (ev) => { if (lieuModifie()) ev.preventDefault(); });
 
-fl.addEventListener('submit', async (ev) => {
-  ev.preventDefault();
+async function enregistrerLieu(): Promise<boolean> {
   try {
     await api('lieu', etatLieu());
     instantaneLieu = null;
     fl.hidden = true;
     await charger();
-  } catch (e) { messageErreur(fl, (e as Error).message); }
+    return true;
+  } catch (e) { messageErreur(fl, (e as Error).message); return false; }
+}
+fl.addEventListener('submit', (ev) => { ev.preventDefault(); enregistrerLieu(); });
+$('quitterEnregistrer').addEventListener('click', async () => {
+  const suite = suiteQuitter; suiteQuitter = null;
+  dlgQuitter.close();
+  if (!fl.reportValidity()) return;
+  if (await enregistrerLieu()) suite?.();
 });
 fl.querySelector('.annuler')!.addEventListener('click', () => siQuitterLieu(() => { fl.hidden = true; }));
 basculeSuppression($('suppLieu'), async () => {
