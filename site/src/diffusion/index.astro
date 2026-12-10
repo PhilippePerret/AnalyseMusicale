@@ -25,7 +25,7 @@ import './diffusion.css';
 
   <!-- Diffusion d'un message dans un lieu -->
   <div class="panneau" id="panDiffusion" hidden>
-    <div class="tete-diffusion"><h3 id="diffTitre"></h3><button type="button" class="picto-copie" id="diffCopierTextes" title="Titre et message dans le presse-papier"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg></button></div>
+    <h3 id="diffTitre"></h3>
     <p class="etape" id="diffEtape"></p>
     <dl class="infos">
       <dt>Emplacement</dt><dd id="diffEmplacement"></dd>
@@ -39,7 +39,7 @@ import './diffusion.css';
   <!-- Message -->
   <form class="panneau" id="formMessage" hidden>
     <h3 id="titreFormMessage">NOUVEAU MESSAGE</h3>
-    <label class="en-regard">Titre <input type="text" name="titre" required maxlength="300"></label>
+    <div class="en-regard"><span>Titre</span><div class="ligne double"><input type="text" name="titre" class="long" required maxlength="300"><button type="button" class="picto-copie" id="copierMessageForm" title="Titre et message dans le presse-papier"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
     <label class="en-regard haut">Message <textarea name="corps" rows="12"></textarea></label>
     <div class="en-regard"><span>Sujets</span><div class="ligne">
       <label><input type="checkbox" name="sujets" value="jeudis"> Jeudis de l’analyse</label>

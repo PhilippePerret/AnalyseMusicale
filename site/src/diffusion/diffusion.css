@@ -107,9 +107,10 @@
 /* « Pas d'inscription » (maquette A validée le 2026-12-09) */
 .diffusion label.hors-cadre { margin-left: 10.3em; display: flex; align-items: center; gap: 0.4em; justify-self: start; }
 .diffusion fieldset.cadre:disabled { opacity: 0.4; }
-/* Picto de copie (titre puis message dans le presse-papier), à droite du titre du panneau de diffusion */
-.diffusion .tete-diffusion { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
-.diffusion .tete-diffusion h3 { margin: 0; }
+/* Picto de copie (titre, puis message dans le presse-papier) : listing des messages et formulaire */
 .diffusion button.picto-copie { border: none; background: none; padding: 0; margin: 0; cursor: pointer; color: var(--principal); line-height: 0; flex: none; }
 .diffusion button.picto-copie:hover { color: #000; }
 .diffusion button.picto-copie svg { width: 1.6rem; height: 1.6rem; display: block; }
+.diffusion #messages li > button.picto-copie { width: auto; height: auto; min-height: 0; grid-row: 1 / span 2; align-self: start; margin-top: 0.15em; }
+.diffusion #messages li > button.picto-copie svg { width: 1.35rem; height: 1.35rem; }
+.diffusion .ligne.double > button.picto-copie { margin-left: 0.6em; }

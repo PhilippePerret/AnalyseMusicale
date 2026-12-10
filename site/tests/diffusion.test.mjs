@@ -116,11 +116,11 @@ test('message « sans signature » (issue #48) : aucune signature, enregistré t
   assert.match(src, /<option value="aucune">sans signature<\/option>/);
 });
 
-test('panneau de diffusion : picto de copie (titre puis message) à droite du titre', () => {
+test('picto de copie (titre, puis message) : listing des messages et formulaire, champ Titre réduit', () => {
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'index.astro'), 'utf8');
-  assert.match(src, /<div class="tete-diffusion"><h3 id="diffTitre"><\/h3><button[^>]*class="picto-copie"[^>]*title="Titre et message dans le presse-papier">/);
+  assert.match(src, /<span>Titre<\/span><div class="ligne double"><input type="text" name="titre" class="long"[^>]*><button[^>]*class="picto-copie" id="copierMessageForm" title="Titre et message dans le presse-papier">/);
+  assert.doesNotMatch(src, /diffCopierTextes/);
   const client = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'client.ts'), 'utf8');
-  assert.match(client, /textes: \[textesDiffusion\.titre, textesDiffusion\.corps\]/);
-  const api = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'api.ts'), 'utf8');
-  assert.match(api, /titre: p\.titre, corps: p\.corps/);
+  assert.match(client, /<span>\$\{esc\(m\.titre\)\}<\/span><button type="button" class="picto-copie" title="Titre et message dans le presse-papier">/);
+  assert.match(client, /api\('copier', \{ textes: \[m\.titre, corpsComplet\(/);
 });

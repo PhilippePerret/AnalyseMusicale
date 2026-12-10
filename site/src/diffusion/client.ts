@@ -28,10 +28,18 @@ async function charger() {
   afficherMessages(); afficherLieux(); afficherEnvois();
 }
 
+// ---------- Copie d'un message : titre, puis message (format de l'aperçu), en deux copies séparées ----------
+const PICTO_COPIE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>';
+function copierMessage(m: { titre: string; corps: string; signature: string; placement: 'fin' | 'signature' | 'texte'; liens: number[] }) {
+  const format = ($('formatApercu') as HTMLSelectElement).value as Format;
+  const liens = data.liens.filter((l) => m.liens.includes(l.id));
+  api('copier', { textes: [m.titre, corpsComplet({ corps: m.corps, signature: m.signature, placement: m.placement, liens }, format)] });
+}
+
 // ---------- Listes ----------
 function afficherMessages() {
   const ul = $('messages');
-  ul.innerHTML = data.messages.length ? data.messages.map((m) => `<li data-id="${m.id}" class="${m.id === choisi ? 'choisie' : ''}"><span>${esc(m.titre)}</span><span class="sous">${m.sujets.split(',').filter(Boolean).map((s) => SUJETS[s]).join(', ') || 'sans sujet'} · ${m.signature === 'phil' ? 'Philippe Perret (CAMI)' : m.signature === 'aucune' ? 'sans signature' : 'La CAMI'}</span></li>`).join('')
+  ul.innerHTML = data.messages.length ? data.messages.map((m) => `<li data-id="${m.id}" class="${m.id === choisi ? 'choisie' : ''}"><span>${esc(m.titre)}</span><button type="button" class="picto-copie" title="Titre et message dans le presse-papier">${PICTO_COPIE}</button><span class="sous">${m.sujets.split(',').filter(Boolean).map((s) => SUJETS[s]).join(', ') || 'sans sujet'} · ${m.signature === 'phil' ? 'Philippe Perret (CAMI)' : m.signature === 'aucune' ? 'sans signature' : 'La CAMI'}</span></li>`).join('')
     : '<li class="vide">Aucun message</li>';
 }
 
@@ -99,6 +107,10 @@ function fermerPanneaux() { for (const id of ['panDiffusion', 'formMessage', 'fo
 $('messages').addEventListener('click', (ev) => {
   const li = (ev.target as HTMLElement).closest('li[data-id]') as HTMLElement | null;
   if (!li) return;
+  if ((ev.target as HTMLElement).closest('button.picto-copie')) {
+    const m = data.messages.find((x) => x.id === Number(li.dataset.id))!;
+    return copierMessage({ titre: m.titre, corps: m.corps, signature: m.signature, placement: m.placement, liens: JSON.parse(m.liens || '[]') });
+  }
   siQuitterLieu(() => {
     choisi = Number(li.dataset.id);
     afficherMessages(); afficherLieux();
@@ -117,7 +129,6 @@ $('nouveauMessage').addEventListener('click', () => siQuitterLieu(() => { choisi
 $('nouveauLieu').addEventListener('click', () => siQuitterLieu(() => ouvrirLieu(null)));
 
 // ---------- Diffusion ----------
-let textesDiffusion = { titre: '', corps: '' };
 async function diffuser(lieuId: number) {
   if (choisi === null) return;
   const l = data.lieux.find((x) => x.id === lieuId)!;
@@ -127,7 +138,6 @@ async function diffuser(lieuId: number) {
   const e: Emplacement | null = r.emplacement;
   $('diffTitre').textContent = `${l.nom}${e?.section ? ` — ${e.section}` : ''}`.toUpperCase();
   $('diffEtape').textContent = 'Safari ouvert sur la page de dépôt. Titre, puis message mis dans le presse-papier.';
-  textesDiffusion = { titre: r.titre ?? '', corps: r.corps ?? '' };
   $('diffEmplacement').innerHTML = e ? `${esc(e.section)} — <a href="${esc(e.url)}" class="ouvrir">${esc(e.url)}</a>` : '—';
   $('diffPseudo').textContent = l.pseudo || '—';
   $('diffCode').textContent = l.code ? '••••••••••••' : '—';
@@ -142,7 +152,6 @@ $('panDiffusion').addEventListener('click', (ev) => {
   if (a) { ev.preventDefault(); api('ouvrir', { url: a.getAttribute('href') }); }
 });
 $('diffCopier').addEventListener('click', () => diffusion && api('copier-identifiants', { lieu_id: diffusion.lieu_id }));
-$('diffCopierTextes').addEventListener('click', () => api('copier', { textes: [textesDiffusion.titre, textesDiffusion.corps] }));
 $('diffAbandon').addEventListener('click', fermerPanneaux);
 $('diffFait').addEventListener('click', async () => {
   if (!diffusion) return;
@@ -211,6 +220,7 @@ function apercu() {
   const corps = corpsComplet({ corps: m.corps, signature: m.signature, placement: m.placement, liens }, format);
   $('apercu').innerHTML = `${m.titre.trim() ? `<p class="t">${esc(m.titre)}</p>` : ''}${rendreHtml(corps, format)}`;
 }
+$('copierMessageForm').addEventListener('click', () => copierMessage(lireMessage()));
 fm.addEventListener('input', apercu);
 fm.addEventListener('change', apercu);
 $('formatApercu').addEventListener('change', apercu);
