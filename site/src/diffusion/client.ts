@@ -88,7 +88,9 @@ function afficherLieux() {
     const inscrit = sans || Boolean(l.pseudo && l.code);
     const possible = choisi !== null && aEmpl && !recent;
     const sections = data.emplacements.filter((e) => e.lieu_id === l.id).map((e) => e.section).filter(Boolean);
-    return `<li data-id="${l.id}"><span>${esc(l.nom)} <span class="sous">— ${esc(sections[0] ?? 'aucun emplacement')}${sections.length > 1 ? ` (+${sections.length - 1})` : ''}</span></span>`
+    // Lieux où le message choisi a été diffusé : même fond que le message choisi (issue #49)
+    const diffuseIci = choisi !== null && data.envois.some((e) => e.message_id === choisi && e.lieu_id === l.id);
+    return `<li data-id="${l.id}"${diffuseIci ? ' class="choisie"' : ''}><span>${esc(l.nom)} <span class="sous">— ${esc(sections[0] ?? 'aucun emplacement')}${sections.length > 1 ? ` (+${sections.length - 1})` : ''}</span></span>`
       + `<span class="sous">${esc(TYPES[l.type] ?? l.type)} · ${!inscrit ? '<span class="non-inscrit">non inscrit</span>'
         : !sans && !l.presente && !l.presentation_impossible ? `inscrit le ${dateFr(l.inscrit_le)} · <span class="non-inscrit">non présenté</span>`
         : `dernier envoi${choisi ? ' de ce message' : ''} : ${dateFr(env?.le ?? null)}`}</span>`

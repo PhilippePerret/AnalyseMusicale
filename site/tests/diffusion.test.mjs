@@ -143,3 +143,9 @@ test('page Diffusion : balises <div> équilibrées', () => {
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'index.astro'), 'utf8');
   assert.equal((src.match(/<div[\s>]/g) ?? []).length, (src.match(/<\/div>/g) ?? []).length);
 });
+
+test('lieux où le message choisi a été diffusé : même fond que le message choisi (issue #49)', () => {
+  const client = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'client.ts'), 'utf8');
+  assert.match(client, /data\.envois\.some\(\(e\) => e\.message_id === choisi && e\.lieu_id === l\.id\)/);
+  assert.match(client, /<li data-id="\$\{l\.id\}"\$\{diffuseIci \? ' class="choisie"' : ''\}>/);
+});
