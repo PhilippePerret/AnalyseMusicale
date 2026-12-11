@@ -125,3 +125,5 @@
 .diffusion button.picto svg { width: 0.85rem; height: 0.85rem; display: block; }
 .diffusion input.url-annonce { width: 30em; max-width: 100%; box-sizing: border-box; }
 .diffusion .boutons.pied { margin-top: 1.8em; }
+.diffusion button.bouton[aria-disabled="true"],
+.diffusion button.bouton[aria-disabled="true"]:hover { opacity: 0.45; cursor: default; border-color: #aaa; color: var(--texte); background: #f4f4f4; }

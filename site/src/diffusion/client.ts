@@ -95,7 +95,7 @@ function afficherLieux() {
         : !sans && !l.presente && !l.presentation_impossible ? `inscrit le ${dateFr(l.inscrit_le)} · <span class="non-inscrit">non présenté</span>`
         : `dernier envoi${choisi ? ' de ce message' : ''} : ${dateFr(env?.le ?? null)}`}</span>`
       + (inscrit
-        ? `<button type="button" class="bouton petit diffuser" ${possible ? '' : 'disabled'} title="${choisi === null ? 'Choisir d’abord un message' : recent ? 'Déjà diffusé il y a moins de 6 mois' : ''}">Diffuser</button></li>`
+        ? `<button type="button" class="bouton petit diffuser"${possible ? '' : ' aria-disabled="true"'} title="${choisi === null ? 'Choisir d’abord un message' : recent ? 'Déjà diffusé il y a moins de 6 mois' : !aEmpl ? 'Aucun emplacement avec URL' : ''}">Diffuser</button></li>`
         : `<button type="button" class="bouton petit inscrire" title="Ouvre la fiche du lieu">S’inscrire</button></li>`);
   }).join('') : '<li class="vide">Aucun lieu</li>';
 }
@@ -149,7 +149,9 @@ $('lieux').addEventListener('click', async (ev) => {
   const li = cible.closest('li[data-id]') as HTMLElement | null;
   if (!li) return;
   const id = Number(li.dataset.id);
-  if (cible.closest('button.diffuser')) return siQuitterLieu(() => diffuser(id));
+  // Bouton « Diffuser » : jamais l'ouverture du lieu, même inactif
+  const bDiff = cible.closest('button.diffuser');
+  if (bDiff) return bDiff.getAttribute('aria-disabled') ? undefined : siQuitterLieu(() => diffuser(id));
   siQuitterLieu(() => ouvrirLieu(data.lieux.find((l) => l.id === id)!));
 });
 $('nouveauMessage').addEventListener('click', () => siQuitterLieu(() => { choisi = null; afficherMessages(); afficherLieux(); ouvrirMessage(null); }));
