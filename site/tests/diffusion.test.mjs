@@ -149,3 +149,11 @@ test('lieux où le message choisi a été diffusé : même fond que le message c
   assert.match(client, /data\.envois\.some\(\(e\) => e\.message_id === choisi && e\.lieu_id === l\.id\)/);
   assert.match(client, /<li data-id="\$\{l\.id\}"\$\{diffuseIci \? ' class="choisie"' : ''\}>/);
 });
+
+test('liste des envois : lieu cliquable (fiche du lieu) et lien « Voir » vers l’annonce', () => {
+  const client = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'client.ts'), 'utf8');
+  assert.match(client, /<a href="#" class="lieu" data-lieu="\$\{e\.lieu_id\}">/);
+  assert.match(client, /<a href="#" class="voir" data-url="\$\{esc\(e\.url\)\}">Voir<\/a>/);
+  assert.match(client, /api\('ouvrir', \{ url: a\.dataset\.url \}\)/);
+  assert.match(client, /siQuitterLieu\(\(\) => ouvrirLieu\(l\)\)/);
+});

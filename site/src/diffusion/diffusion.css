@@ -127,3 +127,5 @@
 .diffusion .boutons.pied { margin-top: 1.8em; }
 .diffusion button.bouton[aria-disabled="true"],
 .diffusion button.bouton[aria-disabled="true"]:hover { opacity: 0.45; cursor: default; border-color: #aaa; color: var(--texte); background: #f4f4f4; }
+.diffusion #envois a { color: var(--principal); }
+.diffusion #envois td.voir { white-space: nowrap; width: 3em; }

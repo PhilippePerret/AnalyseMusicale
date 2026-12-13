@@ -5,7 +5,7 @@ type Message = { id: number; titre: string; corps: string; sujets: string; signa
 type Lieu = { id: number; nom: string; type: string; format: Format; inscription: string; url_regles: string; regles: string; notes: string; pseudo: string; code: string; code_le: string | null; url_presentation: string; inscrit_le: string | null; presente: number; presentation_impossible: number; sans_inscription: number };
 type Emplacement = { id: number; lieu_id: number; sujet: string; section: string; url: string };
 type Participation = { titre: string; resume: string; url: string };
-type Envoi = { id: number; message_id: number | null; lieu_id: number | null; titre: string; lieu: string; section: string; pseudo: string; le: string };
+type Envoi = { id: number; message_id: number | null; lieu_id: number | null; titre: string; lieu: string; section: string; pseudo: string; url: string; le: string };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (t: string) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -102,9 +102,21 @@ function afficherLieux() {
 const TYPES: Record<string, string> = { forum: 'Forum', agenda: 'Agenda', annonces: 'Petites annonces', discord: 'Discord', social: 'Réseau social' };
 
 function afficherEnvois() {
-  $('envois').innerHTML = data.envois.length ? data.envois.map((e) => `<tr><td class="date">${dateFr(e.le)}</td><td>${esc(e.lieu)}${e.section ? ` <span class="sous">— ${esc(e.section)}</span>` : ''}</td><td>${esc(e.titre)}</td><td>${esc(e.pseudo)}</td></tr>`).join('')
-    : '<tr><td class="vide" colspan="4">Aucun envoi</td></tr>';
+  $('envois').innerHTML = data.envois.length ? data.envois.map((e) => {
+    const lieu = e.lieu_id !== null && data.lieux.some((l) => l.id === e.lieu_id) ? `<a href="#" class="lieu" data-lieu="${e.lieu_id}">${esc(e.lieu)}</a>` : esc(e.lieu);
+    const voir = e.url ? `<a href="#" class="voir" data-url="${esc(e.url)}">Voir</a>` : '';
+    return `<tr><td class="date">${dateFr(e.le)}</td><td>${lieu}${e.section ? ` <span class="sous">— ${esc(e.section)}</span>` : ''}</td><td>${esc(e.titre)}</td><td>${esc(e.pseudo)}</td><td class="voir">${voir}</td></tr>`;
+  }).join('')
+    : '<tr><td class="vide" colspan="5">Aucun envoi</td></tr>';
 }
+$('envois').addEventListener('click', (ev) => {
+  const a = (ev.target as HTMLElement).closest('a') as HTMLAnchorElement | null;
+  if (!a) return;
+  ev.preventDefault();
+  if (a.dataset.url) return void api('ouvrir', { url: a.dataset.url });
+  const l = data.lieux.find((x) => x.id === Number(a.dataset.lieu));
+  if (l) siQuitterLieu(() => ouvrirLieu(l));
+});
 
 function fermerPanneaux() { for (const id of ['panDiffusion', 'formMessage', 'formLieu']) $(id).hidden = true; diffusion = null; }
 
