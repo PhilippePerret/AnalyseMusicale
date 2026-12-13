@@ -63,6 +63,7 @@ export function enregistrerLieu(l: any) {
   return id;
 }
 
+export function supprimerEnvoi(id: number) { db().prepare('DELETE FROM envois WHERE id=?').run(Number(id)); }
 export function supprimerLieu(id: number) { db().prepare('DELETE FROM lieux WHERE id=?').run(Number(id)); }
 
 // Emplacement d'un lieu pour un message : celui du premier sujet du message, sinon « tous », sinon le premier.

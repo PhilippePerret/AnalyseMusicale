@@ -157,3 +157,14 @@ test('liste des envois : lieu cliquable (fiche du lieu) et lien « Voir » vers 
   assert.match(client, /api\('ouvrir', \{ url: a\.dataset\.url \}\)/);
   assert.match(client, /siQuitterLieu\(\(\) => ouvrirLieu\(l\)\)/);
 });
+
+test('envoi : suppression (dépôt échoué) avec confirmation', () => {
+  const id = A.enregistrerMessage({ titre: 'À supprimer', corps: 'x', sujets: [], signature: 'cami', liens: [], placement: 'fin' });
+  A.marquerDiffuse(id, A.etat().lieux[0].id, '');
+  const env = A.etat().envois.find((e) => e.message_id === id);
+  A.supprimerEnvoi(env.id);
+  assert.equal(A.etat().envois.some((e) => e.id === env.id), false);
+  const client = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'client.ts'), 'utf8');
+  assert.match(client, /<button type="button" class="lien-supprimer" data-envoi="\$\{e\.id\}">Supprimer<\/button>/);
+  assert.match(client, /api\('supprimer-envoi', \{ id \}\)/);
+});

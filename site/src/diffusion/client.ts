@@ -104,18 +104,39 @@ const TYPES: Record<string, string> = { forum: 'Forum', agenda: 'Agenda', annonc
 function afficherEnvois() {
   $('envois').innerHTML = data.envois.length ? data.envois.map((e) => {
     const lieu = e.lieu_id !== null && data.lieux.some((l) => l.id === e.lieu_id) ? `<a href="#" class="lieu" data-lieu="${e.lieu_id}">${esc(e.lieu)}</a>` : esc(e.lieu);
-    const voir = e.url ? `<a href="#" class="voir" data-url="${esc(e.url)}">Voir</a>` : '';
+    const voir = (e.url ? `<a href="#" class="voir" data-url="${esc(e.url)}">Voir</a>` : '<span class="voir" style="visibility:hidden">Voir</span>') + `<button type="button" class="lien-supprimer" data-envoi="${e.id}">Supprimer</button>`;
     return `<tr><td class="date">${dateFr(e.le)}</td><td>${lieu}${e.section ? ` <span class="sous">— ${esc(e.section)}</span>` : ''}</td><td>${esc(e.titre)}</td><td>${esc(e.pseudo)}</td><td class="voir">${voir}</td></tr>`;
   }).join('')
     : '<tr><td class="vide" colspan="5">Aucun envoi</td></tr>';
 }
 $('envois').addEventListener('click', (ev) => {
+  const bSupp = (ev.target as HTMLElement).closest('button.lien-supprimer') as HTMLElement | null;
+  if (bSupp) {
+    const e = data.envois.find((x) => x.id === Number(bSupp.dataset.envoi))!;
+    envoiASupprimer = e.id;
+    $('dlgEnvoiDate').textContent = dateFr(e.le);
+    $('dlgEnvoiLieu').textContent = e.lieu + (e.section ? ` — ${e.section}` : '');
+    return dlgEnvoi.showModal();
+  }
   const a = (ev.target as HTMLElement).closest('a') as HTMLAnchorElement | null;
   if (!a) return;
   ev.preventDefault();
   if (a.dataset.url) return void api('ouvrir', { url: a.dataset.url });
   const l = data.lieux.find((x) => x.id === Number(a.dataset.lieu));
   if (l) siQuitterLieu(() => ouvrirLieu(l));
+});
+
+// Suppression d'un envoi (dépôt échoué) : confirmation (fenêtre modale)
+let envoiASupprimer: number | null = null;
+const dlgEnvoi = $<HTMLDialogElement>('dlgSupprimerEnvoi');
+dlgEnvoi.addEventListener('cancel', (ev) => ev.preventDefault());
+$('envoiAnnuler').addEventListener('click', () => { envoiASupprimer = null; dlgEnvoi.close(); });
+$('envoiConfirmer').addEventListener('click', async () => {
+  const id = envoiASupprimer; envoiASupprimer = null;
+  dlgEnvoi.close();
+  if (id === null) return;
+  await api('supprimer-envoi', { id });
+  await charger();
 });
 
 function fermerPanneaux() { for (const id of ['panDiffusion', 'formMessage', 'formLieu']) $(id).hidden = true; diffusion = null; }

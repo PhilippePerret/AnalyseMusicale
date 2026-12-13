@@ -129,6 +129,11 @@ import './diffusion.css';
     <div class="boutons"><button type="button" class="bouton" id="quitterAnnuler">Annuler</button><button type="button" class="bouton perdre" id="quitterPerdre">Ne pas les enregistrer</button><button type="button" class="bouton" id="quitterEnregistrer">Les enregistrer</button></div>
   </dialog>
 
+  <dialog class="quitter" id="dlgSupprimerEnvoi">
+    <p>Supprimer l’envoi du <span id="dlgEnvoiDate"></span> sur «&nbsp;<span id="dlgEnvoiLieu"></span>&nbsp;»&nbsp;?</p>
+    <div class="boutons"><button type="button" class="bouton" id="envoiAnnuler">Annuler</button><button type="button" class="bouton perdre" id="envoiConfirmer">Supprimer</button></div>
+  </dialog>
+
   <h2 class="rubrique-admin">Envois</h2>
   <table class="annonces">
     <thead><tr><th>Date</th><th>Lieu</th><th>Message</th><th>Pseudo</th><th></th></tr></thead>

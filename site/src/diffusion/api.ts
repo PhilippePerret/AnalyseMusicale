@@ -40,6 +40,7 @@ export const POST: APIRoute = async ({ params, request }) => {
       case 'message': return json({ id: A.enregistrerMessage(d) });
       case 'supprimer-message': A.supprimerMessage(d.id); return json({ ok: true });
       case 'lieu': return json({ id: A.enregistrerLieu(d) });
+      case 'supprimer-envoi': A.supprimerEnvoi(d.id); return json({ ok: true });
       case 'supprimer-lieu': A.supprimerLieu(d.id); return json({ ok: true });
       case 'diffuser': {
         const p = A.preparerDiffusion(d.message_id, d.lieu_id);
