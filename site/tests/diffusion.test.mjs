@@ -165,6 +165,6 @@ test('envoi : suppression (dépôt échoué) avec confirmation', () => {
   A.supprimerEnvoi(env.id);
   assert.equal(A.etat().envois.some((e) => e.id === env.id), false);
   const client = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'diffusion', 'client.ts'), 'utf8');
-  assert.match(client, /<button type="button" class="lien-supprimer" data-envoi="\$\{e\.id\}">Supprimer<\/button>/);
+  assert.match(client, /<tr><td class="supprimer"><button type="button" class="lien-supprimer" data-envoi="\$\{e\.id\}">Supprimer<\/button>/);
   assert.match(client, /api\('supprimer-envoi', \{ id \}\)/);
 });

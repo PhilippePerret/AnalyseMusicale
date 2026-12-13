@@ -128,5 +128,5 @@
 .diffusion button.bouton[aria-disabled="true"],
 .diffusion button.bouton[aria-disabled="true"]:hover { opacity: 0.45; cursor: default; border-color: #aaa; color: var(--texte); background: #f4f4f4; }
 .diffusion #envois a { color: var(--principal); }
-.diffusion #envois td.voir { white-space: nowrap; width: 8em; }
-.diffusion #envois td.voir .voir { display: inline-block; margin-right: 1em; }
+.diffusion #envois td.voir { white-space: nowrap; width: 3em; }
+.diffusion #envois td.supprimer { width: 5em; }

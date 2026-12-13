@@ -104,10 +104,10 @@ const TYPES: Record<string, string> = { forum: 'Forum', agenda: 'Agenda', annonc
 function afficherEnvois() {
   $('envois').innerHTML = data.envois.length ? data.envois.map((e) => {
     const lieu = e.lieu_id !== null && data.lieux.some((l) => l.id === e.lieu_id) ? `<a href="#" class="lieu" data-lieu="${e.lieu_id}">${esc(e.lieu)}</a>` : esc(e.lieu);
-    const voir = (e.url ? `<a href="#" class="voir" data-url="${esc(e.url)}">Voir</a>` : '<span class="voir" style="visibility:hidden">Voir</span>') + `<button type="button" class="lien-supprimer" data-envoi="${e.id}">Supprimer</button>`;
-    return `<tr><td class="date">${dateFr(e.le)}</td><td>${lieu}${e.section ? ` <span class="sous">— ${esc(e.section)}</span>` : ''}</td><td>${esc(e.titre)}</td><td>${esc(e.pseudo)}</td><td class="voir">${voir}</td></tr>`;
+    const voir = e.url ? `<a href="#" class="voir" data-url="${esc(e.url)}">Voir</a>` : '';
+    return `<tr><td class="supprimer"><button type="button" class="lien-supprimer" data-envoi="${e.id}">Supprimer</button></td><td class="date">${dateFr(e.le)}</td><td>${lieu}${e.section ? ` <span class="sous">— ${esc(e.section)}</span>` : ''}</td><td>${esc(e.titre)}</td><td>${esc(e.pseudo)}</td><td class="voir">${voir}</td></tr>`;
   }).join('')
-    : '<tr><td class="vide" colspan="5">Aucun envoi</td></tr>';
+    : '<tr><td class="vide" colspan="6">Aucun envoi</td></tr>';
 }
 $('envois').addEventListener('click', (ev) => {
   const bSupp = (ev.target as HTMLElement).closest('button.lien-supprimer') as HTMLElement | null;
