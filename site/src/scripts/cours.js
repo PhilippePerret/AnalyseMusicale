@@ -110,6 +110,7 @@ async function charger() {
     return;
   }
   etat = r;
+  document.querySelector('.cours-page').classList.toggle('cours-admin', admin());   // cours déplaçables à la souris
   // Lien du mail « Informer l'élève » : /cours/student/?cours=ID ouvre la fiche du cours (une fois)
   if (coursDemande) {
     const c = etat.cours.find((x) => x.id === coursDemande);
@@ -454,7 +455,9 @@ function afficherCours(id) {
   if (admin() && c.statut === 'demande') {
     actions = `<div class="actions"><button class="bouton" data-action="accepter">Accepter la demande</button></div>
       <div class="zone-suppression" id="zoneRefus"><label class="en-ligne">Raison (facultative) <input name="raison" maxlength="500" size="30"></label><button type="button" class="supprimer" data-action="refuser">Refuser la demande</button></div>`;
-  } else if (!admin()) {
+  } else if (admin()) {
+    actions = '<div class="zone-suppression" id="zoneSuppr"><button type="button" class="supprimer" data-action="demander-suppression">Supprimer ce cours…</button></div>';
+  } else {
     const loin = c.debut && new Date(c.debut.replace(' ', 'T')).getTime() - maintenant().getTime() >= etat.delai_eleve * 3600000;
     if (c.statut === 'place' && loin) {
       actions = `<div class="actions"><button class="bouton" data-action="deplacer">Déplacer ce cours…</button></div>
@@ -630,8 +633,53 @@ function minuteCliquee(colonne, e) {
   return Math.max(h0, Math.min(h1 - etat.pas, m));
 }
 
+// Administrateur, vue semaine : un cours glissé vers un autre créneau (même durée) ouvre son édition
+// à la nouvelle date ; « Enregistrer » le déplace et prévient l'élève (mail « cours modifié »).
+let glisse = null;        // { c, bloc, x, y, decalage, actif, debut }
+let clicIgnore = false;   // clic qui suit un glisser : ignoré
+$('cal').addEventListener('pointerdown', (e) => {
+  if (vue !== 'semaine' || !admin() || e.button !== 0) return;
+  const bloc = e.target.closest('.semaine .bloc[data-cours]');
+  const c = bloc && etat.cours.find((x) => x.id === Number(bloc.dataset.cours));
+  if (!c || !c.debut) return;
+  const r = bloc.getBoundingClientRect();
+  const s = getComputedStyle($('cal').querySelector('.semaine'));
+  const minutesParPx = (Number(s.getPropertyValue('--h1')) - Number(s.getPropertyValue('--h0'))) / bloc.parentElement.offsetHeight;
+  glisse = { c, bloc, x: e.clientX, y: e.clientY, decalage: (e.clientY - r.top) * minutesParPx, actif: false, debut: c.debut };
+});
+document.addEventListener('pointermove', (e) => {
+  if (!glisse) return;
+  if (!glisse.actif && Math.hypot(e.clientX - glisse.x, e.clientY - glisse.y) < 5) return;
+  glisse.actif = true;
+  glisse.bloc.classList.add('glisse');
+  const col = [...$('cal').querySelectorAll('.col-jour')].find((k) => { const r = k.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; });
+  if (!col) return;
+  const s = getComputedStyle($('cal').querySelector('.semaine'));
+  const h0 = Number(s.getPropertyValue('--h0')), h1 = Number(s.getPropertyValue('--h1'));
+  const brut = h0 + (e.clientY - col.getBoundingClientRect().top) / col.offsetHeight * (h1 - h0) - glisse.decalage;
+  const m = Math.max(h0, Math.min(h1 - glisse.c.duree, Math.round(brut / etat.pas) * etat.pas));
+  if (glisse.bloc.parentElement !== col) col.appendChild(glisse.bloc);
+  glisse.bloc.style.setProperty('--debut', m);
+  glisse.bloc.querySelector('.h').textContent = heure(hhmm(m));
+  glisse.debut = `${col.dataset.k} ${hhmm(m)}`;
+});
+document.addEventListener('pointerup', () => {
+  if (!glisse) return;
+  const g = glisse;
+  glisse = null;
+  if (!g.actif) return;
+  clicIgnore = true;
+  setTimeout(() => { clicIgnore = false; }, 0);
+  g.bloc.classList.remove('glisse');
+  if (g.debut === g.c.debut) return;
+  choisi = g.c.id;
+  g.bloc.classList.add('choisi');
+  formCours({ ...g.c, debut: g.debut });
+});
+
 $('cal').addEventListener('click', (e) => {
   if (vue === 'dispos') return;   // mode « Dispos » : gestes propres (pointerdown…)
+  if (clicIgnore) { clicIgnore = false; return; }
   const b = e.target.closest('[data-cours]');
   if (b) { e.preventDefault(); afficherCours(Number(b.dataset.cours)); return; }
   if (e.target.closest('.occupe')) return;

@@ -74,6 +74,8 @@
 .semaine .bloc.choisi { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--survol); }
 .semaine .bloc.demande { background: #eaf1f8; color: #2c5178; border: 1px dashed var(--survol); }
 .semaine .bloc.demande:hover, .semaine .bloc.demande.choisi { background: var(--survol); color: #fff; }
+.cours-admin .semaine .bloc[data-cours] { cursor: grab; touch-action: none; user-select: none; }
+.semaine .bloc.glisse { cursor: grabbing; opacity: 0.8; z-index: 2; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
 .semaine .bloc.occupe { background: #bbb; border-color: #bbb; color: #fff; cursor: default; text-align: center; }
 
 /* Vue mois */
