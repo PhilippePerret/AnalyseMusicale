@@ -104,7 +104,7 @@ const TYPES: Record<string, string> = { forum: 'Forum', agenda: 'Agenda', annonc
 function afficherEnvois() {
   $('envois').innerHTML = data.envois.length ? data.envois.map((e) => {
     const lieu = e.lieu_id !== null && data.lieux.some((l) => l.id === e.lieu_id) ? `<a href="#" class="lieu" data-lieu="${e.lieu_id}">${esc(e.lieu)}</a>` : esc(e.lieu);
-    const voir = e.url ? `<a href="#" class="voir" data-url="${esc(e.url)}">Voir</a>` : '';
+    const voir = e.url ? `<a href="#" class="voir" data-url="${esc(e.url)}">Voir</a> · <a href="#" class="sous" data-lien="${e.id}">Modifier</a>` : `<a href="#" data-lien="${e.id}">Ajouter le lien</a>`;
     return `<tr><td class="supprimer"><button type="button" class="lien-supprimer" data-envoi="${e.id}">Supprimer</button></td><td class="date">${dateFr(e.le)}</td><td>${lieu}${e.section ? ` <span class="sous">— ${esc(e.section)}</span>` : ''}</td><td>${esc(e.titre)}</td><td>${esc(e.pseudo)}</td><td class="voir">${voir}</td></tr>`;
   }).join('')
     : '<tr><td class="vide" colspan="6">Aucun envoi</td></tr>';
@@ -121,10 +121,38 @@ $('envois').addEventListener('click', (ev) => {
   const a = (ev.target as HTMLElement).closest('a') as HTMLAnchorElement | null;
   if (!a) return;
   ev.preventDefault();
+  if (a.dataset.lien) return ouvrirLienEnvoi(Number(a.dataset.lien), a);
   if (a.dataset.url) return void api('ouvrir', { url: a.dataset.url });
   const l = data.lieux.find((x) => x.id === Number(a.dataset.lieu));
   if (l) siQuitterLieu(() => ouvrirLieu(l));
 });
+
+// Lien de l'annonce ajouté après coup : petite fenêtre modale juste au-dessus du lien cliqué
+let envoiLien: number | null = null;
+const dlgLien = $<HTMLDialogElement>('dlgLienEnvoi');
+dlgLien.addEventListener('cancel', (ev) => ev.preventDefault());
+function ouvrirLienEnvoi(id: number, a: HTMLElement) {
+  const e = data.envois.find((x) => x.id === id)!;
+  envoiLien = id;
+  $('dlgLienLieu').textContent = e.lieu + (e.section ? ` — ${e.section}` : '');
+  const champ = $<HTMLInputElement>('dlgLienUrl');
+  champ.value = e.url;
+  dlgLien.showModal();
+  const r = a.getBoundingClientRect(), d = dlgLien.getBoundingClientRect();
+  dlgLien.style.left = `${Math.max(8, Math.min(r.right - d.width, innerWidth - d.width - 8))}px`;
+  dlgLien.style.top = `${Math.max(8, r.top - d.height - 6)}px`;
+  champ.focus(); champ.select();
+}
+$('lienAnnuler').addEventListener('click', () => { envoiLien = null; dlgLien.close(); });
+async function enregistrerLienEnvoi() {
+  const id = envoiLien; envoiLien = null;
+  dlgLien.close();
+  if (id === null) return;
+  await api('lien-envoi', { id, url: $<HTMLInputElement>('dlgLienUrl').value });
+  await charger();
+}
+$('lienEnregistrer').addEventListener('click', enregistrerLienEnvoi);
+$('dlgLienUrl').addEventListener('keydown', (ev) => { if ((ev as KeyboardEvent).key === 'Enter') { ev.preventDefault(); enregistrerLienEnvoi(); } });
 
 // Suppression d'un envoi (dépôt échoué) : confirmation (fenêtre modale)
 let envoiASupprimer: number | null = null;

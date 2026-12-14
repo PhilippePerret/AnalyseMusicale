@@ -134,6 +134,12 @@ import './diffusion.css';
     <div class="boutons"><button type="button" class="bouton" id="envoiAnnuler">Annuler</button><button type="button" class="bouton perdre" id="envoiConfirmer">Supprimer</button></div>
   </dialog>
 
+  <dialog class="lien-envoi" id="dlgLienEnvoi">
+    <p>Lien de l’annonce sur «&nbsp;<span id="dlgLienLieu"></span>&nbsp;»</p>
+    <input type="text" id="dlgLienUrl" placeholder="https://…">
+    <div class="boutons"><button type="button" class="bouton" id="lienAnnuler">Annuler</button><button type="button" class="bouton" id="lienEnregistrer">Enregistrer</button></div>
+  </dialog>
+
   <h2 class="rubrique-admin">Envois</h2>
   <table class="annonces">
     <thead><tr><th></th><th>Date</th><th>Lieu</th><th>Message</th><th>Pseudo</th><th></th></tr></thead>

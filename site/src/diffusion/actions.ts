@@ -63,6 +63,7 @@ export function enregistrerLieu(l: any) {
   return id;
 }
 
+export function lienEnvoi(id: number, url: string) { db().prepare('UPDATE envois SET url=? WHERE id=?').run(String(url ?? '').trim().slice(0, 2000), Number(id)); }
 export function supprimerEnvoi(id: number) { db().prepare('DELETE FROM envois WHERE id=?').run(Number(id)); }
 export function supprimerLieu(id: number) { db().prepare('DELETE FROM lieux WHERE id=?').run(Number(id)); }
 
