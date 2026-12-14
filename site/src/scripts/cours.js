@@ -40,11 +40,14 @@ const lien = (v) => /^https?:\/\//.test(v) ? `<a href="${esc(v)}" target="_blank
 
 async function api(donnees) {
   const options = donnees === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Cami': '1' }, body: JSON.stringify(donnees) };
-  const rep = await fetch('/api/cours.php', { credentials: 'same-origin', ...options });
+  let rep;
+  try { rep = await fetch('/api/cours.php', { credentials: 'same-origin', ...options }); } catch { return { ok: false, erreur: 'reseau' }; }
   try { return await rep.json(); } catch { return { ok: false, erreur: 'serveur' }; }
 }
 
 const ERREURS = {
+  serveur: 'Le serveur a rencontré un problème. Merci de réessayer dans un instant.',
+  reseau: 'Le serveur ne répond pas. Merci de réessayer dans un instant.',
   passe: 'Ce créneau est déjà passé.',
   indisponible: 'Ce créneau sort des disponibilités de Philippe Perret.',
   occupe: 'Ce créneau chevauche un autre cours.',

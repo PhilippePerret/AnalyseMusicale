@@ -52,7 +52,8 @@ const prochain = () => Object.keys(etat.seances).sort().find((k) => etat.seances
 
 async function api(script, donnees) {
   const options = donnees === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Cami': '1' }, body: JSON.stringify(donnees) };
-  const rep = await fetch(`/api/${script}`, { credentials: 'same-origin', ...options });
+  let rep;
+  try { rep = await fetch(`/api/${script}`, { credentials: 'same-origin', ...options }); } catch { return { ok: false, erreur: 'reseau' }; }
   try { return await rep.json(); } catch { return { ok: false, erreur: 'serveur' }; }
 }
 

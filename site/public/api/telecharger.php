@@ -22,6 +22,8 @@ if ($jeton !== '') {
   $st = db()->prepare('SELECT * FROM telechargements WHERE jeton = ?');
   $st->execute([$jeton]);
   $t = preg_match('/^[0-9a-f]{32}$/', $jeton) ? ($st->fetch() ?: null) : null;
+  $st->closeCursor();
+  unset($st);   // connexion libérable avant l'envoi du fichier (servir_fichier_ta)
   if (!$t) aller('/table-analyse/');
   // Premier clic : adresse confirmée ; chaque clic compte comme un téléchargement
   db()->prepare('UPDATE telechargements SET telecharge_le = COALESCE(telecharge_le, ?), clics = clics + 1 WHERE id = ?')->execute([$maintenant, $t['id']]);

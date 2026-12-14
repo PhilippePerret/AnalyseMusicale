@@ -178,14 +178,17 @@ function dossier_donnees(): string {
   return dirname(getenv('CAMI_DB') ?: '/home/icare/data/analyse_musicale/cami.sqlite');
 }
 
-function db(): PDO {
+// Connexion unique à la base. db(true) la ferme (avant un envoi long : téléchargement).
+function db(bool $fermer = false): ?PDO {
   static $pdo = null;
+  if ($fermer) { $pdo = null; return null; }
   if ($pdo) return $pdo;
   $fichier = getenv('CAMI_DB') ?: '/home/icare/data/analyse_musicale/cami.sqlite';
   if (!is_dir(dirname($fichier))) mkdir(dirname($fichier), 0750, true);
   $pdo = new PDO('sqlite:' . $fichier, null, null, [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_TIMEOUT => 10,   // base occupée : attente maximale de 10 s (60 s par défaut)
   ]);
   $pdo->exec('PRAGMA foreign_keys = ON');
   $pdo->exec(SCHEMA);
@@ -258,10 +261,16 @@ function demarrer_session(): void {
 function user_courant(): ?array {
   if (!isset($_COOKIE['cami'])) return null;   // pas de session ouverte pour un simple visiteur
   demarrer_session();
-  if (empty($_SESSION['uid'])) return null;
+  $uid = (int) ($_SESSION['uid'] ?? 0);
+  // Session libérée aussitôt lue : les requêtes simultanées d'un même visiteur ne s'attendent plus
+  // (connecter() et la déconnexion la rouvrent)
+  session_write_close();
+  if (!$uid) return null;
   $st = db()->prepare('SELECT * FROM users WHERE id = ? AND confirme = 1');
-  $st->execute([$_SESSION['uid']]);
-  return $st->fetch() ?: null;
+  $st->execute([$uid]);
+  $user = $st->fetch() ?: null;
+  $st->closeCursor();
+  return $user;
 }
 
 function connecter(array $user): void {
@@ -389,6 +398,9 @@ function servir_fichier_ta(string $fichier): void {
     exit;
   }
   @set_time_limit(0);
+  // Envoi long : base et session libérées pendant tout l'envoi du fichier
+  if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+  db(true);
   while (ob_get_level()) ob_end_clean();
   header('Content-Type: application/octet-stream');
   header('Content-Disposition: attachment; filename="' . $fichier . '"; filename*=UTF-8\'\'' . rawurlencode($fichier));

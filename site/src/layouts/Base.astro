@@ -38,6 +38,36 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
   {!indexer && <meta name="robots" content="noindex, nofollow">}
   <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}>
   <link rel="icon" href="/logo-carres-lettres-portee-200.jpg">
+  <script is:inline>
+    // Requêtes vers /api/ : délai maximal (15 s en lecture, 30 s en écriture) ; lecture (GET)
+    // relancée jusqu'à 3 fois si le serveur ne répond pas ou répond par une erreur 5xx.
+    (function () {
+      var natif = window.fetch.bind(window);
+      var attendre = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+      window.fetch = function (ressource, options) {
+        var url = typeof ressource === 'string' ? ressource : (ressource && ressource.url) || '';
+        var api = /^\/api\//.test(url) || url.indexOf(location.origin + '/api/') === 0;
+        if (!api) return natif(ressource, options);
+        options = options || {};
+        var lecture = !options.method || options.method.toUpperCase() === 'GET';
+        var delai = lecture ? 15000 : 30000;
+        var essai = function (n) {
+          var ctrl = new AbortController();
+          var minuteur = setTimeout(function () { ctrl.abort(); }, delai);
+          return natif(ressource, Object.assign({}, options, { signal: ctrl.signal })).then(function (r) {
+            clearTimeout(minuteur);
+            if (lecture && r.status >= 500 && n < 3) return attendre(n * 1500).then(function () { return essai(n + 1); });
+            return r;
+          }, function (e) {
+            clearTimeout(minuteur);
+            if (lecture && n < 3) return attendre(n * 1500).then(function () { return essai(n + 1); });
+            throw e;
+          });
+        };
+        return essai(1);
+      };
+    })();
+  </script>
 </head>
 <body>
   <header class="site">

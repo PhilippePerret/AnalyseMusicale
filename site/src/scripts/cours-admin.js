@@ -12,6 +12,8 @@ const date = (s) => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(2, 4)}` : 
 let etat = null;
 
 const ERREURS = {
+  serveur: 'Le serveur a rencontré un problème. Merci de réessayer dans un instant.',
+  reseau: 'Le serveur ne répond pas. Merci de réessayer dans un instant.',
   email: 'Adresse e-mail invalide.',
   existe: 'Cette personne est déjà élève.',
   email_pris: 'Cette adresse appartient déjà à un autre compte.',
@@ -22,7 +24,8 @@ const ERREURS = {
 
 async function api(donnees) {
   const options = donnees === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Cami': '1' }, body: JSON.stringify(donnees) };
-  const rep = await fetch('/api/cours.php', { credentials: 'same-origin', ...options });
+  let rep;
+  try { rep = await fetch('/api/cours.php', { credentials: 'same-origin', ...options }); } catch { return { ok: false, erreur: 'reseau' }; }
   try { return await rep.json(); } catch { return { ok: false, erreur: 'serveur' }; }
 }
 
