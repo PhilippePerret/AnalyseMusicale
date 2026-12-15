@@ -2,7 +2,7 @@
 # Double-clic après une séance des « Jeudis de l'analyse » (dernière analyse du dossier local des analyses) :
 # 1. vérifie export/direct.mp4 (vidéo finale montée) et export/analyse-direct-….pdf ;
 # 2. dépose le PDF sur le serveur (www/analyse_musicale/analyses-en-direct/, protégé du --delete du déploiement) ;
-# 3. dépose la vidéo sur YouTube (publication immédiate, titre « Analyses Musicales en Direct — … »,
+# 3. dépose la vidéo sur YouTube (publication immédiate, titre « Analyse Musicale en Direct — <compositeur> <œuvre> »,
 #    description site/src/content/youtube/description-direct.txt + ligne du PDF sous « Œuvre analysée ») ;
 # 4. remplace le lien de la séance du calendrier (direct YouTube) par celui de la vidéo ;
 # 5. succès : fichier publication-cami.txt écrit dans le dossier de l'analyse (analyse jamais retraitée).
@@ -94,7 +94,8 @@ except Exception as err:
 print(f'{VERT}✔{FIN} PDF en ligne : {lien_pdf}')
 
 # 2. Vidéo sur YouTube (description avec le lien du PDF)
-titre = ('Analyses Musicales en Direct' + (f' — {piece}' if piece else ''))[:100]
+nom = ' '.join(x for x in (brut(compositeur), brut(oeuvre)) if x)
+titre = ('Analyse Musicale en Direct' + (f' — {nom}' if nom else ''))[:100]
 valeurs = {
     '{analyste}': 'Philippe Perret' if s['analyste'] == 'Ph. Perret' else brut(s['analyste']),
     '{oeuvre}': piece, '{partition}': s['partition'], '{site}': SITE,

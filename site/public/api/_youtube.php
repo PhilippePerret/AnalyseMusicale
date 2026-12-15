@@ -99,8 +99,8 @@ function yt_description(array $s): string {
 // Crée le direct programmé de la séance ; renvoie son adresse permanente
 function creer_direct(array $s): string {
   if (empty($s['debut'])) throw new ErreurYoutube('debut');
-  $piece = trim(yt_brut($s['compositeur']) . ($s['compositeur'] !== '' && $s['oeuvre'] !== '' ? ', ' : '') . yt_brut($s['oeuvre']));
-  $titre = mb_substr('Analyses Musicales en Direct' . ($piece !== '' ? " — $piece" : ''), 0, 100);
+  $nom = trim(yt_brut($s['compositeur']) . ' ' . yt_brut($s['oeuvre']));
+  $titre = mb_substr('Analyse Musicale en Direct' . ($nom !== '' ? " — $nom" : ''), 0, 100);
   $heure = function (string $h) use ($s) { return (new DateTime($s['jour'] . ' ' . $h))->format(DateTime::RFC3339); };
 
   $emission = yt('POST', '/liveBroadcasts?part=snippet,status,contentDetails', [
