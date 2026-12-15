@@ -45,9 +45,11 @@ export const POST: APIRoute = async ({ params, request }) => {
       case 'supprimer-lieu': A.supprimerLieu(d.id); return json({ ok: true });
       case 'diffuser': {
         const p = A.preparerDiffusion(d.message_id, d.lieu_id);
-        if (p.emplacement?.url) ouvrirSafari(p.emplacement.url);
+        // Sans emplacement : page de présentation, sinon page d'inscription du lieu
+        const url = p.emplacement?.url || p.lieu.url_presentation || p.lieu.inscription || '';
+        if (url) ouvrirSafari(url);
         await copierSuite([p.titre, p.corps]);
-        return json({ ok: true, emplacement: p.emplacement, titre: p.titre, corps: p.corps });
+        return json({ ok: true, emplacement: p.emplacement, url, titre: p.titre, corps: p.corps });
       }
       case 'copier-identifiants': {
         const l = db().prepare('SELECT pseudo, code FROM lieux WHERE id=?').get(Number(d.lieu_id)) as { pseudo: string; code: string } | undefined;

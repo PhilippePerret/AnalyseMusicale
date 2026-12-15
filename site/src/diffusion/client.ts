@@ -82,11 +82,10 @@ function afficherLieux() {
   const lieux = data.lieux.filter((l) => { const e = etatsLieu(l); return filtre.every((x) => e.includes(x)); });
   ul.innerHTML = lieux.length ? lieux.map((l) => {
     const env = dernierEnvoi(l.id, choisi);
-    const aEmpl = data.emplacements.some((e) => e.lieu_id === l.id && e.url);
     const recent = env && Date.now() - new Date(env.le).getTime() < SIX_MOIS;
     const sans = Boolean(l.sans_inscription);
     const inscrit = sans || Boolean(l.pseudo && l.code);
-    const possible = choisi !== null && aEmpl && !recent;
+    const possible = choisi !== null && !recent;
     const sections = data.emplacements.filter((e) => e.lieu_id === l.id).map((e) => e.section).filter(Boolean);
     // Lieux où le message choisi a été diffusé : même fond que le message choisi (issue #49)
     const diffuseIci = choisi !== null && data.envois.some((e) => e.message_id === choisi && e.lieu_id === l.id);
@@ -95,7 +94,7 @@ function afficherLieux() {
         : !sans && !l.presente && !l.presentation_impossible ? `inscrit le ${dateFr(l.inscrit_le)} · <span class="non-inscrit">non présenté</span>`
         : `dernier envoi${choisi ? ' de ce message' : ''} : ${dateFr(env?.le ?? null)}`}</span>`
       + (inscrit
-        ? `<button type="button" class="bouton petit diffuser"${possible ? '' : ' aria-disabled="true"'} title="${choisi === null ? 'Choisir d’abord un message' : recent ? 'Déjà diffusé il y a moins de 6 mois' : !aEmpl ? 'Aucun emplacement avec URL' : ''}">Diffuser</button></li>`
+        ? `<button type="button" class="bouton petit diffuser"${possible ? '' : ' aria-disabled="true"'} title="${choisi === null ? 'Choisir d’abord un message' : recent ? 'Déjà diffusé il y a moins de 6 mois' : ''}">Diffuser</button></li>`
         : `<button type="button" class="bouton petit inscrire" title="Ouvre la fiche du lieu">S’inscrire</button></li>`);
   }).join('') : '<li class="vide">Aucun lieu</li>';
 }
@@ -228,7 +227,8 @@ async function diffuser(lieuId: number) {
   const e: Emplacement | null = r.emplacement;
   $('diffMessage').textContent = data.messages.find((m) => m.id === choisi)?.titre ?? '';
   $('diffLieu').textContent = `${l.nom}${e?.section ? ` — ${e.section}` : ''}`;
-  $('diffEmplacement').innerHTML = e?.url ? `<a href="${esc(e.url)}" class="ouvrir">${esc(e.url)}</a>` : '—';
+  const url = e?.url || r.url;
+  $('diffEmplacement').innerHTML = url ? `<a href="${esc(url)}" class="ouvrir">${esc(url)}</a>` : '—';
   $('diffPseudo').textContent = l.pseudo || '—';
   $('diffCode').textContent = l.code ? '••••••••••••' : '—';
   $<HTMLInputElement>('diffUrl').value = '';
