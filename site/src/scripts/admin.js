@@ -61,9 +61,7 @@ function ligne(p) {
   tr.append(caseTd, tdEmail);
 
   const tdOrigine = el('td', 'origine');
-  const telechargees = p.telechargements.filter((t) => t.telecharge_le);
-  if (telechargees.length) tdOrigine.append(el('span', 'badge ta', 'TbA'));
-  else if (p.telechargements.length) tdOrigine.append(el('span', 'badge attente', 'lien non utilisé'));
+  if (p.telechargements.length) tdOrigine.append(el('span', 'badge ta', 'TbA'));
   if (p.inscription) {
     const i = p.inscription;
     if (i.source === 'main') tdOrigine.append(el('span', 'badge main', 'Ajouté'));
@@ -74,8 +72,8 @@ function ligne(p) {
 
   const tdDetail = el('td', 'detail');
   p.telechargements.forEach((t) => {
-    const texte = [t.version && `version ${t.version}`, t.systeme, t.telecharge_le ? date(t.telecharge_le) : `demandé le ${date(t.le)}`].filter(Boolean).join(' — ');
-    tdDetail.append(el('div', t.telecharge_le ? '' : 'attente', texte));
+    const texte = [t.version && `version ${t.version}`, t.systeme, date(t.telecharge_le || t.le)].filter(Boolean).join(' — ');
+    tdDetail.append(el('div', '', texte));
   });
   if (p.inscription) {
     const i = p.inscription;

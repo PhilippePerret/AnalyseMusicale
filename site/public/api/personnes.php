@@ -75,7 +75,7 @@ if ($action === 'supprimer') {
   $emails = array_diff(emails_recus($e['emails'] ?? null), ADMINS);
   foreach ($emails as $email) {
     db()->prepare('DELETE FROM users WHERE lower(email) = ?')->execute([$email]);
-    db()->prepare('DELETE FROM telechargements WHERE lower(email) = ?')->execute([$email]);
+    // Historique des téléchargements de la Table d'analyse conservé
     db()->prepare('DELETE FROM contacts WHERE lower(email) = ?')->execute([$email]);
     brevo_supprimer($email);
   }

@@ -322,7 +322,10 @@ test('administrateur : ajout à la main, message avec pièce jointe, suppression
   r = await admin.post('personnes.php', { action: 'supprimer', emails: ['main@example.com', 'ami@example.com', 'seul@example.com', 'philippe.perret@analyse-musicale.fr'] });
   assert.equal(r.supprimees, 3);
   l = await liste(admin);
-  assert.equal(personne(l, 'main@example.com'), undefined);
+  // Téléchargements conservés : l'adresse reste listée par son historique seul
+  const gardee = personne(l, 'main@example.com');
+  assert.equal(gardee.inscription, null);
+  assert.equal(gardee.telechargements.length, 1);
   assert.equal(personne(l, 'ami@example.com'), undefined);
   assert.equal(personne(l, 'seul@example.com'), undefined);
   assert.ok(personne(l, 'philippe.perret@analyse-musicale.fr'));
