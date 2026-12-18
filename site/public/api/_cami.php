@@ -172,6 +172,22 @@ CREATE TABLE IF NOT EXISTS rappels_cours (   -- rappel traité : cours, destinat
   envoye INTEGER NOT NULL DEFAULT 0,   -- 0 : sauté (déjà passé à la programmation, ou délai plus proche dû)
   PRIMARY KEY (cours_id, user_id, delai, debut)
 );
+CREATE TABLE IF NOT EXISTS factures_cours (   -- factures mensuelles des cours (section locale « Facturation des cours »)
+  mois TEXT NOT NULL,               -- AAAA-MM : mois des cours facturés
+  user_id INTEGER NOT NULL,
+  longid TEXT NOT NULL,             -- n° de la facture (DATA de l'entreprise), ex. CAM-20270102-179
+  facture_id INTEGER NOT NULL,      -- identifiant de la facture dans les DATA
+  montant REAL NOT NULL,
+  cours TEXT NOT NULL DEFAULT '[]', -- identifiants des cours facturés (JSON)
+  produite_le TEXT NOT NULL,
+  envoyee_le TEXT,
+  PRIMARY KEY (mois, user_id)
+);
+CREATE TABLE IF NOT EXISTS factures_rappels (   -- rappels à Philippe : factures du mois à produire
+  mois TEXT PRIMARY KEY,
+  nombre INTEGER NOT NULL,
+  dernier TEXT NOT NULL
+);
 SQL;
 
 function dossier_donnees(): string {

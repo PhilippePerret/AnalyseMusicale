@@ -1,0 +1,6 @@
+// Cours — avis à Philippe : factures du mois non produites au 15 du mois suivant (premier avis)
+// Variables : {mois} (ex. « décembre 2026 »)
+Objet : CAMI • Factures de {mois} à produire
+Les factures des cours de {mois} restent à produire.
+
+Rejoindre la section « Facturation des cours » sur le site local.

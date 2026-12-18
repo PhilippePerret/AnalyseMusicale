@@ -12,7 +12,7 @@ const ELEVES = [
   { pseudo: 'Marco', nom: 'Marc Lefèvre', email: 'marc.l@orange.fr', client: 'client 23', nouveau: false, cours: ['5 nov.', '19 nov.'], type: 'binôme', montant: 50, deja: 'CAM-20261202-179' },
 ];
 const A_FACTURER = ELEVES.filter(e => !e.deja);
-const ETAPES = ['Bilan', 'Vérification', 'Validation', 'Production', 'Envoi', 'Confirmation'];
+const ETAPES = ['Validation', 'Envoi', 'Confirmation'];
 const total = A_FACTURER.reduce((s, e) => s + e.montant, 0);
 const MAJ = MOIS.toUpperCase();
 ---
@@ -38,66 +38,26 @@ const MAJ = MOIS.toUpperCase();
 
       {n === 0 && <>
         {ELEVES.map(e => (
-          <div class="ligne">
-            <span class="qui">{e.pseudo} <span class="sous">— {e.email}</span></span>
-            <span>{e.cours.length} × {e.type}</span>
-            <span class="nb">{e.montant} €</span>
-            <span class="sous">{e.cours.join(', ')}</span>
-          </div>
-        ))}
-        <div class="boutons"><span class="sous">3 élèves · 8 cours</span><button type="button" class="bouton">Vérifier dans les DATA</button></div>
-      </>}
-
-      {n === 1 && <>
-        {ELEVES.map(e => (
           <div class={e.deja ? 'ligne deja' : 'ligne'}>
-            <span class="qui">{e.pseudo}{!e.nouveau && <span class="sous"> — {e.nom}</span>}</span>
-            <span>{e.cours.length} × {e.type}</span>
-            <span class="nb">{e.montant} €</span>
-            <span>{e.deja ? <span class="alerte">déjà facturé ({e.deja})</span> : e.nouveau ? <span class="alerte">nouveau client : fiche à créer</span> : <span class="sous">fiche existante ({e.client})</span>}</span>
-          </div>
-        ))}
-        <div class="boutons"><button type="button" class="bouton">Retour</button><button type="button" class="bouton">Continuer</button></div>
-      </>}
-
-      {n === 2 && <>
-        {ELEVES.map(e => (
-          <div class={e.deja ? 'ligne deja' : 'ligne'}>
-            <span class="qui">{e.pseudo}{!e.nouveau && <span class="sous"> — {e.nom}</span>}</span>
+            <span class="qui">{e.pseudo}{!e.nouveau && <span class="sous"> — {e.nom}</span>}<br /><span class="sous">{e.cours.join(', ')}</span></span>
             <span>{e.cours.length} × {e.type}</span>
             <span class="nb">{e.montant} €</span>
             <span>{e.deja ? <span class="alerte">déjà facturé ({e.deja})</span> : e.nouveau ? <span class="nouveau"><input type="text" size="9" placeholder="Prénom" /> <input type="text" size="10" placeholder="Nom" /> <input type="text" size="18" placeholder="Adresse (facult.)" /></span> : <span class="sous">{e.client}</span>}</span>
           </div>
         ))}
-        <div class="boutons"><button type="button" class="bouton">Retour</button><button type="button" class="bouton">Valider et produire ({total} €)</button></div>
+        <div class="boutons"><button type="button" class="bouton">Retour</button><span class="sous">total : {total} €</span><button type="button" class="bouton">Valider et produire</button></div>
       </>}
 
-      {n === 3 && <>
-        <div class="ligne"><span class="qui">Berny <span class="sous">— Bernard Waterlot</span></span><span>vente 920</span><span class="nb">160 €</span><span><a href="#">Facture CAM-20261218-179 (PDF)</a></span></div>
-        <div class="ligne"><span class="qui">clairedm <span class="sous">— Claire Dumas</span></span><span>client 28 créé · vente 921</span><span class="nb">50 €</span><span><a href="#">Facture CAM-20261218-180 (PDF)</a></span></div>
-        <p class="ok">Factures produites dans les DATA de l'entreprise.</p>
-        <div class="boutons"><span></span><button type="button" class="bouton">Continuer vers l'envoi</button></div>
-      </>}
-
-      {n === 4 && <>
-        <label class="en-regard"><span>Titre</span><input type="text" value="🎼 Analyse musicale — Facture 11/2026" readonly /></label>
-        <label class="en-regard haut"><span>Message</span><textarea rows="8" readonly>{`Bonjour <pseudo>,
-
-Merci de trouver ci-joint la facture pour les cours d'analyse musicale de Philippe Perret du mois de ${MOIS}
-
-Bien à toi,
-
-Philippe Perret`}</textarea></label>
-        {A_FACTURER.map(e => (
-          <div class="ligne"><span class="qui">{e.pseudo}</span><span class="sous">{e.email}</span><span class="nb">{e.montant} €</span><span><a href="#">pièce jointe : facture (PDF)</a></span></div>
+      {n === 1 && <>
+        {A_FACTURER.map((e, i) => (
+          <div class="ligne large"><span class="qui">{e.pseudo} <span class="sous">— {e.nom}</span></span><span class="sous">{e.email}</span><span class="nb">{e.montant} €</span><span><a href="#">Facture CAM-20261218-{179 + i} (PDF)</a></span></div>
         ))}
-        <p class="sous">Copie de chaque envoi à Philippe Perret.</p>
-        <div class="boutons"><button type="button" class="bouton">Retour</button><button type="button" class="bouton">Envoyer les factures</button></div>
+        <div class="boutons"><span></span><button type="button" class="bouton">Envoyer les factures</button></div>
       </>}
 
-      {n === 5 && <>
+      {n === 2 && <>
         {A_FACTURER.map(e => (
-          <div class="ligne"><span class="qui">{e.pseudo}</span><span class="sous">{e.email}</span><span class="nb">{e.montant} €</span><span class="ok">envoyée le 18 déc. 2026 à 15 h 42</span></div>
+          <div class="ligne large"><span class="qui">{e.pseudo}</span><span class="sous">{e.email}</span><span class="nb">{e.montant} €</span><span class="ok">envoyée le 18 déc. 2026 à 15 h 42</span></div>
         ))}
         <p class="ok">2 factures envoyées, copie à Philippe Perret.</p>
         <div class="boutons"><span></span><button type="button" class="bouton">Terminer</button></div>

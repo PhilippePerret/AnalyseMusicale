@@ -132,6 +132,13 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
       lienLocal.textContent = 'Diffusion annonces';
       lienLocal.classList.toggle('actif', location.pathname.startsWith('/diffusion'));
       lienLocal.hidden = false;
+      // Section locale « Facturation cours », à côté
+      var lienFactures = lienLocal.cloneNode(false);
+      lienFactures.removeAttribute('id');
+      lienFactures.href = '/factures/';
+      lienFactures.textContent = 'Facturation cours';
+      lienFactures.classList.toggle('actif', location.pathname.startsWith('/factures'));
+      lienLocal.after(lienFactures);
       var liensLocaux = document.getElementById('liensAdmin');
       if (liensLocaux) liensLocaux.remove();
     }

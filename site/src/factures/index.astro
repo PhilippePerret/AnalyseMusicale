@@ -1,0 +1,31 @@
+---
+// Section LOCALE « Facturation cours » (issue #37 ; serveur de développement du Mac seulement, jamais construite ni déployée).
+// Cours du mois précédent lus en ligne ; trois étapes : Validation (DATA + PDF), Envoi, Confirmation.
+import Base from '../layouts/Base.astro';
+import '../styles/admin.css';
+import './factures.css';
+---
+<Base title="Facturation cours" indexer={false} piedDePage={false}>
+<div class="row admin factures">
+  <h1 class="titre-page">Facturation cours</h1>
+
+  <div class="barre" id="accueil">
+    <p class="sous" id="derniere"></p>
+    <button type="button" class="bouton" id="demarrer">Produire et envoyer les factures du mois précédent</button>
+  </div>
+  <p class="alerte" id="erreur" hidden></p>
+
+  <div id="etapes" hidden>
+    <ol class="etapes C2">
+      <li data-etape="0">Validation</li><li data-etape="1">Envoi</li><li data-etape="2">Confirmation</li>
+    </ol>
+    <div class="panneau">
+      <h3 id="titreEtape"></h3>
+      <div id="lignes"></div>
+      <p id="message" hidden></p>
+      <div class="boutons" id="boutons"></div>
+    </div>
+  </div>
+</div>
+</Base>
+<script src="./client.ts"></script>

@@ -1,0 +1,10 @@
+// Cours — facture mensuelle envoyée à l'élève (copie à Philippe) depuis la section locale « Facturation des cours »
+// Variables : {pseudo}, {mois} (ex. « décembre 2026 »), {mm} (ex. 12), {aaaa}
+Objet : 🎼 Analyse musicale — Facture {mm}/{aaaa}
+Bonjour {pseudo},
+
+Merci de trouver ci-joint la facture pour les cours d'analyse musicale de Philippe Perret du mois de {mois}
+
+Bien à toi,
+
+Philippe Perret
