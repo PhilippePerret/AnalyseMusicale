@@ -1,0 +1,37 @@
+/* Section LOCALE « Facturation cours » (issue #37) */
+.factures .variante { margin: 1.5em 0 3em; padding-top: 1em; border-top: 1px dashed #bbb; }
+.factures .nom-variante { font-size: 1em; color: #777; margin: 0 0 1em; }
+.factures .sous { color: #777; font-size: 0.9em; }
+.factures .alerte { color: #a33; margin: 0.2em 0; }
+.factures .ok { color: var(--courant); }
+.factures fieldset.eleve { max-width: 38em; margin: 0 0 0.8em; padding: 0.4em 0.9em 0.6em; border: 1px solid #ccc; border-radius: 3px; }
+.factures fieldset.eleve legend { padding: 0 0.4em; color: var(--principal); font-weight: 700; }
+.factures fieldset.eleve p { margin: 0.2em 0; }
+.factures .deja { opacity: 0.55; }
+.factures .nouveau { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 1em; }
+.factures .nouveau label { display: flex; align-items: center; gap: 0.4em; }
+.factures .actions { max-width: 38em; align-items: center; }
+.factures ul.produites { margin: 0; padding-left: 1.2em; }
+.factures table.tableau { width: 100%; border-collapse: collapse; }
+.factures table.tableau th { text-align: left; color: var(--principal); border-bottom: 2px solid var(--principal); padding: 0.2em 0.5em; }
+.factures table.tableau td { border-bottom: 1px solid #e2e2e2; padding: 0.35em 0.5em; vertical-align: top; }
+.factures .nb { text-align: right; white-space: nowrap; }
+.factures table.tableau + .actions { max-width: none; }
+.factures ol.etapes { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 0.9em; color: #999; }
+.factures ol.etapes .num { display: none; }
+.factures ol.etapes li.faite { color: var(--principal); }
+.factures ol.etapes li.courante { color: var(--principal); font-weight: 700; }
+.factures ol.etapes + .panneau { margin-top: 0.3em; }
+/* C1 */
+.factures ol.etapes.C1 li:not(:last-child)::after { content: '›'; margin: 0 0.6em; color: #bbb; font-weight: 400; }
+/* C2 */
+.factures ol.etapes.C2 { gap: 0.2em; }
+.factures ol.etapes.C2 li { padding: 0.1em 0.7em; border-bottom: 3px solid transparent; }
+.factures ol.etapes.C2 li.courante { border-bottom-color: var(--principal); }
+.factures ol.etapes.C2 + .panneau { margin-top: 0; border-top-width: 1px; }
+/* C3 */
+.factures ol.etapes.C3 { gap: 1.1em; }
+.factures ol.etapes.C3 .num { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; margin-right: 0.25em; border-radius: 50%; border: 1px solid #ccc; font-size: 0.85em; }
+.factures ol.etapes.C3 li.faite .num { border-color: var(--principal); }
+.factures ol.etapes.C3 li.courante .num { color: #fff; background: var(--principal); border-color: var(--principal); }
+.factures .panneau .ligne { display: grid; grid-template-columns: 14em 11em 4em 1fr; gap: 1em; align-items: center; padding: 0.2em 0; border-bottom: 1px solid #e2e2e2; }

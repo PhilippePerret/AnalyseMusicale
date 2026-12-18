@@ -1,0 +1,109 @@
+---
+// MAQUETTES (à valider) de la section locale « Facturation cours » (issue #37). Données fictives.
+// Retenu : variante C2 (étapes numérotées, une à la fois ; onglets fins posés sur le trait du panneau).
+import Base from '../layouts/Base.astro';
+import '../styles/admin.css';
+import './factures.css';
+
+const MOIS = 'novembre 2026';
+const ELEVES = [
+  { pseudo: 'Berny', nom: 'Bernard Waterlot', email: 'berny.wat@gmail.com', client: 'client 17', nouveau: false, cours: ['3 nov.', '10 nov.', '17 nov.', '24 nov.'], type: 'solo', montant: 160 },
+  { pseudo: 'clairedm', nom: 'Claire Dumas', email: 'claire.d@free.fr', client: '', nouveau: true, cours: ['5 nov.', '19 nov.'], type: 'binôme', montant: 50 },
+  { pseudo: 'Marco', nom: 'Marc Lefèvre', email: 'marc.l@orange.fr', client: 'client 23', nouveau: false, cours: ['5 nov.', '19 nov.'], type: 'binôme', montant: 50, deja: 'CAM-20261202-179' },
+];
+const A_FACTURER = ELEVES.filter(e => !e.deja);
+const ETAPES = ['Bilan', 'Vérification', 'Validation', 'Production', 'Envoi', 'Confirmation'];
+const total = A_FACTURER.reduce((s, e) => s + e.montant, 0);
+const MAJ = MOIS.toUpperCase();
+---
+<Base title="Facturation cours — maquettes" indexer={false} piedDePage={false}>
+<div class="row admin factures">
+  <h1 class="titre-page">Facturation cours — maquettes</h1>
+
+  {/* ---------- Avant ---------- */}
+  <section class="variante">
+    <h2 class="nom-variante">Arrivée sur la page</h2>
+    <div class="barre"><h2 class="rubrique-admin">Facturation cours</h2><button type="button" class="bouton">Produire et envoyer les factures du mois précédent</button></div>
+    <p class="sous">Dernières factures de cours : octobre 2026 (2 factures, 4 déc. 2026).</p>
+  </section>
+
+  {ETAPES.map((nom, n) => (
+  <section class="variante">
+    <h2 class="nom-variante">Étape {n + 1} — {nom}</h2>
+    <ol class="etapes C2">
+      {ETAPES.map((et, i) => <li class={i < n ? 'faite' : i === n ? 'courante' : undefined}>{et}</li>)}
+    </ol>
+    <div class="panneau">
+      <h3>{n + 1}. {nom.toUpperCase()} — COURS DE {MAJ}</h3>
+
+      {n === 0 && <>
+        {ELEVES.map(e => (
+          <div class="ligne">
+            <span class="qui">{e.pseudo} <span class="sous">— {e.email}</span></span>
+            <span>{e.cours.length} × {e.type}</span>
+            <span class="nb">{e.montant} €</span>
+            <span class="sous">{e.cours.join(', ')}</span>
+          </div>
+        ))}
+        <div class="boutons"><span class="sous">3 élèves · 8 cours</span><button type="button" class="bouton">Vérifier dans les DATA</button></div>
+      </>}
+
+      {n === 1 && <>
+        {ELEVES.map(e => (
+          <div class={e.deja ? 'ligne deja' : 'ligne'}>
+            <span class="qui">{e.pseudo}{!e.nouveau && <span class="sous"> — {e.nom}</span>}</span>
+            <span>{e.cours.length} × {e.type}</span>
+            <span class="nb">{e.montant} €</span>
+            <span>{e.deja ? <span class="alerte">déjà facturé ({e.deja})</span> : e.nouveau ? <span class="alerte">nouveau client : fiche à créer</span> : <span class="sous">fiche existante ({e.client})</span>}</span>
+          </div>
+        ))}
+        <div class="boutons"><button type="button" class="bouton">Retour</button><button type="button" class="bouton">Continuer</button></div>
+      </>}
+
+      {n === 2 && <>
+        {ELEVES.map(e => (
+          <div class={e.deja ? 'ligne deja' : 'ligne'}>
+            <span class="qui">{e.pseudo}{!e.nouveau && <span class="sous"> — {e.nom}</span>}</span>
+            <span>{e.cours.length} × {e.type}</span>
+            <span class="nb">{e.montant} €</span>
+            <span>{e.deja ? <span class="alerte">déjà facturé ({e.deja})</span> : e.nouveau ? <span class="nouveau"><input type="text" size="9" placeholder="Prénom" /> <input type="text" size="10" placeholder="Nom" /> <input type="text" size="18" placeholder="Adresse (facult.)" /></span> : <span class="sous">{e.client}</span>}</span>
+          </div>
+        ))}
+        <div class="boutons"><button type="button" class="bouton">Retour</button><button type="button" class="bouton">Valider et produire ({total} €)</button></div>
+      </>}
+
+      {n === 3 && <>
+        <div class="ligne"><span class="qui">Berny <span class="sous">— Bernard Waterlot</span></span><span>vente 920</span><span class="nb">160 €</span><span><a href="#">Facture CAM-20261218-179 (PDF)</a></span></div>
+        <div class="ligne"><span class="qui">clairedm <span class="sous">— Claire Dumas</span></span><span>client 28 créé · vente 921</span><span class="nb">50 €</span><span><a href="#">Facture CAM-20261218-180 (PDF)</a></span></div>
+        <p class="ok">Factures produites dans les DATA de l'entreprise.</p>
+        <div class="boutons"><span></span><button type="button" class="bouton">Continuer vers l'envoi</button></div>
+      </>}
+
+      {n === 4 && <>
+        <label class="en-regard"><span>Titre</span><input type="text" value="🎼 Analyse musicale — Facture 11/2026" readonly /></label>
+        <label class="en-regard haut"><span>Message</span><textarea rows="8" readonly>{`Bonjour <pseudo>,
+
+Merci de trouver ci-joint la facture pour les cours d'analyse musicale de Philippe Perret du mois de ${MOIS}
+
+Bien à toi,
+
+Philippe Perret`}</textarea></label>
+        {A_FACTURER.map(e => (
+          <div class="ligne"><span class="qui">{e.pseudo}</span><span class="sous">{e.email}</span><span class="nb">{e.montant} €</span><span><a href="#">pièce jointe : facture (PDF)</a></span></div>
+        ))}
+        <p class="sous">Copie de chaque envoi à Philippe Perret.</p>
+        <div class="boutons"><button type="button" class="bouton">Retour</button><button type="button" class="bouton">Envoyer les factures</button></div>
+      </>}
+
+      {n === 5 && <>
+        {A_FACTURER.map(e => (
+          <div class="ligne"><span class="qui">{e.pseudo}</span><span class="sous">{e.email}</span><span class="nb">{e.montant} €</span><span class="ok">envoyée le 18 déc. 2026 à 15 h 42</span></div>
+        ))}
+        <p class="ok">2 factures envoyées, copie à Philippe Perret.</p>
+        <div class="boutons"><span></span><button type="button" class="bouton">Terminer</button></div>
+      </>}
+    </div>
+  </section>
+  ))}
+</div>
+</Base>
