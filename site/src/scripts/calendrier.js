@@ -193,7 +193,7 @@ function editer(k, erreur = '') {
        <div class="rang">
          <label class="petit">Compositeur <input name="compositeur" value="${esc(s.compositeur)}" maxlength="80" placeholder="Chopin"></label>
          <label class="grand">Œuvre <input name="oeuvre" value="${esc(s.oeuvre)}" maxlength="200" placeholder="Sonate K. 545, 1^er^ mouvement"></label>
-         <label class="petit vignette">Titre vignette <input name="vignette" value="${esc(s.vignette)}" maxlength="40" required placeholder="Chopin"></label>
+         <label class="petit vignette">Vignette calendrier <input name="vignette" value="${esc(s.vignette)}" maxlength="40" required placeholder="Chopin"></label>
        </div>
        <div class="rang une-ligne diffusion"><span>Diffusion</span>
          <label class="en-ligne"><input type="radio" name="diffusion" value="youtube"${s.diffusion === 'zoom' ? '' : ' checked'}> Direct YouTube</label>
