@@ -1,0 +1,90 @@
+/* Section locale « Analyses en direct » */
+.analyses-en-direct .sous { color: #777; font-size: 0.9em; }
+.analyses-en-direct .deux-colonnes { display: grid; grid-template-columns: 16em 1fr; gap: 1.6em; }
+.analyses-en-direct ul.liste { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--principal); }
+.analyses-en-direct ul.liste li { padding: 0.35em 0.5em; border-bottom: 1px solid #e2e2e2; cursor: pointer; }
+.analyses-en-direct ul.liste li:hover { background: #f6f8fa; }
+.analyses-en-direct ul.liste li.choisie { background: #eaf1f8; }
+.analyses-en-direct dl.elements { display: grid; grid-template-columns: 10em 1fr; gap: 0.4em 0.8em; }
+.analyses-en-direct dl.elements dt { font-weight: bold; }
+.analyses-en-direct dl.elements dd { margin: 0; }
+.analyses-en-direct .ok { color: #2a8a2a; }
+.analyses-en-direct .ko { color: #c0392b; }
+.analyses-en-direct .publiee { color: #2a8a2a; white-space: pre-line; }
+
+/* Préparé par toi */
+.analyses-en-direct ol.preparation { padding-left: 1.6em; }
+.analyses-en-direct ol.preparation > li { margin-bottom: 0.6em; padding: 0.4em 0.6em; border-left: 4px solid #c0392b; background: #fdf3f2; }
+.analyses-en-direct ol.preparation > li.pret { border-left-color: #2a8a2a; background: #eef7ee; }
+.analyses-en-direct ol.preparation > li#prepCalendrier { border-left-color: #999; background: #fafafa; }
+.analyses-en-direct .etat-prep { margin-top: 0.2em; font-size: 0.9em; }
+.analyses-en-direct .actuelle { margin: 0 0 0.8em; }
+
+.analyses-en-direct .renoncer { display: block; margin-top: 0.3em; font-size: 0.9em; cursor: pointer; }
+.analyses-en-direct ol.preparation > li:has(.renoncer input:checked) { border-left-color: #999; background: #fafafa; }
+
+/* Tâches */
+.analyses-en-direct .coche { flex: none; width: 1.2em; text-align: center; font-size: 1.3em; font-weight: bold; line-height: 1; color: #d0d0d0; }
+.analyses-en-direct ul.etapes .coche { font-size: 1.05em; }
+.analyses-en-direct .encours > .coche, .analyses-en-direct .encours > .titre-tache .coche { color: #e0a800; }
+.analyses-en-direct .fait > .coche, .analyses-en-direct .fait > .titre-tache .coche { color: #2a8a2a; }
+.analyses-en-direct .echec > .coche, .analyses-en-direct .echec > .titre-tache .coche { color: #c0392b; }
+.analyses-en-direct .ignoree > .coche, .analyses-en-direct .ignoree > .titre-tache .coche { color: #ececec; }
+.analyses-en-direct ol.taches { padding-left: 1.6em; }
+.analyses-en-direct li.tache { margin-bottom: 0.8em; padding: 0.4em 0.6em; border-left: 4px solid #999; background: #fafafa; }
+.analyses-en-direct li.tache.encours { border-left-color: #e0a800; background: #fff8e1; }
+.analyses-en-direct li.tache.fait { border-left-color: #2a8a2a; background: #eef7ee; }
+.analyses-en-direct li.tache.echec { border-left-color: #c0392b; background: #fdecea; }
+.analyses-en-direct li.tache.ignoree { color: #999; border-left-color: #ddd; }
+.analyses-en-direct .titre-tache { display: flex; gap: 0.6em; align-items: center; font-weight: bold; }
+.analyses-en-direct .titre-tache .libelle { flex: 1; }
+.analyses-en-direct .etat { font-weight: normal; font-size: 0.85em; padding: 0 0.5em; border-radius: 3px; background: #e2e2e2; white-space: nowrap; }
+.analyses-en-direct li.tache.encours .etat { background: #e0a800; color: #fff; }
+.analyses-en-direct li.tache.fait .etat { background: #2a8a2a; color: #fff; }
+.analyses-en-direct li.tache.echec .etat { background: #c0392b; color: #fff; }
+.analyses-en-direct ul.etapes { list-style: none; margin: 0.4em 0 0 2.1em; padding: 0; font-size: 0.92em; }
+.analyses-en-direct ul.etapes > li { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; margin: 0.25em 0; }
+.analyses-en-direct ul.etapes > li.fait { color: #2a8a2a; }
+.analyses-en-direct ul.etapes > li.echec { color: #c0392b; }
+.analyses-en-direct .indispo { margin: 0.2em 0 0 2.1em; color: #c0392b; font-size: 0.9em; }
+.analyses-en-direct .resultat { margin: 0.3em 0 0 2.1em; font-size: 0.9em; color: #c0392b; }
+.analyses-en-direct .barre-avancement { flex-basis: 100%; margin-left: 1.65em; height: 0.6em; background: #eee; border-radius: 3px; overflow: hidden; }
+.analyses-en-direct .barre-avancement > div { height: 100%; background: #e0a800; transition: width 0.5s; }
+.analyses-en-direct .verifie { cursor: pointer; }
+.analyses-en-direct ol.preparation > li#prepCalendrier:has(#verifie:checked) { border-left-color: #2a8a2a; background: #eef7ee; }
+
+/* Lancement */
+.analyses-en-direct .lancement { margin: 1.4em 0 1.6em; text-align: center; }
+.analyses-en-direct #lancer { font-size: 1.4em; font-weight: bold; padding: 0.5em 2.6em; background: #2a8a2a; border-color: #2a8a2a; color: #fff; border-radius: 6px; cursor: pointer; }
+.analyses-en-direct #lancer:hover:not(:disabled) { background: #22731f; }
+.analyses-en-direct #lancer:disabled { background: #c8c8c8; border-color: #c8c8c8; color: #fff; cursor: not-allowed; }
+.analyses-en-direct .confirmation { text-align: left; }
+.analyses-en-direct .confirmation { padding: 0.6em 0.8em; border: 2px solid #e0a800; background: #fff8e1; }
+.analyses-en-direct .message { font-weight: bold; color: #2a8a2a; }
+.analyses-en-direct .message.erreur { color: #c0392b; }
+.analyses-en-direct { padding-bottom: 4em; }
+
+/* Espacement */
+.analyses-en-direct { line-height: 1.55; }
+.analyses-en-direct .deux-colonnes { gap: 3em; }
+.analyses-en-direct ul.liste li { padding: 0.6em 0.8em; }
+.analyses-en-direct .actuelle { margin: 0.4em 0 1.6em; }
+.analyses-en-direct ol.preparation > li, .analyses-en-direct li.tache { margin-bottom: 1.2em; padding: 0.9em 1.1em; }
+.analyses-en-direct .etat-prep, .analyses-en-direct .renoncer { margin-top: 0.5em; }
+.analyses-en-direct ul.etapes { margin-top: 0.7em; }
+.analyses-en-direct ul.etapes > li { margin: 0.45em 0; }
+.analyses-en-direct .lancement { margin: 2.4em 0 2.8em; }
+
+/* Annulation */
+.analyses-en-direct .annulation { margin-top: 1.6em; }
+.analyses-en-direct #annulerPublication { background: #c0392b; border-color: #c0392b; color: #fff; }
+.analyses-en-direct ul.resultats-annulation { list-style: none; padding: 0; text-align: left; display: inline-block; }
+.analyses-en-direct ul.resultats-annulation > li { margin: 0.45em 0; }
+.analyses-en-direct ul.resultats-annulation > li.fait { color: #2a8a2a; }
+.analyses-en-direct ul.resultats-annulation > li.fait .coche { color: #2a8a2a; }
+.analyses-en-direct ul.resultats-annulation > li.echec, .analyses-en-direct ul.resultats-annulation > li.echec .coche { color: #c0392b; }
+
+/* Fenêtres de confirmation */
+.analyses-en-direct .confirmation { padding: 1.6em 2em; margin-top: 1em; border-radius: 6px; text-align: left; }
+.analyses-en-direct .confirmation p { margin: 0 0 1.4em; }
+.analyses-en-direct .confirmation .boutons { display: flex; justify-content: flex-end; gap: 1.2em; }

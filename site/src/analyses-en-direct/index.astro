@@ -1,0 +1,55 @@
+---
+// Section LOCALE « Analyses en direct » (serveur de développement du Mac seulement, jamais construite ni déployée).
+// Séance choisie, éléments trouvés (vidéo, PDF, vignette, vidéo actuelle), liste des tâches à cocher, lancement, suivi.
+import Base from '../layouts/Base.astro';
+import '../styles/admin.css';
+import './analyses-en-direct.css';
+---
+<Base title="Analyses en direct" indexer={false} piedDePage={false}>
+<div class="row admin analyses-en-direct">
+  <h1 class="titre-page">Analyses en direct</h1>
+
+  <div class="deux-colonnes">
+    <div>
+      <h2 class="rubrique-admin">Séances</h2>
+      <p class="ko" id="erreurSeances" hidden></p>
+      <ul class="liste" id="seances"></ul>
+    </div>
+
+    <div id="detail" hidden>
+      <h2 class="rubrique-admin" id="titreSeance"></h2>
+      <p class="publiee" id="publiee" hidden></p>
+
+      <p class="actuelle">Vidéo actuelle de la séance : <span id="elActuelle"></span></p>
+
+      <ol class="preparation">
+        <li id="prepVideo"><b>Monter la vidéo et l’exporter en .mp4 (plus d’une heure) dans le dossier export de la séance</b><div class="etat-prep" id="elVideo"></div><label class="renoncer" hidden><input type="checkbox" data-renonce="video"> Renoncer au dépôt de la vidéo sur YT</label></li>
+        <li id="prepPdf"><b>Produire le PDF de l’analyse (avec le texte d’avertissement) dans le dossier export</b><div class="etat-prep" id="elPdf"></div><label class="renoncer" hidden><input type="checkbox" data-renonce="pdf"> Renoncer au dépôt du PDF</label></li>
+        <li id="prepVignette"><b>Préparer l’image de la vignette (vignette.png)</b><div class="etat-prep" id="elVignette"></div><label class="renoncer" hidden><input type="checkbox" data-renonce="vignette"> Renoncer à la vignette</label></li>
+        <li id="prepCalendrier"><label class="verifie"><input type="checkbox" id="verifie"> <b>Compositeur et œuvre de séance vérifiés</b></label><div class="etat-prep" id="elCalendrier"></div></li>
+      </ol>
+
+      <div class="lancement">
+        <button type="button" class="bouton" id="lancer" disabled>Publier</button>
+        <div class="confirmation" id="confirmation" hidden>
+          <p id="texteConfirmation"></p>
+          <div class="boutons"><button type="button" class="bouton annuler" id="annuler">Annuler</button><button type="button" class="bouton" id="confirmer">Confirmer et publier</button></div>
+        </div>
+        <p class="message" id="message" hidden></p>
+        <div class="annulation" id="zoneAnnulation" hidden>
+          <button type="button" class="bouton" id="annulerPublication">Annuler la publication</button>
+          <div class="confirmation" id="confirmationAnnulation" hidden>
+            <p>Suppression de la nouvelle vidéo sur YouTube, lien précédent remis dans le calendrier, PDF et description remis dans leur état précédent.</p>
+            <div class="boutons"><button type="button" class="bouton annuler" id="garderPublication">Ne pas annuler</button><button type="button" class="bouton" id="confirmerAnnulation">Confirmer l’annulation</button></div>
+          </div>
+          <ul class="resultats-annulation" id="resultatsAnnulation"></ul>
+        </div>
+      </div>
+
+      <ol class="taches" id="taches" start="5"></ol>
+
+    </div>
+  </div>
+</div>
+<script src="./client.ts"></script>
+</Base>

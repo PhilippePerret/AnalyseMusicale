@@ -10,6 +10,9 @@ const diffusionLocale = {
       injectRoute({ pattern: '/diffusion', entrypoint: './src/diffusion/index.astro', prerender: false });
       injectRoute({ pattern: '/diffusion/maquettes', entrypoint: './src/diffusion/maquettes.astro', prerender: false });
       injectRoute({ pattern: '/diffusion/api/[action]', entrypoint: './src/diffusion/api.ts', prerender: false });
+      // Section « Analyses en direct » (src/analyses-en-direct/) : LOCALE elle aussi
+      injectRoute({ pattern: '/analyses-en-direct', entrypoint: './src/analyses-en-direct/index.astro', prerender: false });
+      injectRoute({ pattern: '/analyses-en-direct/api/[action]', entrypoint: './src/analyses-en-direct/api.ts', prerender: false });
       // Section « Facturation cours » (src/factures/) : LOCALE elle aussi (issue #37)
       injectRoute({ pattern: '/factures', entrypoint: './src/factures/index.astro', prerender: false });
       injectRoute({ pattern: '/factures/maquettes', entrypoint: './src/factures/maquettes.astro', prerender: false });

@@ -126,19 +126,29 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
   <script is:inline>
     // Site LOCAL (serveur de développement du Mac) : seul lien d'administration = section locale « Diffusion annonces »
     // (lien du menu redirigé vers elle, liens d'administration du haut de page retirés).
-    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (LOCAL) {
+      // Menus du site distant retirés (pages publiques, compte)
+      document.querySelectorAll('header.site nav.menu > a:not(#lienAdmin), #boutonCompte, #boutonDeconnexion').forEach(function (e) { e.remove(); });
       var lienLocal = document.getElementById('lienAdmin');
       lienLocal.href = '/diffusion/';
       lienLocal.textContent = 'Diffusion annonces';
       lienLocal.classList.toggle('actif', location.pathname.startsWith('/diffusion'));
       lienLocal.hidden = false;
+      // Section locale « Analyses en direct », à côté
+      var lienDirect = lienLocal.cloneNode(false);
+      lienDirect.removeAttribute('id');
+      lienDirect.href = '/analyses-en-direct/';
+      lienDirect.textContent = 'Analyses en direct';
+      lienDirect.classList.toggle('actif', location.pathname.startsWith('/analyses-en-direct'));
+      lienLocal.after(lienDirect);
       // Section locale « Facturation cours », à côté
       var lienFactures = lienLocal.cloneNode(false);
       lienFactures.removeAttribute('id');
       lienFactures.href = '/factures/';
       lienFactures.textContent = 'Facturation cours';
       lienFactures.classList.toggle('actif', location.pathname.startsWith('/factures'));
-      lienLocal.after(lienFactures);
+      lienDirect.after(lienFactures);
       var liensLocaux = document.getElementById('liensAdmin');
       if (liensLocaux) liensLocaux.remove();
     }
@@ -162,7 +172,7 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
         }
       });
     }
-    fetch('/api/moi.php', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!LOCAL) fetch('/api/moi.php', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.user) return montrerBoutonCompte();
       // Visiteur identifié : bouton de déconnexion (en haut à droite, toutes les pages)
       var bouton = document.getElementById('boutonDeconnexion');
