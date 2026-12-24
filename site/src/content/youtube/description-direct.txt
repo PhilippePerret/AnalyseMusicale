@@ -1,6 +1,7 @@
-Chaque jeudi (les « Jeudis de l'analyse ») est analysée EN DIRECT une pièce de musique principalement classique, par Philippe Perret (auteur de « Initiation à l'analyse musicale » sur YouTube — près de 150 000 vues).
+Chaque jeudi (les « Jeudis de l'analyse ») est analysée EN DIRECT une pièce de musique principalement classique, par Philippe Perret (auteur de « Initiation à l'analyse musicale » sur YouTube — près de 130 000 vues).
 
 Œuvre analysée : {oeuvre}
+(Il s'agit toujours d'une pièce que Philippe Perret n’a jamais analysée auparavant.)
 
 Détails des jeudis : https://www.analyse-musicale.fr/jeudis-analyse/
 Initiation à l'analyse musicale : https://www.youtube.com/watch?v=dT6RSHmyoN0
