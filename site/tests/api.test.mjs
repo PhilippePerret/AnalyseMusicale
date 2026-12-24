@@ -415,7 +415,8 @@ test('invitations : enregistrement, programmation, envoi immédiat, envoi progra
 test('alertes des directs : 3 jours, 1 jour, 1 heure avant ; refus pour la session ou pour toujours', { skip }, async () => {
   const admin = await adminConnecte();
   const jour = jeudiFutur(6);
-  let r = await admin.post('seance.php', { action: 'enregistrer', vignette: 'Vignette', jour, compositeur: 'Bach', oeuvre: 'Prélude', analyste: '', debut: '19:00', fin: '22:00', youtube: '' });
+  const seance = { action: 'enregistrer', vignette: 'Vignette', jour, compositeur: 'Bach', oeuvre: 'Prélude', analyste: '', debut: '19:00', fin: '22:00', youtube: '' };
+  let r = await admin.post('seance.php', seance);
   assert.equal(r.ok, true);
   await admin.post('personnes.php', { action: 'ajouter', comme: 'contact', email: 'contact-alerte@example.com', pseudo: 'Flo', genre: 'F' });
   const decale = (jours, heure) => { const d = new Date(`${jour}T12:00:00`); d.setDate(d.getDate() + jours); return `${d.toLocaleDateString('sv')} ${heure}`; };
@@ -430,6 +431,12 @@ test('alertes des directs : 3 jours, 1 jour, 1 heure avant ; refus pour la sessi
   let avant = readFileSync(mailFile, 'utf-8').length;
   taches(decale(-7, '12:00'));
   assert.equal(recus(avant).length, 0);
+
+  // Jeudi sans lien de direct : aucune alerte (issue #2 des Jeudis)
+  avant = readFileSync(mailFile, 'utf-8').length;
+  taches(decale(-2, '11:00'));
+  assert.equal(recus(avant).length, 0);
+  assert.equal((await admin.post('seance.php', { ...seance, youtube: 'https://youtube.com/live/alerte' })).ok, true);
 
   // 3 jours avant : tout le monde (inscrits, contacts, invités, téléchargements)
   avant = readFileSync(mailFile, 'utf-8').length;
@@ -782,6 +789,8 @@ test('annonces Facebook : groupes, plusieurs annonces, programmation, avis, clé
   assert.equal((await mac({ groupe: harmonie.id, verification: 'existant' })).ok, true);
   assert.equal((await mac({ groupe: musiciens.id, verification: 'existant' })).ok, true);
 
+  // Jeudi de l'analyse qui a lieu après les échéances du 05/01
+  sql("INSERT INTO seances (jour, debut, fin, oeuvre, youtube) VALUES ('2099-01-08', '19:00', '22:00', 'Prélude', 'https://youtube.com/live/a')");
   // Programmation : texte, groupes, date future, répétition valide
   const une = { action: 'enregistrer', id: 0, texte: 'Bonjour {group} !', groupes: [harmonie.id, musiciens.id], mode: 'date', programmee_le: '2099-01-05 10:00', repeter: true, repeter_n: 1, repeter_unite: 'semaines', repeter_fois: 2 };
   assert.equal((await admin.post('annonces-fb.php', { ...une, texte: ' ' })).erreur, 'texte');
@@ -826,7 +835,7 @@ test('annonces Facebook : groupes, plusieurs annonces, programmation, avis, clé
   assert.equal(fins().length, 2);
   assert.match(fins()[1], /Dernier envoi de l'annonce Facebook \(envoi 2 sur 2\) : il termine la répétition/);
 
-  // Échéance du 05/01 non publiée, aucun jeudi programmé : abandonnée après le jour même (issue #38), mail, annonce terminée
+  // Échéance du 05/01 non publiée : abandonnée 1 heure avant le jeudi du 08/01 (issue #38), mail, annonce terminée
   assert.match(recus(), /Annonce « Autre annonce » prévue le 05\/01\/2099 à 11:00, non publiée à temps dans : Musiciens\./);
   assert.match(readFileSync(join(tmp, 'annonces-fb-archive.jsonl'), 'utf-8'), /"texte":"Autre annonce".*"raison":"terminée"/);
 
@@ -841,7 +850,8 @@ test('annonces Facebook : groupes, plusieurs annonces, programmation, avis, clé
   assert.match(readFileSync(join(tmp, 'annonces-fb-archive.jsonl'), 'utf-8'), /"texte":"Bonjour \{group\} !".*"groupes":\["Harmonie"\].*"raison":"supprimée"/);
 
   // Jeudi de l'analyse programmé : publication tentée jusqu'à 1 heure avant son début, puis abandonnée (issue #38)
-  sql("INSERT INTO seances (jour, debut, fin) VALUES ('2099-02-05', '19:00', '22:00')");
+  sql("DELETE FROM seances WHERE jour = '2099-01-08'");
+  sql("INSERT INTO seances (jour, debut, fin, oeuvre, youtube) VALUES ('2099-02-05', '19:00', '22:00', 'Prélude', 'https://youtube.com/live/b')");
   r = await admin.post('annonces-fb.php', { ...une, texte: 'Jeudi', groupes: [musiciens.id], programmee_le: '2099-02-05 10:00', repeter: false });
   avant = readFileSync(mailFile, 'utf-8').length;
   taches('2099-02-05 18:00');
@@ -851,6 +861,29 @@ test('annonces Facebook : groupes, plusieurs annonces, programmation, avis, clé
   assert.match(recus(), /Annonce « Jeudi » prévue le 05\/02\/2099 à 10:00, non publiée à temps dans : Musiciens\./);
   assert.equal((await (await admin.get('/api/annonces-fb.php')).json()).annonces.length, 0);
   sql("DELETE FROM seances WHERE jour = '2099-02-05'");
+
+  // Aucun jeudi de l'analyse qui a lieu (séance sans lien de direct) : rien publié, aucun mail, échéance passée (issue #2 des Jeudis)
+  sql("INSERT INTO seances (jour, debut, fin, oeuvre) VALUES ('2099-03-05', '19:00', '22:00', 'Prélude')");
+  r = await admin.post('annonces-fb.php', { ...une, texte: 'Sans jeudi', groupes: [musiciens.id], programmee_le: '2099-03-02 10:00', repeter: false });
+  avant = readFileSync(mailFile, 'utf-8').length;
+  taches('2099-03-02 12:00');
+  taches('2099-03-03 00:00');
+  assert.doesNotMatch(recus(), /Sans jeudi|annonce Facebook|en attente depuis|non publiée/i);
+  assert.equal((await (await admin.get('/api/annonces-fb.php')).json()).annonces.length, 0);
+  assert.match(readFileSync(join(tmp, 'annonces-fb-archive.jsonl'), 'utf-8'), /"texte":"Sans jeudi".*"raison":"aucun jeudi"/);
+  sql("DELETE FROM seances WHERE jour = '2099-03-05'");
+
+  // Jeudi de l'analyse la semaine suivante seulement : rien publié, rien programmé, échéance passée (issue #2 des Jeudis)
+  sql("INSERT INTO seances (jour, debut, fin, oeuvre, youtube) VALUES ('2099-04-09', '19:00', '22:00', 'Prélude', 'https://youtube.com/live/c')");
+  r = await admin.post('annonces-fb.php', { ...une, texte: 'Semaine sans jeudi', groupes: [musiciens.id], programmee_le: '2099-04-02 10:00', repeter: false });
+  assert.deepEqual((await mac()).prochaines, []);
+  avant = readFileSync(mailFile, 'utf-8').length;
+  taches('2099-04-02 12:00');
+  taches('2099-04-03 00:00');
+  assert.doesNotMatch(recus(), /Semaine sans jeudi|annonce Facebook|en attente depuis|non publiée/i);
+  assert.equal((await (await admin.get('/api/annonces-fb.php')).json()).annonces.length, 0);
+  assert.match(readFileSync(join(tmp, 'annonces-fb-archive.jsonl'), 'utf-8'), /"texte":"Semaine sans jeudi".*"raison":"aucun jeudi"/);
+  sql("DELETE FROM seances WHERE jour = '2099-04-09'");
 });
 
 test('annonces Facebook : au prochain clic, un texte par groupe, échec retenté, répétition, fin archivée', { skip }, async () => {
@@ -861,6 +894,14 @@ test('annonces Facebook : au prochain clic, un texte par groupe, échec retenté
   const admin = await adminConnecte();
   let r = await (await admin.get('/api/annonces-fb.php')).json();
   const [harmonie, musiciens] = r.groupes;
+  // Jeudi de l'analyse à annoncer, dans la semaine courante (serveur de test à l'heure réelle : séance aujourd'hui à 23:59)
+  const env = { ...process.env, CAMI_DB: join(tmp, 'cami.sqlite') };
+  const sql = (requete) => {
+    const r = spawnSync('php', ['-r', `$p = new PDO('sqlite:' . getenv('CAMI_DB')); $p->exec(${JSON.stringify(requete).replace(/\$/g, '\\$')});`], { env, encoding: 'utf-8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  const aujourdhui = new Date().toLocaleDateString('sv');
+  sql(`INSERT INTO seances (jour, debut, fin, oeuvre, youtube) VALUES ('${aujourdhui}', '23:59', '23:59', 'Fugue', 'https://youtube.com/live/fb')`);
 
   r = await admin.post('annonces-fb.php', { action: 'enregistrer', id: 0, texte: 'Annonce pour {group} ({group})', groupes: [harmonie.id, musiciens.id], mode: 'clic', repeter: true, repeter_n: 2, repeter_unite: 'jours', repeter_fois: 2 });
   const id = r.id;
@@ -924,6 +965,7 @@ test('annonces Facebook : au prochain clic, un texte par groupe, échec retenté
   assert.equal(r.groupes.length, 1);
   assert.deepEqual(r.annonces[0].noms_groupes, ['Musiciens']);
   assert.equal((await mac({ groupe: harmonie.id, verification: 'existant' })).ok, false);
+  sql(`DELETE FROM seances WHERE jour = '${aujourdhui}'`);
 });
 
 test('annonces Facebook : l’ancienne annonce unique devient la première de la liste, avec tous les groupes', { skip }, () => {
@@ -1076,7 +1118,7 @@ test('fiche d’un user : lecture et enregistrement par l’administrateur seul 
 
   // Alerte des jeudis 1 heure avant : SMS à la place du mail
   const jour = jeudiFutur(9);
-  assert.equal((await admin.post('seance.php', { action: 'enregistrer', vignette: 'V', jour, compositeur: 'Bach', oeuvre: 'Invention', analyste: '', debut: '19:00', fin: '22:00', youtube: '' })).ok, true);
+  assert.equal((await admin.post('seance.php', { action: 'enregistrer', vignette: 'V', jour, compositeur: 'Bach', oeuvre: 'Invention', analyste: '', debut: '19:00', fin: '22:00', youtube: 'https://youtube.com/live/sms' })).ok, true);
   const taches = (maintenant) => spawnSync('php', ['-d', `sendmail_path=cat >> ${mailFile}`, join(DIST, 'api', '_taches.php')], {
     env: { ...process.env, CAMI_DB: join(tmp, 'cami.sqlite'), CAMI_MAINTENANT: maintenant }, encoding: 'utf-8',
   });

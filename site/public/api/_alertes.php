@@ -105,7 +105,7 @@ function envoyer_alertes_directs(): int {
   $maintenant = maintenant_alertes();
   $traite = db()->prepare('INSERT OR IGNORE INTO alertes_envoyees (jour, palier, envoyee_le, envoyes) VALUES (?, ?, ?, ?)');
   $compte = db()->prepare('UPDATE alertes_envoyees SET envoyes = ? WHERE jour = ? AND palier = ?');
-  $st = db()->prepare('SELECT * FROM seances WHERE jour >= ? ORDER BY jour');
+  $st = db()->prepare('SELECT * FROM seances WHERE jour >= ? AND ' . SEANCE_A_LIEU . ' ORDER BY jour');
   $st->execute([date('Y-m-d', $maintenant)]);
   $envoyes = 0;
   foreach ($st->fetchAll() as $seance) {

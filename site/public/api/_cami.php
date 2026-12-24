@@ -350,6 +350,9 @@ function purger_anciens(): void {
 
 // --- Séances ---
 
+// Jeudi qui a lieu (issue #2 des Jeudis) : séance Zoom, ou séance avec son programme et son lien de direct YouTube
+const SEANCE_A_LIEU = "(diffusion = 'zoom' OR (oeuvre != '' AND youtube != ''))";
+
 function jour_valide($jour): bool {
   if (!is_string($jour) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $jour)) return false;
   $d = DateTime::createFromFormat('!Y-m-d', $jour);
