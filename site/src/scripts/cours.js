@@ -520,7 +520,7 @@ function formCours(c, preset = {}) {
       <label class="en-ligne large haut">Travail effectué <textarea name="travail" rows="4" maxlength="5000"${coursPasse(v) ? '' : ' disabled title="Disponible une fois le cours passé"'}>${esc(v.travail)}</textarea></label>
       <div class="boutons">
         <button type="button" class="bouton annuler" data-action="annuler">Annuler</button>
-        <span class="envoi">${nouveau ? '<label class="case"><input type="checkbox" name="informer" checked> Informer l’élève de ce cours</label>' : ''}
+        <span class="envoi"><label class="case"><input type="checkbox" name="informer" checked> Informer l’élève de ce cours</label>
           <button class="bouton">Enregistrer</button></span>
       </div>
     </form>
@@ -533,7 +533,7 @@ async function enregistrerCours(form) {
     action: 'cours_enregistrer', id: choisi || 0, groupe: Number(f.groupe), duree: Number(f.duree),
     a_placer: !!f.a_placer, debut: `${f.jour} ${f.heure}`, lieu: f.lieu, oeuvres: f.oeuvres, programme: f.programme, travail: f.travail,
   };
-  if (form.elements.informer) donnees.informer = form.elements.informer.checked;
+  donnees.informer = form.elements.informer.checked;
   if (f.regulier) donnees.recurrence = { frequence: Number(f.frequence), unite: f.unite, jusqu_au: f.jusqu_au };
   const r = await api(donnees);
   if (!r.ok) return erreurForm(form, r.erreur);

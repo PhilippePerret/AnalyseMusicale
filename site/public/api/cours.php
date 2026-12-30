@@ -340,8 +340,10 @@ if ($action === 'cours_enregistrer') {
       ->execute([$gid, $debut, $duree, $statut, $lieu, $oeuvres, $programme, $travail, $id]);
     armer_rappels($id);
     $change = $ancien['debut'] !== $debut || (int) $ancien['duree'] !== $duree || $ancien['lieu'] !== $lieu || (int) $ancien['groupe_id'] !== $gid;
+    // Case « Informer l'élève de ce cours » : modification sans mail si décochée (issue #52)
+    $informer = !array_key_exists('informer', $e) || !empty($e['informer']);
     $informes = [];
-    if ($change && $statut === 'place' && strtotime($debut) > maintenant_cours()) {
+    if ($informer && $change && $statut === 'place' && strtotime($debut) > maintenant_cours()) {
       $informes = mail_groupe($gid, 'cours-modifie', ['ancien' => $ancien['debut'] ? quand_fr($ancien['debut'], (int) $ancien['duree']) : '', 'quand' => quand_fr($debut, $duree), 'lieu' => $lieu]);
     }
     repondre(['ok' => true, 'id' => $id, 'informes' => $informes]);
