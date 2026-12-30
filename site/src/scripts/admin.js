@@ -72,10 +72,11 @@ function ligne(p) {
 
   const tdDetail = el('td', 'detail');
   // Seul le dernier téléchargement est affiché (tous restent enregistrés)
-  const dernier = p.telechargements.reduce((d, t) => (!d || (t.telecharge_le || t.le) >= (d.telecharge_le || d.le) ? t : d), null);
+  const quand = (t) => t.actualise_le || t.telecharge_le || t.le;
+  const dernier = p.telechargements.reduce((d, t) => (!d || quand(t) >= quand(d) ? t : d), null);
   if (dernier) {
     const t = dernier;
-    const texte = [t.version && `version ${t.version}`, t.systeme, date(t.telecharge_le || t.le)].filter(Boolean).join(' — ');
+    const texte = [t.version && `version ${t.version}`, t.systeme, date(quand(t))].filter(Boolean).join(' — ');
     tdDetail.append(el('div', '', texte));
   }
   if (p.inscription) {

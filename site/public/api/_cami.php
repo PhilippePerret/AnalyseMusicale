@@ -60,7 +60,8 @@ CREATE TABLE IF NOT EXISTS telechargements (   -- Table d'analyse : demandes de 
   telecharge_le TEXT,               -- premier clic sur le lien : adresse confirmée
   source TEXT NOT NULL DEFAULT 'site',  -- site | main (saisi par l'administrateur)
   cgu_le TEXT,                      -- acceptation des CGU
-  clics INTEGER NOT NULL DEFAULT 0  -- téléchargements effectifs par ce lien (issue #29)
+  clics INTEGER NOT NULL DEFAULT 0,  -- téléchargements effectifs par ce lien (issue #29)
+  actualise_le TEXT                 -- dernier téléchargement par ce lien (issue #53)
 );
 CREATE TABLE IF NOT EXISTS contacts (   -- adresses seules, saisies par l'administrateur
   id INTEGER PRIMARY KEY,
@@ -234,6 +235,7 @@ function migrer(PDO $pdo): void {
       'source' => "TEXT NOT NULL DEFAULT 'site'",
       'cgu_le' => 'TEXT',
       'clics' => 'INTEGER NOT NULL DEFAULT 0',
+      'actualise_le' => 'TEXT',   // dernier téléchargement par ce lien (issue #53)
     ],
   ];
   foreach ($ajouts as $table => $definitions) {

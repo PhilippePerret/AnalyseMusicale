@@ -29,7 +29,7 @@ function liste(): array {
     $p['derniere'] = max($p['derniere'], $u['cree_le']);
     $personnes[$p['email']] = $p;
   }
-  foreach (db()->query('SELECT email, systeme, version, le, telecharge_le, source FROM telechargements ORDER BY le') as $t) {
+  foreach (db()->query('SELECT email, systeme, version, le, telecharge_le, actualise_le, source FROM telechargements ORDER BY le') as $t) {
     $p = $personne($t['email']);
     $p['telechargements'][] = $t;
     $p['derniere'] = max($p['derniere'], $t['telecharge_le'] ?: $t['le']);

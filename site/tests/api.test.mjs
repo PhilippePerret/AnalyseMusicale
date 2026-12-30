@@ -251,6 +251,11 @@ test('téléchargement direct d’un visiteur identifié enregistré', { skip },
   await verifierFichierTA(await c.get(`/api/telecharger.php?fichier=${encodeURIComponent(FICHIER_TA)}&systeme=macOS`));
   const p = personne(await liste(await adminConnecte()), 'membre@example.com');
   assert.equal(p.telechargements[0].systeme, 'macOS');
+  // Second téléchargement direct = actualisation : sans avis à Philippe (issue #53)
+  const avis = () => (readFileSync(mailFile, 'utf-8').match(/Adresse : membre@example\.com/g) || []).length;
+  const avant = avis();
+  await verifierFichierTA(await c.get(`/api/telecharger.php?fichier=${encodeURIComponent(FICHIER_TA)}&systeme=macOS`));
+  assert.equal(avis(), avant);
   assert.ok(p.telechargements[0].telecharge_le);
   assert.equal(p.inscription.confirme, true);
   // Anonyme : rien d'enregistré
@@ -268,6 +273,30 @@ test('nombre de téléchargements : chaque téléchargement effectif compte (iss
   // Même lien réutilisé : chaque téléchargement compte
   await verifierFichierTA(await client().get(`/api/telecharger.php?jeton=${jeton}`));
   assert.equal(await nombre(), avant + 2);
+});
+
+test('actualisation de la Table d’analyse : version enregistrée, sans avis à Philippe (issue #53)', { skip }, async () => {
+  const avis = () => (readFileSync(mailFile, 'utf-8').match(/Adresse : actu@example\.com/g) || []).length;
+  await fetch(`${base}/telechargement.php`, { method: 'POST', body: new URLSearchParams({ email: 'actu@example.com', fichier: FICHIER_TA, systeme: 'macOS' }) });
+  const jeton = dernierLienTA();
+  const avant = avis();
+  await verifierFichierTA(await client().get(`/api/telecharger.php?jeton=${jeton}`));
+  assert.equal(avis(), avant + 1);   // téléchargement mené à son terme : signalé
+  writeFileSync(join(tmp, 'table-analyse', 'version'), '2.2.0\n');
+  try {
+    await verifierFichierTA(await client().get(`/api/telecharger.php?jeton=${jeton}`));
+    assert.equal(avis(), avant + 1);   // actualisation par le même lien : rien
+    const t = personne(await liste(await adminConnecte()), 'actu@example.com').telechargements[0];
+    assert.equal(t.version, '2.2.0');
+    assert.match(t.actualise_le, /^\d{4}-\d{2}-\d{2} /);
+    // Nouvelle demande de lien par la même adresse : actualisation aussi
+    await fetch(`${base}/telechargement.php`, { method: 'POST', body: new URLSearchParams({ email: 'actu@example.com', fichier: FICHIER_TA, systeme: 'macOS' }) });
+    const avantNouveau = avis();
+    await verifierFichierTA(await client().get(`/api/telecharger.php?jeton=${dernierLienTA()}`));
+    assert.equal(avis(), avantNouveau);
+  } finally {
+    writeFileSync(join(tmp, 'table-analyse', 'version'), '2.1.6\n');
+  }
 });
 
 test('liste des adresses refusée à un non-administrateur', { skip }, async () => {
@@ -572,6 +601,13 @@ test('cours : élèves, disponibilités, placement, demandes, rendez-vous régul
   assert.equal(r.ok, true);
   assert.deepEqual(r.informes, []);
   assert.equal(readFileSync(mailFile, 'utf-8').slice(avantMail).includes('Nouveau cours'), false);
+  // Modification : case décochée → aucun mail ; cochée → élève informé (issue #52)
+  avantMail = readFileSync(mailFile, 'utf-8').length;
+  let m = await admin.post('cours.php', { action: 'cours_enregistrer', id: r.id, groupe: gid, debut: `${J} 09:30`, duree: 30, informer: false });
+  assert.deepEqual(m.informes, []);
+  assert.equal(readFileSync(mailFile, 'utf-8').length, avantMail);
+  m = await admin.post('cours.php', { action: 'cours_enregistrer', id: r.id, groupe: gid, debut: `${J} 09:00`, duree: 30, informer: true });
+  assert.deepEqual(m.informes, [{ nom: 'Léa', genre: 'F' }]);
   assert.equal((await admin.post('cours.php', { action: 'cours_supprimer', id: r.id })).ok, true);
 
   // Programme : enregistré tout de suite ; Travail effectué : ignoré tant que le cours n'a pas eu lieu
