@@ -1,0 +1,325 @@
+---
+// MAQUETTES (à valider) de la page /cours/groupes/ (cours en groupe, Manuel/adocs/cours.adoc). Données fictives.
+// Panneau = une lettre (A, B…) ; proposition = lettre + chiffre (A1, B1, B2…).
+import Base from '../layouts/Base.astro';
+import '../styles/cours.css';
+import './groupes.css';
+
+const PRIX = ['18', '15', '10', '8'];
+const H0 = 9 * 60, H1 = 21 * 60;
+const JOURS = ['lun. 11', 'mar. 12', 'mer. 13', 'jeu. 14', 'ven. 15', 'sam. 16', 'dim. 17'];
+const DATES = ['lundi 11 janvier', 'mardi 12 janvier', 'mercredi 13 janvier', 'jeudi 14 janvier', 'vendredi 15 janvier', 'samedi 16 janvier', 'dimanche 17 janvier'];
+const DISPOS = [[[540, 720], [840, 1080]], [[600, 720]], [[840, 1140]], [[1080, 1200]], [[600, 720], [840, 1080]], [[600, 780]], []];
+// etat : acheve | ouvert (places) | reserve (complet, non payé) | complet (tous ont payé) | moi (l'élève y est inscrit)
+const COURS = [
+  { id: 1, jour: 0, debut: 540, etat: 'acheve', groupe: 'Octave', oeuvre: 'Bach, Prélude BWV 846' },
+  { id: 2, jour: 0, debut: 630, etat: 'ouvert', places: 1 },
+  { id: 3, jour: 2, debut: 930, etat: 'reserve' },
+  { id: 4, jour: 3, debut: 1110, etat: 'moi', groupe: 'Désinence' },
+  { id: 5, jour: 4, debut: 960, etat: 'complet' },
+  { id: 6, jour: 5, debut: 690, etat: 'ouvert', places: 3 },
+];
+const hm = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const horaire = (c) => `de ${hm(c.debut)} à ${hm(c.debut + 60)}`;
+const places = (c) => c.etat === 'ouvert' ? `${c.places} place${c.places > 1 ? 's' : ''}` : c.etat === 'reserve' ? 'complet' : c.etat === 'moi' ? 'inscrit' : 'complet';
+const NOMS_LIBRES = 'Anacrouse, Bach, Broderie…';
+const onglets = PRIX.map((p) => `<button type="button" class="onglet${p === '15' ? ' actif' : ''}">Cours à ${p} €</button>`).join('');
+const RESERVE = 'Ce cours est complet, mais tous ses élèves n’ont pas encore payé. Vous êtes sur la liste de réserve : si une place se libère, vous serez prévenu par mail et pourrez la prendre en payant le cours.';
+const COMPOSITEURS = ['Bach', 'Beethoven', 'Chopin', 'Debussy', 'Fauré', 'Mozart', 'Schumann'];
+const OEUVRES = ['Bach — Prélude en do majeur, BWV 846', 'Beethoven — Sonate « Pathétique », 2e mouvement, op. 13', 'Chopin — Prélude en mi mineur, op. 28 n° 4', 'Fauré — Après un rêve, op. 7 n° 1', 'Schumann — Rêverie, op. 15 n° 7'];
+const bouton = (c) => c.etat === 'ouvert' ? 'S’inscrire' : c.etat === 'reserve' ? 'S’inscrire quand même' : '';
+// Lignes de la liste ; « ouvre » : id de la ligne sous laquelle s'affiche le contenu (slot)
+---
+<Base title="Cours en groupe — maquettes" indexer={false} piedDePage={false}>
+<div class="row cours-page groupes-maquettes">
+  <h1 class="titre-page">Cours en groupe — maquettes</h1>
+
+  {/* ================= PANNEAU A ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">A</span> Page /cours/groupes/ — liste des cours</h2>
+    <p class="quand">À l’arrivée sur la page. Un onglet par prix.</p>
+    <h3 class="nom-variante"><span class="prop">A1</span></h3>
+    <div class="ecran">
+      <h1 class="titre-page petit">Cours en groupe</h1>
+      <div class="onglets-types" set:html={onglets} />
+      <table class="liste-cours">
+        <thead><tr><th>Date</th><th>Horaire</th><th>Places</th><th></th></tr></thead>
+        <tbody>
+          {COURS.map((c) => (
+            <tr class={`g-${c.etat}`}>
+              <td>{DATES[c.jour]}</td><td>{horaire(c)}</td>
+              {c.etat === 'acheve'
+                ? <td colspan="2"><em>Groupe {c.groupe}</em> — {c.oeuvre} — Achevé</td>
+                : <><td>{places(c)}</td><td>{bouton(c) && <button type="button" class={`bouton inscrire${c.etat === 'reserve' ? ' reserve' : ''}`}>{bouton(c)}</button>}{c.etat === 'moi' && <a href="#">voir</a>}</td></>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="phrase-creer">Pour créer un nouveau cours à une autre heure, utilisez le <a href="#">calendrier</a>.</p>
+    </div>
+  </section>
+
+  {/* ================= PANNEAU B ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">B</span> Calendrier</h2>
+    <p class="quand">Clic sur « calendrier » (panneau A). L’élève choisit la vue Mois ou Semaine. Clic sur un cours : B3 (on peut s’y inscrire directement). Clic sur un créneau libre (blanc) : panneau F.</p>
+    <h3 class="nom-variante"><span class="prop">B1</span> vue Semaine (bouton « Mois / Semaine » au choix de l’élève)</h3>
+    <div class="ecran">
+      <div class="barre"><span class="vues"><button type="button" class="bascule-vue">Mois</button><button type="button" class="bascule-vue actif">Semaine</button></span><span class="navigation"><button type="button" class="nav">‹</button><span class="periode">11 – 17 janvier 2027</span><button type="button" class="nav">›</button><button type="button" class="nav aujourdhui">Aujourd’hui</button></span></div>
+      <div class="cadre">
+        <div class="semaine" style={`--h0:${H0};--h1:${H1};--hh:2.4rem`}>
+          <div class="entetes"><div></div>{JOURS.map((j) => <div class="jour-entete">{j}</div>)}</div>
+          <div class="corps">
+            <div class="heures">{Array.from({ length: (H1 - H0) / 60 }, (_, i) => <div class="heure">{9 + i}:00</div>)}</div>
+            {JOURS.map((_, k) => (
+              <div class="col-jour">
+                {DISPOS[k].map(([a, b]) => <div class="dispo" style={`--debut:${a};--duree:${b - a}`}></div>)}
+                {COURS.filter((c) => c.jour === k).map((c) => (
+                  <div class={`bloc g-${c.etat}`} style={`--debut:${c.debut};--duree:60`}>
+                    {c.etat === 'acheve' ? <>Groupe {c.groupe}<span class="o">Achevé</span></> : <>{horaire(c)}<span class="o">{places(c)}</span></>}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+    <h3 class="nom-variante"><span class="prop">B2</span> vue Mois (même bouton)</h3>
+    <div class="ecran">
+      <div class="barre"><span class="vues"><button type="button" class="bascule-vue actif">Mois</button><button type="button" class="bascule-vue">Semaine</button></span><span class="navigation"><button type="button" class="nav">‹</button><span class="periode">janvier 2027</span><button type="button" class="nav">›</button><button type="button" class="nav aujourdhui">Aujourd’hui</button></span></div>
+      <div class="cadre">
+        <table class="mois">
+          <thead><tr>{['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'].map((j) => <th>{j}</th>)}</tr></thead>
+          <tbody>
+            {[[4, 5, 6, 7, 8, 9, 10], [11, 12, 13, 14, 15, 16, 17], [18, 19, 20, 21, 22, 23, 24]].map((sem) => (
+              <tr>{sem.map((d, i) => (
+                <td class={i < 6 ? 'dispo' : undefined}><span class="num">{d}</span>
+                  {sem[0] === 11 && COURS.filter((c) => c.jour === i).map((c) => <a href="#" class={`puce g-${c.etat}`}>{c.etat === 'acheve' ? `Groupe ${c.groupe} — Achevé` : `${horaire(c)} · ${places(c)}`}</a>)}
+                </td>
+              ))}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+      <h3 class="nom-variante"><span class="prop">B3</span> clic sur un cours du calendrier : encadré sous le calendrier</h3>
+    <div class="ecran">
+      <div class="cadre mini">… calendrier (B1 ou B2) …</div>
+      {COURS.filter((c) => c.etat === 'ouvert' || c.etat === 'reserve').slice(0, 2).map((c) => (
+        <div class="encadre-cours">
+          <span>{DATES[c.jour]}</span><span>{horaire(c)}</span><span>{places(c)}</span>
+          <button type="button" class={`bouton inscrire${c.etat === 'reserve' ? ' reserve' : ''}`}>{bouton(c)}</button>
+        </div>
+      ))}
+      <p class="note-ecran">(deux exemples : un cours avec places, un cours complet) — la suite est identique à C et D.</p>
+    </div>
+  </section>
+
+  {/* ================= PANNEAU C ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">C</span> Clic sur « S’inscrire »</h2>
+    <p class="quand">S’affiche sous la ligne du cours dans la liste (panneau A), ou dans l’encadré sous le calendrier (B3).</p>
+    {['A', 'B'].map((v) => (
+      <>
+      <h3 class="nom-variante"><span class="prop">C{v === 'A' ? 1 : 2}</span> {v === 'A' ? 'inscription immédiate' : 'confirmation'}</h3>
+      <div class="ecran">
+        <table class="liste-cours">
+          <thead><tr><th>Date</th><th>Horaire</th><th>Places</th><th></th></tr></thead>
+          <tbody>
+            <tr class="g-ouvert"><td>lundi 11 janvier</td><td>de 10:30 à 11:30</td><td>1 place</td><td>{v === 'B' && <button type="button" class="bouton inscrire">S’inscrire</button>}</td></tr>
+            <tr class="ouverture"><td colspan="4">
+              {v === 'A'
+                ? <div class="contenu"><p class="ok">Inscription enregistrée. Montant : 15 € — code à indiquer dans le virement : <strong class="code">BK27</strong> — <a href="#">Télécharger l’IBAN</a></p><button type="button" class="discret">Proposez des œuvres…</button></div>
+                : <div class="contenu"><div class="ligne-boutons"><button type="button" class="discret">Proposez des œuvres…</button><span><button type="button" class="bouton annuler">Annuler</button> <button type="button" class="bouton inscrire">Confirmer</button></span></div></div>}
+            </td></tr>
+            <tr class="g-reserve"><td>mercredi 13 janvier</td><td>de 15:30 à 16:30</td><td>complet</td><td><button type="button" class="bouton inscrire reserve">S’inscrire quand même</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      </>
+    ))}
+  </section>
+
+  {/* ================= PANNEAU D ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">D</span> Clic sur « S’inscrire quand même » (liste de réserve)</h2>
+    <p class="quand">S’affiche sous la ligne du cours dans la liste (panneau A), ou dans l’encadré sous le calendrier (B3). Texte modifiable par Philippe.</p>
+    {['A', 'B'].map((v) => (
+      <>
+      <h3 class="nom-variante"><span class="prop">D{v === 'A' ? 1 : 2}</span> {v === 'A' ? 'inscription immédiate' : 'confirmation'}</h3>
+      <div class="ecran">
+        <table class="liste-cours">
+          <thead><tr><th>Date</th><th>Horaire</th><th>Places</th><th></th></tr></thead>
+          <tbody>
+            <tr class="g-reserve"><td>mercredi 13 janvier</td><td>de 15:30 à 16:30</td><td>complet</td><td>{v === 'B' && <button type="button" class="bouton inscrire reserve">S’inscrire quand même</button>}{v === 'A' && <span class="sur-reserve">en réserve</span>}</td></tr>
+            <tr class="ouverture"><td colspan="4"><div class="contenu">
+              <p class="texte-reserve">{RESERVE}</p>
+              {v === 'B' && <div class="ligne-boutons"><span></span><span><button type="button" class="bouton annuler">Annuler</button> <button type="button" class="bouton inscrire reserve">Confirmer</button></span></div>}
+            </div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      </>
+    ))}
+  </section>
+
+  {/* ================= PANNEAU E ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">E</span> Fenêtre « Proposez des œuvres »</h2>
+    <p class="quand">Clic sur « Proposez des œuvres… » (panneaux C et G). Fenêtre au-dessus de la page, réutilisée dans les fiches des cours solo/binôme (œuvre étudiée).</p>
+    {['A', 'B'].map((v) => (
+      <>
+      <h3 class="nom-variante"><span class="prop">E{v === 'A' ? 1 : 2}</span> {v === 'A' ? 'liste des œuvres à gauche, nouvelle œuvre à droite' : 'recherche puis nouvelle œuvre dessous'}</h3>
+      <div class="ecran fond-fenetre">
+        <div class={`fenetre v${v}`}>
+          <div class="titre-fenetre">PROPOSER DES ŒUVRES</div>
+          {v === 'A' ? (
+            <div class="deux-colonnes">
+              <div>
+                <label class="en-ligne">Compositeur <select><option>Tous</option>{COMPOSITEURS.map((x) => <option>{x}</option>)}</select></label>
+                <ul class="choix-oeuvres">{OEUVRES.map((o, i) => <li><label class="case"><input type="checkbox" checked={i === 3} /> {o}</label></li>)}</ul>
+              </div>
+              <div class="nouvelle">
+                <div class="titre-bloc">Nouvelle œuvre</div>
+                <label class="en-regard">Compositeur <input list="compos" /></label>
+                <label class="en-regard">Œuvre <input /></label>
+                <label class="en-regard">Mouvement, partie <input placeholder="facultatif" /></label>
+                <label class="en-regard">Référence <input placeholder="opus, catalogue… (facultatif)" /></label>
+                <div class="ligne-boutons"><span></span><button type="button" class="bouton">Ajouter</button></div>
+              </div>
+            </div>
+          ) : (
+            <div class="une-colonne">
+              <input class="recherche" value="schu" />
+              <ul class="choix-oeuvres">{OEUVRES.filter((o) => o.startsWith('Schu')).map((o) => <li><label class="case"><input type="checkbox" /> {o}</label></li>)}</ul>
+              <div class="titre-bloc">Nouvelle œuvre</div>
+              <label class="en-regard">Compositeur <input value="Schubert" /></label>
+              <label class="en-regard">Œuvre <input /></label>
+              <label class="en-regard">Mouvement, partie <input placeholder="facultatif" /></label>
+              <label class="en-regard">Référence <input placeholder="opus, catalogue… (facultatif)" /></label>
+            </div>
+          )}
+          <div class="ligne-boutons pied"><button type="button" class="bouton annuler">Annuler</button><button type="button" class="bouton">Proposer</button></div>
+        </div>
+      </div>
+      </>
+    ))}
+  </section>
+
+  {/* ================= PANNEAU F ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">F</span> Créer un cours</h2>
+    <p class="quand">Clic sur un créneau libre du calendrier (panneau B) : encadré sous le calendrier (comme pour les cours solo/binôme). Nom du groupe tiré au hasard.</p>
+    {['A', 'B'].map((v) => (
+      <>
+      <h3 class="nom-variante"><span class="prop">F{v === 'A' ? 1 : 2}</span> {v === 'A' ? 'horaire affiché, une seule action' : 'horaire modifiable'}</h3>
+      <div class="ecran">
+        <div class="cadre mini">… calendrier (panneau B) …</div>
+        <div class="detail">
+          <div class="date">Nouveau cours (Type B — 15 €)</div>
+          {v === 'A'
+            ? <div>Mardi 12 janvier 2027, de 10:30 à 11:30</div>
+            : <div class="rang-horaire"><label class="en-ligne">Date <input type="date" value="2027-01-12" /></label><label class="en-ligne">Horaire <select><option>de 10:00 à 11:00</option><option selected>de 10:30 à 11:30</option><option>de 11:00 à 12:00</option></select></label></div>}
+          <div class="ligne-boutons"><button type="button" class="discret">Proposez des œuvres…</button><span><button type="button" class="bouton annuler">Annuler</button> <button type="button" class="bouton inscrire">Créer le cours</button></span></div>
+        </div>
+      </div>
+      </>
+    ))}
+  </section>
+
+  {/* ================= PANNEAU G ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">G</span> Mon cours (élève inscrit)</h2>
+    <p class="quand">Clic sur « voir » dans la ligne d’un de ses cours (panneau A) : sous la ligne.</p>
+    {['à payer', 'payé'].map((e) => (
+      <>
+      <h3 class="nom-variante"><span class="prop">G{e === 'à payer' ? 1 : 2}</span> {e}</h3>
+      <div class="ecran">
+        <table class="liste-cours">
+          <thead><tr><th>Date</th><th>Horaire</th><th>Places</th><th></th></tr></thead>
+          <tbody>
+            <tr class="g-moi"><td>jeudi 14 janvier</td><td>de 18:30 à 19:30</td><td>inscrit</td><td></td></tr>
+            <tr class="ouverture"><td colspan="4"><div class="contenu fiche-cours">
+              <span class="nom-groupe">Groupe Désinence</span>
+              <div>Élèves : Berny, clairedm, Marco, John</div>
+              <div>Œuvres proposées : Bach, Prélude en do majeur BWV 846 — Fauré, Après un rêve op. 7 n° 1 <button type="button" class="discret">Proposez des œuvres…</button></div>
+              {e === 'à payer'
+                ? <div>À payer : 15 € — code à indiquer dans le virement : <strong class="code">BK27</strong> — <a href="#">Télécharger l’IBAN</a></div>
+                : <div>Payé. Visio : <a href="#">https://meet.jit.si/cami-groupes</a></div>}
+              <div class="zone-suppression"><button type="button" class="supprimer">Annuler ma participation…</button></div>
+            </div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      </>
+    ))}
+    <h3 class="nom-variante"><span class="prop">G3</span> clic sur « Annuler ma participation… »</h3>
+    <div class="ecran"><div class="contenu-seul">
+      <div class="zone-suppression"><span class="confirmer">Annuler votre participation ?</span>
+        <label class="case"><input type="radio" name="r1" checked /> crédit pour un autre cours</label>
+        <label class="case"><input type="radio" name="r1" /> remboursement</label>
+        <button type="button">Oui, annuler</button><button type="button" class="non">Non</button></div>
+    </div></div>
+    <h3 class="nom-variante"><span class="prop">G4</span> 3 annulations déjà faites</h3>
+    <div class="ecran"><div class="contenu-seul"><span class="aide">Annulations de cours payés : 3 sur 3.</span></div></div>
+  </section>
+
+  {/* ================= PANNEAU H ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">H</span> Mes cours à payer</h2>
+    <p class="quand">En haut de la page, au-dessus des onglets, quand l’élève a au moins un cours à payer.</p>
+    <h3 class="nom-variante"><span class="prop">H1</span></h3>
+    <div class="ecran">
+      <div class="a-payer-bloc">
+        <table class="a-payer">
+          <tr><td>jeudi 14 janvier</td><td>de 18:30 à 19:30</td><td class="nb">15 €</td><td class="code">BK27</td></tr>
+          <tr><td>mardi 19 janvier</td><td>de 14:30 à 15:30</td><td class="nb">10 €</td><td class="code">MV43</td></tr>
+        </table>
+        <div>Codes à indiquer dans le virement : <strong class="code">BK27 MV43</strong> — <a href="#">Télécharger l’IBAN</a></div>
+      </div>
+      <div class="onglets-types" set:html={onglets} />
+    </div>
+  </section>
+
+  {/* ================= PANNEAU I ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">I</span> Groupe fixe</h2>
+    <p class="quand">Sous la ligne d’un cours achevé de l’élève (panneau A).</p>
+    <h3 class="nom-variante"><span class="prop">I1</span> proposer / accepter</h3>
+    <div class="ecran"><div class="contenu-seul fiche-cours">
+      <span class="nom-groupe">Groupe Désinence</span>
+      <div>Fixer le groupe : Berny ✓, clairedm ✓, Marco ✓, John —</div>
+      <div><button type="button" class="bouton inscrire">Fixer ce groupe</button></div>
+    </div></div>
+    <h3 class="nom-variante"><span class="prop">I2</span> groupe fixe : choix du prochain cours</h3>
+    <div class="ecran"><div class="contenu-seul fiche-cours">
+      <span class="nom-groupe">Groupe fixe Désinence</span>
+      <div class="rang-horaire"><label class="en-ligne">Prochain cours <input type="date" value="2027-01-25" /></label><label class="en-ligne">Horaire <select><option>de 10:30 à 11:30</option><option>de 14:30 à 15:30</option></select></label><button type="button" class="bouton">Proposer au groupe</button></div>
+    </div></div>
+  </section>
+
+  {/* ================= PANNEAU J ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">J</span> Administration — paiements</h2>
+    <p class="quand">Page /cours/admin/ (Philippe seul).</p>
+    <h3 class="nom-variante"><span class="prop">J1</span> liste à cocher</h3>
+    <div class="ecran"><form class="panneau large">
+      <h3>PAIEMENTS EN ATTENTE</h3>
+      <table class="a-payer">
+        <tr><td><label class="case"><input type="checkbox" /> <span class="code">BK27</span></label></td><td>John</td><td>jeu. 14 janv., de 18:30 à 19:30</td><td class="nb">15 €</td></tr>
+        <tr><td><label class="case"><input type="checkbox" /> <span class="code">MV43</span></label></td><td>John</td><td>mar. 19 janv., de 14:30 à 15:30</td><td class="nb">10 €</td></tr>
+        <tr><td><label class="case"><input type="checkbox" /> <span class="code">RT08</span></label></td><td>Marco</td><td>jeu. 14 janv., de 18:30 à 19:30</td><td class="nb">15 €</td></tr>
+      </table>
+      <div class="boutons"><span></span><button type="button" class="bouton">Valider les paiements cochés</button></div>
+    </form></div>
+    <h3 class="nom-variante"><span class="prop">J2</span> saisie des codes du virement</h3>
+    <div class="ecran"><form class="panneau">
+      <h3>VALIDER UN VIREMENT</h3>
+      <label class="en-regard">Codes <input value="BK27 MV43" /></label>
+      <div>John — 15 € + 10 € = 25 €</div>
+      <div class="boutons"><span></span><button type="button" class="bouton">Valider</button></div>
+    </form></div>
+  </section>
+</div>
+</Base>

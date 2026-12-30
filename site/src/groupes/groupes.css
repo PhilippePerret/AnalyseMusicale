@@ -1,0 +1,80 @@
+/* Cours en groupe (/cours/groupes/) — maquettes */
+.groupes-maquettes { --g-fort: #3f8f4f; --g-moyen: #b9dcc0; --g-texte: #2a6a37; --discret: #f0f2f4; --discret-texte: #8a96a0; }
+.panneau-maquette { margin: 2em 0 4em; padding-top: 1em; border-top: 3px solid var(--survol); }
+.nom-panneau { font-size: 1.3em; color: var(--survol); margin: 0; display: flex; align-items: center; gap: 0.6em; }
+.nom-panneau .num { display: inline-block; min-width: 1.6em; text-align: center; padding: 0.05em 0.4em; border-radius: 3px; background: var(--survol); color: #fff; }
+.panneau-maquette .quand { margin: 0.3em 0 1em; color: #555; font-style: italic; }
+.nom-variante { font-size: 1em; color: var(--survol); margin: 1.4em 0 0.5em; }
+.ecran { border: 1px dashed #bbb; padding: 1em; background: #fff; }
+.ecran .titre-page.petit { font-size: 2em; margin: 0 0 0.4em; }
+/* 1) inscription possible ; 2) réserve possible ; 3) le reste, discret */
+.semaine .bloc.g-ouvert, table.mois a.puce.g-ouvert { background: var(--g-fort); border: 1px solid var(--g-fort); color: #fff; }
+.semaine .bloc.g-reserve, table.mois a.puce.g-reserve { background: var(--g-moyen); border: 1px dashed var(--g-fort); color: var(--g-texte); }
+.semaine .bloc.g-complet, table.mois a.puce.g-complet, .semaine .bloc.g-moi, table.mois a.puce.g-moi { background: var(--discret); border: 1px solid #d5dade; color: var(--discret-texte); }
+.semaine .bloc.g-moi, table.mois a.puce.g-moi { border-color: var(--principal); color: var(--principal); }
+.semaine .bloc.g-acheve, table.mois a.puce.g-acheve { background: #fff; border: 1px solid #e0e3e6; color: var(--discret-texte); }
+.groupes-maquettes .semaine .bloc { font-size: 0.8em; }
+.groupes-maquettes .semaine .bloc .o { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.groupes-maquettes table.mois .puce { white-space: normal; }
+.onglets-types { display: flex; gap: 3px; border-bottom: 2px solid var(--principal); margin-bottom: 0.7em; }
+.onglets-types .onglet { font: inherit; padding: 0.3em 1.2em; border: 1px solid #bbb; border-bottom: none; border-radius: 4px 4px 0 0; background: var(--fond); color: var(--texte); cursor: pointer; }
+.onglets-types .onglet.actif { background: var(--principal); border-color: var(--principal); color: #fff; }
+table.liste-cours { border-collapse: collapse; width: 46em; }
+table.liste-cours th { text-align: left; color: var(--principal); font-weight: 700; padding: 0.35em 1.2em 0.35em 0.6em; border-bottom: 2px solid var(--principal); }
+table.liste-cours td { padding: 0.45em 1.2em 0.45em 0.6em; border-bottom: 1px solid #e3e3e3; }
+table.liste-cours td:last-child { text-align: right; width: 13em; }
+table.liste-cours tr.g-ouvert td { color: var(--g-fort); font-weight: 700; }
+table.liste-cours tr.g-reserve td { color: var(--g-texte); }
+table.liste-cours tr.g-complet td, table.liste-cours tr.g-acheve td { color: var(--discret-texte); }
+table.liste-cours tr.g-moi td { color: var(--principal); }
+.groupes-maquettes .bouton.inscrire { min-width: 12em; background: var(--g-fort); border-color: var(--g-fort); color: #fff; font-weight: 400; }
+.groupes-maquettes .bouton.inscrire.reserve { background: var(--g-moyen); color: var(--g-texte); border: 1px dashed var(--g-fort); }
+table.liste-cours tr.ouverture td { background: #f6f7f6; border-left: 4px solid var(--principal); text-align: left; font-weight: 400; color: var(--texte); }
+.groupes-maquettes .contenu { display: grid; gap: 0.4em; }
+.groupes-maquettes .contenu p { margin: 0; }
+.groupes-maquettes .contenu .ok { color: var(--g-texte); }
+.groupes-maquettes .texte-reserve { font-size: 0.85em; font-style: italic; color: #555; max-width: 42em; }
+.groupes-maquettes .sur-reserve { font-style: italic; }
+.groupes-maquettes .ligne-boutons { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
+.groupes-maquettes button.discret { font: inherit; font-size: 0.85em; background: none; border: none; padding: 0; color: var(--survol); cursor: pointer; text-decoration: underline; text-decoration-color: #bbb; justify-self: start; }
+.groupes-maquettes .phrase-creer { margin: 0.8em 0 0; }
+.groupes-maquettes .code { font-family: ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: 0.08em; }
+.groupes-maquettes .fiche-cours { position: relative; padding-right: 10em; }
+.groupes-maquettes .nom-groupe { position: absolute; top: 0; right: 0; font-style: italic; font-size: 0.85em; color: #888; }
+.groupes-maquettes .zone-suppression { display: flex; gap: 0.8em; align-items: center; white-space: nowrap; }
+.groupes-maquettes .contenu-seul { display: grid; gap: 0.4em; max-width: 46em; padding: 0.6em 0.8em; background: #f6f7f6; border-left: 4px solid var(--principal); }
+.groupes-maquettes .detail { max-width: 46em; }
+.groupes-maquettes .rang-horaire { display: flex; gap: 1.2em; align-items: center; }
+.groupes-maquettes .cadre.mini { color: #aaa; text-align: center; padding: 1.5em; }
+.groupes-maquettes .a-payer-bloc { display: grid; gap: 0.4em; padding: 0.6em 0.9em; margin-bottom: 0.8em; border-left: 4px solid var(--g-fort); background: #f3f8f4; max-width: 44em; }
+.groupes-maquettes table.a-payer { border-collapse: collapse; }
+.groupes-maquettes table.a-payer td { padding: 0.2em 1.4em 0.2em 0; }
+.groupes-maquettes table.a-payer .nb { text-align: right; }
+.groupes-maquettes .panneau.large { max-width: 46em; }
+/* Fenêtre « Proposez des œuvres » */
+.ecran.fond-fenetre { background: rgba(62, 74, 84, 0.35); padding: 2em; }
+.fenetre { background: #fff; margin: 0 auto; padding: 1em 1.3em; border-radius: 4px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3); display: grid; gap: 0.8em; }
+.fenetre.vA { max-width: 56em; }
+.fenetre.vB { max-width: 34em; }
+.fenetre .titre-fenetre { font-weight: 700; color: var(--principal); letter-spacing: 0.03em; }
+.fenetre .deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em; }
+.fenetre .une-colonne { display: grid; gap: 0.5em; }
+.fenetre .nouvelle { display: grid; gap: 0.5em; align-content: start; }
+.fenetre label.en-regard { display: grid; grid-template-columns: 9em 1fr; align-items: center; gap: 0.6em; }
+.fenetre .choix-oeuvres { list-style: none; margin: 0.5em 0 0; padding: 0.4em 0.6em; border: 1px solid #ddd; max-height: 10em; overflow-y: auto; }
+.fenetre .choix-oeuvres li { margin: 0.2em 0; font-size: 0.9em; }
+.fenetre .titre-bloc { font-weight: 700; font-size: 0.9em; }
+.fenetre .recherche { width: 100%; }
+.fenetre .pied { border-top: 1px solid #eee; padding-top: 0.6em; }
+.groupes-maquettes .bouton.inscrire { white-space: nowrap; min-width: 13em; }
+table.liste-cours td:last-child { width: 15em; }
+.groupes-maquettes .zone-suppression { flex-wrap: nowrap !important; }
+.groupes-maquettes .zone-suppression button { flex: none; }
+.groupes-maquettes .fiche-cours { padding-right: 0.8em; }
+.groupes-maquettes .nom-groupe { position: static; justify-self: end; margin-bottom: -0.3em; }
+.nom-variante { display: flex; align-items: center; gap: 0.6em; }
+.nom-variante .prop { display: inline-block; min-width: 2.4em; text-align: center; padding: 0.1em 0.5em; border-radius: 3px; border: 2px solid var(--survol); color: var(--survol); font-size: 1.1em; }
+table.liste-cours td[colspan] { text-align: left; width: auto; }
+.groupes-maquettes .encadre-cours { display: grid; grid-template-columns: 12em 10em 8em auto; align-items: center; gap: 1em; max-width: 46em; margin-top: 0.8em; padding: 0.6em 0.9em; background: #f6f7f6; border-left: 4px solid var(--principal); }
+.groupes-maquettes .encadre-cours .bouton { justify-self: end; }
+.groupes-maquettes .note-ecran { font-size: 0.85em; color: #888; font-style: italic; margin: 0.6em 0 0; }
