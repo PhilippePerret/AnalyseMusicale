@@ -226,3 +226,9 @@ test('pages AsciiDoc : italique et gras traités dans le titre et le sous-titre'
   const html = readFileSync(resolveLocal('/jeudis-analyse/detail/'), 'utf-8');
   assert.match(html, /<h1 class="row titre-page">[^<]*<em>musicale<\/em><\/h1>/);
 });
+
+test('page /admin/ : colonne Détail, seul le dernier téléchargement de la Table d’analyse affiché (issue #50)', () => {
+  const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'scripts', 'admin.js'), 'utf-8');
+  assert.match(source, /const dernier = p\.telechargements\.reduce\(/);
+  assert.doesNotMatch(source, /p\.telechargements\.forEach\(/);
+});

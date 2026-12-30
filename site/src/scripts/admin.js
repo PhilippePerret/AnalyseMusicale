@@ -71,10 +71,13 @@ function ligne(p) {
   tr.append(tdOrigine);
 
   const tdDetail = el('td', 'detail');
-  p.telechargements.forEach((t) => {
+  // Seul le dernier téléchargement est affiché (tous restent enregistrés)
+  const dernier = p.telechargements.reduce((d, t) => (!d || (t.telecharge_le || t.le) >= (d.telecharge_le || d.le) ? t : d), null);
+  if (dernier) {
+    const t = dernier;
     const texte = [t.version && `version ${t.version}`, t.systeme, date(t.telecharge_le || t.le)].filter(Boolean).join(' — ');
     tdDetail.append(el('div', '', texte));
-  });
+  }
   if (p.inscription) {
     const i = p.inscription;
     const parties = [qui(i), i.avertir && 'à avertir', i.auditeur && 'auditeur libre', date(i.le)].filter(Boolean);
