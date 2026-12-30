@@ -232,3 +232,23 @@ test('page /admin/ : colonne Détail, seul le dernier téléchargement de la Tab
   assert.match(source, /const dernier = p\.telechargements\.reduce\(/);
   assert.doesNotMatch(source, /p\.telechargements\.forEach\(/);
 });
+
+test('nouveau cours : groupe « Choisir… » obligatoire, lieu et œuvre(s) repris du dernier cours du groupe (issue #51)', () => {
+  const src = readFileSync(join(DIST, '..', 'src', 'scripts', 'cours.js'), 'utf-8');
+  assert.match(src, /<option value=""\$\{v\.groupe \? '' : ' selected'\}>Choisir…<\/option>/);
+  assert.match(src, /name="groupe"\$\{nouveau \? ' required' : ''\}/);
+  const corps = src.match(/function reprise\(gid\) \{[\s\S]*?\n\}/)[0];
+  const etat = {
+    groupes: [{ id: 1, lieu: 'Visio' }, { id: 2, lieu: 'Chez Max' }],
+    cours: [
+      { groupe: 1, debut: '2026-12-01 10:00', lieu: 'Salle A', oeuvres: 'Bach' },
+      { groupe: 1, debut: '2026-12-20 10:00', lieu: 'Salle B', oeuvres: 'Mozart' },
+      { groupe: 1, debut: '2027-02-01 10:00', lieu: 'Futur', oeuvres: 'Futur' },
+      { groupe: 1, debut: null, lieu: '', oeuvres: '' },
+    ],
+  };
+  const reprise = new Function('etat', 'groupe', 'maintenant', `${corps}; return reprise;`)(
+    etat, (id) => etat.groupes.find((g) => g.id === id), () => new Date('2026-12-30T12:00'));
+  assert.deepEqual(reprise(1), { lieu: 'Salle B', oeuvres: 'Mozart' });
+  assert.deepEqual(reprise(2), { lieu: 'Chez Max', oeuvres: '' });
+});

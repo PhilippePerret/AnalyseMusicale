@@ -475,6 +475,14 @@ function afficherCours(id) {
 
 // --- Administrateur : création / édition d'un cours ---
 
+// Nouveau cours : lieu et œuvre(s) repris du dernier cours du groupe (lieu habituel du groupe à défaut)
+function reprise(gid) {
+  const des = etat.cours.filter((c) => c.groupe === gid && c.debut);
+  const passes = des.filter((c) => new Date(c.debut.replace(' ', 'T')) <= maintenant());
+  const dernier = (passes.length ? passes : des).at(-1);
+  return { lieu: dernier?.lieu || groupe(gid)?.lieu || '', oeuvres: dernier?.oeuvres || '' };
+}
+
 // Cours ayant eu lieu (placé, fin passée) : seul cas où le « Travail effectué » est modifiable
 function coursPasse(c) {
   return c.statut === 'place' && !!c.debut && new Date(c.debut.replace(' ', 'T')).getTime() + c.duree * 60000 <= maintenant().getTime();
@@ -482,8 +490,8 @@ function coursPasse(c) {
 
 function formCours(c, preset = {}) {
   const nouveau = !c;
-  const v = c || { groupe: Number(filtreGroupe) || etat.groupes[0]?.id, duree: 60, lieu: '', oeuvres: '', programme: '', travail: '', statut: 'place', debut: preset.debut || null };
-  if (nouveau && v.groupe) v.lieu = groupe(v.groupe)?.lieu || '';
+  const v = c || { groupe: Number(filtreGroupe) || 0, duree: 60, lieu: '', oeuvres: '', programme: '', travail: '', statut: 'place', debut: preset.debut || null };
+  if (nouveau && v.groupe) Object.assign(v, reprise(v.groupe));
   if (!etat.groupes.length) return fiche('<p class="erreur">Aucun élève : inscrire d’abord un élève dans <a href="/cours/admin/">Gestion des élèves</a>.</p>');
   const aPlacer = v.statut === 'a_placer';
   const jour = v.debut ? v.debut.slice(0, 10) : (preset.jour || cle(ref));
@@ -492,7 +500,7 @@ function formCours(c, preset = {}) {
   fiche(`<div class="date">${nouveau ? 'Nouveau cours' : 'Modifier le cours'}</div>
     <form class="edition" id="formCours">
       <div class="rang">
-        <label class="en-ligne">Groupe <select name="groupe">${optionsGroupes(v.groupe)}</select></label>
+        <label class="en-ligne">Groupe <select name="groupe"${nouveau ? ' required' : ''}>${nouveau ? `<option value=""${v.groupe ? '' : ' selected'}>Choisir…</option>` : ''}${optionsGroupes(v.groupe)}</select></label>
         <label class="en-ligne">Durée <select name="duree">${optionsDurees(v.duree)}</select></label>
         <label class="case"><input type="checkbox" name="a_placer"${aPlacer ? ' checked' : ''}> Créneau à placer par l’élève</label>
       </div>
@@ -760,7 +768,11 @@ $('detail').addEventListener('change', (e) => {
   if (!form || form.id !== 'formCours') return;
   if (e.target.name === 'a_placer') form.querySelectorAll('.horaire, .recurrence').forEach((r) => { r.hidden = e.target.checked; });
   if (e.target.classList.contains('lieux') && e.target.value) { form.elements.lieu.value = e.target.value; e.target.value = ''; }
-  if (e.target.name === 'groupe' && !choisi) form.elements.lieu.value = groupe(Number(e.target.value))?.lieu || '';
+  if (e.target.name === 'groupe' && !choisi) {
+    const r = reprise(Number(e.target.value));
+    form.elements.lieu.value = r.lieu;
+    form.elements.oeuvres.value = r.oeuvres;
+  }
 });
 
 $('detail').addEventListener('submit', async (e) => {
