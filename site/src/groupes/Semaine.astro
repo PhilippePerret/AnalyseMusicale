@@ -1,0 +1,31 @@
+---
+// choisi : id du cours sélectionné ; libre : { jour, debut } créneau libre sélectionné ; fleches : badges ; terne : calendrier estompé
+import { H0, H1, JOURS, DISPOS, COURS, horaire, places, versCours, DATES, bouton } from './donnees';
+const { choisi, libre, fleches = false, bulle = false, nom } = Astro.props;
+---
+<div class="cadre">
+  <div class="semaine" style={`--h0:${H0};--h1:${H1};--hh:2.4rem`}>
+    <div class="entetes"><div></div>{JOURS.map((j) => <div class="jour-entete">{j}</div>)}</div>
+    <div class="corps">
+      <div class="heures">{Array.from({ length: (H1 - H0) / 60 }, (_, i) => <div class="heure">{9 + i}:00</div>)}</div>
+      {JOURS.map((_, k) => (
+        <div class="col-jour">
+          {DISPOS[k].map(([a, b], n) => <div class="dispo" style={`--debut:${a};--duree:${b - a}`}>{fleches && k === 1 && n === 0 && <span class="vers abs">H</span>}</div>)}
+          {libre && libre.jour === k && <div class="bloc libre-choisi" style={`--debut:${libre.debut};--duree:60`}>{horaire(libre)}</div>}
+          {COURS.filter((c) => c.jour === k).map((c) => (
+            <div class={`bloc g-${c.etat}${c.id === choisi ? ' choisi' : ''}`} style={`--debut:${c.debut};--duree:60`}>
+              {c.etat === 'acheve' ? <>Groupe {c.groupe}<span class="o">Achevé</span></> : <>{horaire(c)}<span class="o">{places(c)}</span></>}
+              {fleches && versCours(c) && <span class="vers abs">{versCours(c)}</span>}
+            </div>
+          ))}
+          {bulle && COURS.filter((c) => c.jour === k && c.id === choisi).map((c) => (
+            <div class="bulle" style={`--debut:${c.debut}`}>
+              <div>{DATES[c.jour]}</div><div>{horaire(c)}</div><div>{places(c)}</div>
+              {Astro.slots.has('default') ? <slot /> : <button type="button" class={`bouton inscrire${c.etat === 'reserve' ? ' reserve' : ''}`}>{nom ? (c.etat === 'reserve' ? nom[1] : nom[0]) : bouton(c)}<span class="vers">E</span></button>}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

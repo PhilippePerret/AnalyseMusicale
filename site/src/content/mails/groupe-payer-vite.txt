@@ -1,0 +1,12 @@
+// Cours en groupe — 5 jours avant le cours : élève régulier qui n'a pas encore payé
+// Variables : {pseudo}, {quand}, {tarif}, {code}
+Objet : CAMI • Cours en groupe du {quand} : paiement attendu
+Bonjour{if pseudo} {pseudo}{/if pseudo},
+
+Le cours en groupe du {quand} n’est pas encore payé. Sans paiement rapide, votre place risque d’être prise par un élève de la liste de réserve, et le cours sera annulé 2 jours avant s’il n’est pas payé par tous.
+
+Tarif : {tarif} — code à indiquer dans le virement : {code}
+{site}/cours/groupes/
+
+Philippe Perret
+Classe d’Analyse Musicale — {site}

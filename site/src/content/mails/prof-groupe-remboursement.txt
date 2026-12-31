@@ -1,0 +1,4 @@
+// Cours en groupe — avis à Philippe : un élève demande le remboursement d'un cours payé
+// Variables : {nom} (élève), {email}, {quand}, {tarif}
+Objet : CAMI • Remboursement demandé par {nom}
+{nom} ({email}) demande le remboursement du cours en groupe du {quand} ({tarif}).

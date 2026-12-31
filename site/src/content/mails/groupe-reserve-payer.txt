@@ -1,0 +1,12 @@
+// Cours en groupe — 5 jours avant le cours : élève de la liste de réserve, invité à payer pour prendre une place
+// Variables : {pseudo}, {quand}, {tarif}, {code}
+Objet : CAMI • Cours en groupe du {quand} : une place peut se libérer
+Bonjour{if pseudo} {pseudo}{/if pseudo},
+
+Vous êtes sur la liste de réserve du cours en groupe du {quand}. Tous ses élèves n’ont pas encore payé : si vous payez le cours maintenant, vous prenez la place d’un élève qui n’a pas payé.
+
+Tarif : {tarif} — code à indiquer dans le virement : {code}
+{site}/cours/groupes/
+
+Philippe Perret
+Classe d’Analyse Musicale — {site}

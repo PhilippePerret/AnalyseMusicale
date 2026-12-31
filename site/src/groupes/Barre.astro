@@ -1,0 +1,13 @@
+---
+// vue : liste | semaine | mois ; fleches : affiche les badges d'enchaînement
+const { vue, fleches = false } = Astro.props;
+const periode = vue === 'mois' ? 'janvier 2027' : '11 – 17 janvier 2027';
+---
+<div class="barre">
+  <span class="vues">
+    <button type="button" class={`bascule-vue${vue === 'liste' ? ' actif' : ''}`}>Liste</button>
+    <button type="button" class={`bascule-vue${vue === 'semaine' ? ' actif' : ''}`}>Semaine{fleches && vue !== 'semaine' && <span class="vers">B</span>}</button>
+    <button type="button" class={`bascule-vue${vue === 'mois' ? ' actif' : ''}`}>Mois{fleches && vue !== 'mois' && <span class="vers">C</span>}</button>
+  </span>
+  {vue !== 'liste' && <span class="navigation"><button type="button" class="nav">‹</button><span class="periode">{periode}</span><button type="button" class="nav">›</button><button type="button" class="nav aujourdhui">Aujourd’hui</button></span>}
+</div>

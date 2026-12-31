@@ -4,6 +4,7 @@
 ****
 * <<cours-solo-binome>>
 * <<cours-groupe>>
+* <<cours-choix-oeuvres>>
 ****
 
 [[cours-solo-binome]]
@@ -39,7 +40,7 @@ Spécifications :
 | `id`        | Identifiant unique universel
 | `type`      | <<cours-groupe-types, Type du groupe>> (nombre de personnes et tarif).
 | `name`      | Un nom unique, humain, pour le distinguer +
-C'est celui qui crée le groupe qui le choisit
+Tiré au hasard par le programme parmi les noms libres
 | `status`    | Statut du groupe (cf. <<cours-group-status>>)
 | `duration`  | Durée du cours, mais c'est 1 heure par défaut
 | `datetime`  | Date et heure du cours
@@ -67,7 +68,7 @@ Ce sont les noms que prendront les groupes pour les identifier facilement (et re
 
 Noms (les metre dans l'ordre alphabétique dans la liste de choix) : Anacrouse, Harmonie, Cadence, Chiffrage, Sixte, Octave, Modulation, Syncope, Tonique, Dominante, Sous-dominante, Médiante, Broderie, Solfège, Batave, Italienne, Fauré, Debussy, Ravel, Bach, Mendelshonn, Schumann, Beethoven, Schubert, Stravinski, Scarlatti, Verdi, Vivaldi, Traviata, Clair de Lune, Faune, Après-midi, Désinence, Tacet, 
 
-NOTE: Dans la liste qui permet de choisir un nom de groupe, les noms en cours d'utilisation sont retirés. Dès qu'un cours a eu lieu, son nom est disponible.
+NOTE: Le nom est tiré au hasard parmi les noms qui ne sont pas en cours d'utilisation. Dès qu'un cours a eu lieu, son nom est disponible.
 
 
 [[cours-groupe-fonctionnement]]
@@ -169,7 +170,7 @@ Au niveau du programme, il faut bien surveiller pour ne pas avoir trop de paieme
 
 |===
 
-Dans les cours du groupe D, on peut s'inscrire jusqu'au dernier moment même lorsqu'il est formé.
+Dans les cours du groupe D, on peut s'inscrire jusqu'au dernier moment même lorsqu'il est formé. Mais si ou s'inscrit deux jours avant ou moins, on doit payer tout de suite.
 
 * À partir du moment où un groupe est formé, on doit payer le cours avant de participer. Donc : quand le groupe atteint son quota (6 pour D), le cours est pré-programmé et les élèves sont invités à payer.
 * Il est possible de se mettre sur une liste de réserve : quand le groupe est formé mais que tous les élèves n'ont pas payés, on peut se mettre sur une liste de réserve. Si les élèves n'ont pas payés 5 jours avant le cours, le "réserviste" est invité à payer et s'il paie, il prend la place de l'élève qui n'a pas payé.
@@ -218,13 +219,40 @@ Les cours en groupe passent par la « Facturation cours » : une facture par él
 Tous les mails des cours en groupe sont des modèles modifiables (site/src/content/mails/), accessibles dès leur création pour en rédiger le texte exact.
 
 
+[[cours-groupe-page]]
+**La page /cours/groupes/**
+
+* Un onglet par type (« Cours à 18 € »…), trois vues : Liste, Semaine, Mois.
+* Bouton « Rejoindre » (cours avec place) ou « Rejoindre quand même » (cours complet mais pas payé par tous : liste de réserve). Ce nom remplace « S'inscrire », qui se confondait avec l'inscription au site.
+* La confirmation se fait dans le calendrier, dans une bulle à côté du cours : « Proposez des œuvres… » à gauche, puis « Annuler » à gauche et « Confirmer » à droite. Depuis la liste, « Rejoindre » ouvre la semaine du cours avec la bulle de confirmation.
+* Clic sur une heure libre (vue Semaine) : bulle « Nouveau cours (Type B — 15 €) », bouton « Créer le cours ».
+* En haut de la page : « Cours à payer », tous types confondus (comme un panier) : Date, Horaire, Tarif, Code, avec un bouton « Copier » par code et « Copier tous les codes ».
+* Visiteur non identifié : tout clic mène au formulaire d'inscription du site, puis retour automatique à /cours/groupes/.
+* Lien direct (mails) : /cours/groupes/?cours=ID ouvre le cours dans le calendrier.
+* Fenêtre « Proposer une œuvre » : un champ par donnée (compositeur, œuvre, mouvement), avec la liste filtrée des valeurs connues ; une saisie nouvelle crée la valeur. Aucune distinction de casse (jamais « Schubert » et « schubert »).
+* Crédit : un élève qui a un crédit suffisant voit le cours qu'il rejoint payé d'office.
+* IBAN : fichier `iban.pdf` déposé dans le dossier des données du serveur (à côté de la base).
+* Paiements : section « Paiements des cours en groupe » de /cours/admin/ (code, élève, mail, cours, groupe, tarif, crédit) ; cases à cocher et « Valider les paiements cochés ».
+
 [[cours-groupe-fixe]]
 ==== Les Groupes Fixes ====
 
 Ce sont des groupes qui se forment de façon normale dans ce qui est décrit ci-dessus, mais où les élèves décident de rester ensemble pour suivre d'autres cours, peut-être dans le même créneau que celui qu'ils ont réservés pour se rencontrer la première fois.
 
 * Le groupe devient fixe seulement si TOUS ses élèves acceptent.
-* Un groupe fixe ne change jamais d'élèves : aucune nouvelle inscription. Si un élève le quitte, le groupe cesse d'être fixe.
+* Un groupe fixe ne change jamais d'élèves : aucune nouvelle inscription. Si un élève le quitte, le groupe cesse d'être, tout simplement.
 * Les élèves décident eux-mêmes de la date et de l'heure de chaque prochain cours, dans les disponibilités de l'administrateur.
 * Chaque cours du groupe fixe est payé séparément, avec les mêmes échéances.
 * Le groupe fixe garde son nom tant qu'il existe.
+
+
+
+[[cours-choix-oeuvres]]
+=== Choix des œuvres ===
+
+Quel que soit le cours, on peut choisir des œuvres :
+
+* pour les cours en solo ou binôme, c'est moi qui la rentre dans le formulaire,
+* pour les cours en groupe, c'est l'élève qui peut en choisir et en ajouter
+
+// TODO : Poursuivre

@@ -1,0 +1,81 @@
+/* Cours en groupe (/cours/groupes/) — couleurs : 1) on peut rejoindre (vert fort) ; 2) liste de réserve ; 3) le reste, discret */
+.groupes-page { --g-fort: #3f8f4f; --g-moyen: #b9dcc0; --g-texte: #2a6a37; --discret: #f0f2f4; --discret-texte: #8a96a0; }
+.groupes-page .onglets-types { display: flex; gap: 3px; border-bottom: 2px solid var(--principal); margin-bottom: 0.7em; }
+.groupes-page .onglets-types .onglet { font: inherit; padding: 0.3em 1.2em; border: 1px solid #bbb; border-bottom: none; border-radius: 4px 4px 0 0; background: var(--fond); color: var(--texte); cursor: pointer; }
+.groupes-page .onglets-types .onglet.actif { background: var(--principal); border-color: var(--principal); color: #fff; }
+/* Liste */
+.groupes-page table.liste-cours { border-collapse: collapse; min-width: 46em; }
+.groupes-page table.liste-cours th { text-align: left; color: var(--principal); font-weight: 700; padding: 0.35em 1.2em 0.35em 0.6em; border-bottom: 2px solid var(--principal); }
+.groupes-page table.liste-cours td { padding: 0.45em 1.2em 0.45em 0.6em; border-bottom: 1px solid #e3e3e3; white-space: nowrap; }
+.groupes-page table.liste-cours td:last-child { text-align: right; width: 15em; }
+.groupes-page table.liste-cours td.long { text-align: left; width: auto; white-space: normal; }
+.groupes-page table.liste-cours td.long a { margin-left: 1em; }
+.groupes-page table.liste-cours tr.g-ouvert td { color: var(--g-fort); font-weight: 700; }
+.groupes-page table.liste-cours tr.g-reserve td { color: var(--g-texte); }
+.groupes-page table.liste-cours tr.g-complet td, .groupes-page table.liste-cours tr.g-acheve td, .groupes-page table.liste-cours tr.g-annule td { color: var(--discret-texte); }
+.groupes-page table.liste-cours tr.g-moi td { color: var(--principal); }
+.groupes-page .bouton.rejoindre { width: 15em; background: var(--g-fort); border-color: var(--g-fort); color: #fff; white-space: nowrap; }
+.groupes-page .bouton.rejoindre.reserve { background: var(--g-moyen); color: var(--g-texte); border: 1px dashed var(--g-fort); }
+.groupes-page .bouton.valider { background: var(--g-fort); border-color: var(--g-fort); color: #fff; min-width: 8em; }
+.groupes-page .phrase-creer { margin: 0.8em 0 0; }
+.groupes-page .vide-liste { color: #888; font-style: italic; }
+/* Calendrier */
+.groupes-page .semaine .bloc { font-size: 0.8em; cursor: pointer; }
+.groupes-page .semaine .bloc .o { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.groupes-page .semaine .bloc.g-ouvert, .groupes-page table.mois a.puce.g-ouvert { background: var(--g-fort); border: 1px solid var(--g-fort); color: #fff; }
+.groupes-page .semaine .bloc.g-reserve, .groupes-page table.mois a.puce.g-reserve { background: var(--g-moyen); border: 1px dashed var(--g-fort); color: var(--g-texte); }
+.groupes-page .semaine .bloc.g-complet, .groupes-page table.mois a.puce.g-complet { background: var(--discret); border: 1px solid #d5dade; color: var(--discret-texte); cursor: default; }
+.groupes-page .semaine .bloc.g-moi, .groupes-page table.mois a.puce.g-moi { background: var(--discret); border: 1px solid var(--principal); color: var(--principal); }
+.groupes-page .semaine .bloc.g-acheve, .groupes-page table.mois a.puce.g-acheve, .groupes-page .semaine .bloc.g-annule, .groupes-page table.mois a.puce.g-annule { background: #fff; border: 1px solid #e0e3e6; color: var(--discret-texte); }
+.groupes-page .semaine .bloc.occupe { cursor: default; }
+.groupes-page .semaine .bloc.nouveau { background: #fff; color: var(--survol); border: 2px dashed var(--survol); }
+.groupes-page .semaine .bloc.choisi { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--survol); }
+.groupes-page .semaine .col-jour .dispo { cursor: pointer; }
+.groupes-page table.mois .puce { white-space: normal; }
+/* Bulle (cours choisi, confirmation, création) */
+.groupes-page .semaine .col-jour { overflow: visible; }
+.groupes-page .bulle { position: absolute; z-index: 5; left: calc(100% + 6px); width: 19em; top: calc((var(--debut) - var(--h0)) / 60 * var(--hh) - 0.4em); display: grid; gap: 0.35em;
+  padding: 0.6em 0.8em; background: #fff; border: 1px solid #bbb; border-radius: 4px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2); font-size: 0.9em; cursor: default; }
+.groupes-page .bulle.gauche { left: auto; right: calc(100% + 6px); }
+.groupes-page .bulle .titre { font-weight: 700; }
+.groupes-page .bulle .nom-groupe { justify-self: end; font-style: italic; font-size: 0.85em; color: #888; margin-bottom: -0.3em; }
+.groupes-page .bulle .ligne-boutons { display: flex; justify-content: space-between; align-items: center; gap: 0.8em; margin-top: 0.2em; }
+.groupes-page .bulle .bouton.rejoindre { width: auto; justify-self: start; margin-top: 0.2em; }
+.groupes-page .bulle .texte-reserve { font-size: 0.9em; font-style: italic; color: #555; margin: 0; }
+.groupes-page .bulle .ok { color: var(--g-texte); margin: 0; }
+.groupes-page .bulle .message { color: #a33; margin: 0; }
+.groupes-page .bulle ul.propositions { margin: 0; padding-left: 1.1em; font-size: 0.9em; }
+.groupes-page .bulle table.paiement td { padding: 0.1em 1em 0.1em 0; }
+.groupes-page .bulle .choix label { display: block; }
+.groupes-page button.discret { font: inherit; font-size: 0.9em; background: none; border: none; padding: 0; color: var(--survol); cursor: pointer; text-decoration: underline; text-decoration-color: #bbb; justify-self: start; text-align: left; }
+.groupes-page button.copier { font: inherit; font-size: 0.8em; padding: 0 0.5em; border: 1px solid #aaa; border-radius: 3px; background: var(--fond); cursor: pointer; margin-left: 0.4em; }
+.groupes-page button.copier.fait { border-color: var(--g-fort); color: var(--g-fort); }
+.groupes-page .code { font-family: ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: 0.08em; }
+/* Cours à payer (panier) */
+.groupes-page .a-payer-bloc { display: grid; gap: 0.4em; padding: 0.6em 0.9em; margin-bottom: 1em; border-left: 4px solid var(--g-fort); background: #f3f8f4; max-width: 46em; }
+.groupes-page .a-payer-bloc .titre-bloc { font-weight: 700; color: var(--principal); letter-spacing: 0.03em; }
+.groupes-page table.a-payer { border-collapse: collapse; }
+.groupes-page table.a-payer th { text-align: left; color: var(--principal); padding: 0.2em 1.4em 0.2em 0; border-bottom: 1px solid #cfd8d1; }
+.groupes-page table.a-payer td { padding: 0.2em 1.4em 0.2em 0; }
+.groupes-page table.a-payer .nb, .groupes-page table.a-payer th.nb { text-align: right; }
+.groupes-page .annules { display: grid; gap: 0.3em; }
+/* Fenêtre « Proposer une œuvre » */
+.groupes-page dialog.oeuvre { width: 36em; }
+.groupes-page dialog.oeuvre .en-regard { grid-template-columns: 10em 1fr; }
+.groupes-page dialog.oeuvre input:not([type=checkbox]) { width: 100%; box-sizing: border-box; }
+.groupes-page .combo { position: relative; }
+.groupes-page .liste-combo { position: absolute; z-index: 5; top: calc(100% + 2px); left: 0; right: 0; margin: 0; padding: 0.2em 0; list-style: none; background: #fff; border: 1px solid #bbb; border-radius: 3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); max-height: 14em; overflow-y: auto; }
+.groupes-page .liste-combo li { padding: 0.2em 0.6em; cursor: pointer; }
+.groupes-page .liste-combo li.actif, .groupes-page .liste-combo li:hover { background: #eaf1f8; }
+.groupes-page .liste-combo li b { color: var(--survol); }
+/* Paiements (administration) */
+.paiements-groupes { display: grid; gap: 0.6em; max-width: 62em; }
+.paiements-groupes table.a-payer { border-collapse: collapse; }
+.paiements-groupes table.a-payer th { text-align: left; color: var(--principal); padding: 0.2em 1.2em 0.2em 0; border-bottom: 1px solid #ccc; }
+.paiements-groupes table.a-payer td { padding: 0.25em 1.2em 0.25em 0; border-bottom: 1px solid #eee; }
+.paiements-groupes .nb { text-align: right; }
+.paiements-groupes .code { font-family: ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: 0.08em; }
+.paiements-groupes .boutons { display: flex; justify-content: space-between; }
+.paiements-groupes .message.ok { color: #2a6a37; margin: 0; }
+.groupes-page #contenu { margin-top: 1.2em; }

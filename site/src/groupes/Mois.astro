@@ -1,0 +1,21 @@
+---
+import { COURS, horaire, places, versCours } from './donnees';
+const { fleches = false } = Astro.props;
+const SEMAINES = [[4, 5, 6, 7, 8, 9, 10], [11, 12, 13, 14, 15, 16, 17], [18, 19, 20, 21, 22, 23, 24]];
+---
+<div class="cadre">
+  <table class="mois">
+    <thead><tr>{['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'].map((j) => <th>{j}</th>)}</tr></thead>
+    <tbody>
+      {SEMAINES.map((sem) => (
+        <tr>{sem.map((d, i) => (
+          <td class={i < 6 ? 'dispo' : undefined}><span class="num">{d}{fleches && d === 19 && <span class="vers">B</span>}</span>
+            {sem[0] === 11 && COURS.filter((c) => c.jour === i).map((c) => (
+              <a href="#" class={`puce g-${c.etat}`}>{c.etat === 'acheve' ? `Groupe ${c.groupe} — Achevé` : `${horaire(c)} · ${places(c)}`}{fleches && versCours(c) && <span class="vers">{versCours(c)}</span>}</a>
+            ))}
+          </td>
+        ))}</tr>
+      ))}
+    </tbody>
+  </table>
+</div>

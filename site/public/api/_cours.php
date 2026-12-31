@@ -128,7 +128,11 @@ function creneau_libre(string $debut, int $duree, int $sauf = 0): bool {
   $e = $s + $duree * 60;
   $st = db()->prepare("SELECT debut, duree FROM cours WHERE statut IN ('place', 'demande') AND id != ? AND debut >= ? AND debut < ?");
   $st->execute([$sauf, date('Y-m-d', $s - 86400), date('Y-m-d', $e + 86400)]);
-  foreach ($st->fetchAll() as $c) {
+  $creneaux = $st->fetchAll();
+  // Cours en groupe (non annulés) : créneaux pris aussi
+  $st = db()->prepare("SELECT datetime AS debut, duration AS duree FROM groupcursus WHERE status != 'cancelled' AND datetime >= ? AND datetime < ?");
+  $st->execute([date('Y-m-d', $s - 86400), date('Y-m-d', $e + 86400)]);
+  foreach (array_merge($creneaux, $st->fetchAll()) as $c) {
     $cs = strtotime($c['debut']);
     if ($cs < $e && $s < $cs + $c['duree'] * 60) return false;
   }

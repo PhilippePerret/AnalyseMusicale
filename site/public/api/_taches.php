@@ -9,6 +9,7 @@ require_once __DIR__ . '/_alertes.php';
 require_once __DIR__ . '/_cours.php';
 require_once __DIR__ . '/_annonces_fb.php';
 require_once __DIR__ . '/_factures.php';
+require_once __DIR__ . '/_groupes.php';
 
 // nom => fonction renvoyant le nombre d'éléments traités
 const TACHES = [
@@ -20,6 +21,7 @@ const TACHES = [
   'avis d’annonce Facebook' => 'aviser_annonce_fb',
   'avis de fin de répétition Facebook' => 'aviser_fin_annonce_fb',
   'rappels des factures des cours' => 'rappeler_factures_cours',
+  'échéances des cours en groupe' => 'traiter_echeances_groupes',
 ];
 
 foreach (TACHES as $nom => $tache) {

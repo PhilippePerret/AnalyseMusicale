@@ -1,0 +1,11 @@
+// Cours en groupe — rappel avant un cours programmé (1 jour et 1 heure avant)
+// Variables : {pseudo}, {quand}, {nom} (nom du groupe), {visio}
+Objet : CAMI • Rappel : cours en groupe du {quand}
+Bonjour{if pseudo} {pseudo}{/if pseudo},
+
+Petit rappel : le cours du groupe {nom} a lieu le {quand}.
+
+Lien de la visio : {visio}
+
+Philippe Perret
+Classe d’Analyse Musicale — {site}

@@ -189,6 +189,68 @@ CREATE TABLE IF NOT EXISTS factures_rappels (   -- rappels à Philippe : facture
   nombre INTEGER NOT NULL,
   dernier TEXT NOT NULL
 );
+-- Cours en groupe (Manuel/adocs/cours.adoc) : un groupe = un cours d'une heure, d'un type (A à D : tarif et nombre d'élèves)
+CREATE TABLE IF NOT EXISTS groupcursus (
+  id INTEGER PRIMARY KEY,
+  type TEXT NOT NULL,               -- A | B | C | D (TYPES_GROUPE, _groupes.php)
+  name TEXT NOT NULL,               -- nom « humain », tiré au hasard parmi les noms libres
+  status TEXT NOT NULL DEFAULT 'opened',   -- opened | preset | set | cancelled (running, complete : déduits de l'heure)
+  duration INTEGER NOT NULL DEFAULT 60,
+  datetime TEXT NOT NULL,           -- AAAA-MM-JJ HH:MM
+  raison TEXT NOT NULL DEFAULT '',  -- raison de l'annulation
+  created_by INTEGER,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS user_per_groupcursus (
+  groupcursus_id INTEGER NOT NULL REFERENCES groupcursus(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  state INTEGER NOT NULL DEFAULT 1, -- 1 régulier | 2 réserviste
+  paid_at TEXT,
+  code TEXT NOT NULL UNIQUE,        -- code du virement (2 lettres, 2 chiffres), propre à l'inscription
+  choix TEXT NOT NULL DEFAULT '',   -- cours annulé et payé : credit | remboursement (choix de l'élève)
+  joined_at TEXT NOT NULL,
+  PRIMARY KEY (groupcursus_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS compositeurs (
+  id INTEGER PRIMARY KEY,
+  nom TEXT NOT NULL UNIQUE COLLATE NOCASE
+);
+CREATE TABLE IF NOT EXISTS oeuvres (
+  id INTEGER PRIMARY KEY,
+  compositeur_id INTEGER NOT NULL REFERENCES compositeurs(id) ON DELETE CASCADE,
+  titre TEXT NOT NULL COLLATE NOCASE,
+  UNIQUE (compositeur_id, titre)
+);
+CREATE TABLE IF NOT EXISTS propositions (   -- œuvres proposées par un élève pour un cours en groupe (2 au plus)
+  id INTEGER PRIMARY KEY,
+  groupcursus_id INTEGER NOT NULL REFERENCES groupcursus(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  oeuvre_id INTEGER NOT NULL REFERENCES oeuvres(id),
+  mouvement TEXT NOT NULL DEFAULT '',
+  reference TEXT NOT NULL DEFAULT '',
+  cree_le TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS credits (   -- crédits des élèves (cours payé puis annulé), en euros ; montant négatif : crédit utilisé
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  montant REAL NOT NULL,
+  libelle TEXT NOT NULL,
+  le TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS groupes_annulations (   -- participations annulées par l'élève (limite des annulations de cours payés)
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  groupcursus_id INTEGER NOT NULL,
+  paye INTEGER NOT NULL DEFAULT 0,
+  choix TEXT NOT NULL DEFAULT '',
+  le TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS groupes_echeances (   -- échéance traitée pour un cours en groupe (j5, j3, j2, rappels r1440, r60)
+  groupcursus_id INTEGER NOT NULL REFERENCES groupcursus(id) ON DELETE CASCADE,
+  palier TEXT NOT NULL,
+  le TEXT NOT NULL,
+  PRIMARY KEY (groupcursus_id, palier)
+);
 SQL;
 
 function dossier_donnees(): string {

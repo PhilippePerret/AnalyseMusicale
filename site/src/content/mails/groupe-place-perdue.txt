@@ -1,0 +1,11 @@
+// Cours en groupe — un élève de la liste de réserve a payé : l'élève régulier qui n'avait pas payé passe sur la liste de réserve
+// Variables : {pseudo}, {quand}
+Objet : CAMI • Cours en groupe du {quand} : place reprise
+Bonjour{if pseudo} {pseudo}{/if pseudo},
+
+Votre place au cours en groupe du {quand}, pas encore payée, a été prise par un élève de la liste de réserve qui a payé. Vous êtes maintenant sur la liste de réserve de ce cours : si une place se libère, vous serez prévenu[|e].
+
+{site}/cours/groupes/
+
+Philippe Perret
+Classe d’Analyse Musicale — {site}

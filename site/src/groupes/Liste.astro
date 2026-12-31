@@ -1,0 +1,25 @@
+---
+// Liste des cours (panneau A). ouvre : id du cours sous lequel s'affiche le slot ; seul : n'affiche que ces ids
+import { COURS, DATES, horaire, places, bouton } from './donnees';
+const { ouvre, seul, fleches = false, sansBouton = false, nom, apres, tarif } = Astro.props;
+const lignes = seul ? COURS.filter((c) => seul.includes(c.id)) : COURS;
+---
+<table class="liste-cours">
+  <thead><tr><th>Date</th><th>Horaire</th><th>Places</th>{tarif && <th>Tarif</th>}<th></th></tr></thead>
+  <tbody>
+    {lignes.map((c) => (
+      <>
+      <tr class={`g-${c.etat}${c.id === ouvre ? ' ouverte' : ''}`}>
+        <td>{DATES[c.jour]}</td><td>{horaire(c)}</td>
+        {c.etat === 'acheve'
+          ? <><td colspan="2" class="acheve"><span><em>Groupe {c.groupe}</em> — {c.oeuvre} — Achevé</span><a href="#">voir</a>{fleches && <span class="vers">I</span>}</td></>
+          : <><td>{apres && c.id === ouvre ? apres : places(c)}</td>{tarif && <td>{tarif}</td>}<td>
+              {bouton(c) && !(sansBouton && c.id === ouvre) && <button type="button" class={`bouton inscrire${c.etat === 'reserve' ? ' reserve' : ''}`}>{nom ? (c.etat === 'reserve' ? nom[1] : nom[0]) : bouton(c)}{fleches && <span class="vers">E</span>}</button>}
+              {c.etat === 'moi' && <><a href="#">voir</a>{fleches && <span class="vers">I</span>}</>}
+            </td></>}
+      </tr>
+      {c.id === ouvre && <tr class="ouverture"><td colspan={tarif ? 5 : 4}><slot /></td></tr>}
+      </>
+    ))}
+  </tbody>
+</table>

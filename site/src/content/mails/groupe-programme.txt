@@ -1,0 +1,11 @@
+// Cours en groupe — tous les élèves ont payé : le cours est programmé
+// Variables : {pseudo}, {quand}, {nom} (nom du groupe), {visio} (lien de la visio)
+Objet : CAMI • Cours en groupe du {quand} : programmé
+Bonjour{if pseudo} {pseudo}{/if pseudo},
+
+Tous les élèves du groupe {nom} ont payé : le cours du {quand} aura bien lieu.
+
+Lien de la visio : {visio}
+
+Philippe Perret
+Classe d’Analyse Musicale — {site}

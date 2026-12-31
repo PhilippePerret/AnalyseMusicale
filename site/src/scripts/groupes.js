@@ -1,0 +1,547 @@
+// Cours en groupe (page /cours/groupes/, Manuel/adocs/cours.adoc).
+// Données et actions : /api/groupes.php. Onglets : un par type (tarif). Vues : liste, semaine, mois.
+// Clic sur un cours (calendrier) : bulle à côté du cours (rejoindre → confirmation → inscription enregistrée) ;
+// « Rejoindre » dans la liste : semaine du cours, bulle de confirmation ouverte.
+// Lien direct : ?cours=ID. Clic sur une heure libre (semaine) : bulle « Nouveau cours ». Visiteur non identifié : inscription au site, puis retour ici.
+
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const MOIS_COURTS = ['jan.','fév.','mars','avr.','mai','juin','juil.','aout','sept.','oct.','nov.','déc.'];
+const JOURS = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const HAUTEUR_HEURE = 2.4;
+const PAS_CLIC = 30;   // minutes : heure de début d'un nouveau cours, arrondie à la demi-heure
+const RESERVE = 'Ce cours est complet, mais tous ses élèves n’ont pas encore payé. Vous serez sur la liste de réserve : si une place se libère, vous serez prévenu par mail et pourrez la prendre en payant le cours.';
+
+let etat = null;
+let vue = localStorage.getItem('cami-groupes-vue') || 'liste';
+let type = localStorage.getItem('cami-groupes-type') || 'A';
+let ref = new Date();
+let bulle = null;        // { id, etape: info | confirmer | fait | quitter } ou { nouveau: 'AAAA-MM-JJ HH:MM' }
+let enAttente = [];      // œuvres choisies avant de rejoindre (ou de créer) le cours : [{compositeur, oeuvre, mouvement, reference}]
+let message = '';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const deux = (n) => String(n).padStart(2, '0');
+const cle = (d) => `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
+const dateDe = (k) => new Date(`${k}T12:00`);
+const minutes = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+const hm = (m) => `${Math.floor(m / 60)}:${deux(m % 60)}`;
+const jourIso = (d) => (d.getDay() + 6) % 7 + 1;
+const lundiDe = (d) => { const l = new Date(d); l.setHours(12, 0, 0, 0); l.setDate(l.getDate() - jourIso(l) + 1); return l; };
+const ajouterJours = (d, n) => { const r = new Date(d); r.setDate(r.getDate() + n); return r; };
+const premier = (n) => n === 1 ? '1<sup>er</sup>' : String(n);
+const dateLongue = (k) => { const d = dateDe(k); return `${JOURS[jourIso(d) - 1]} ${premier(d.getDate())} ${MOIS[d.getMonth()]}`; };
+const horaire = (debut, duree) => { const s = minutes(debut.slice(11)); return `de ${hm(s)} à ${hm(s + duree)}`; };
+const euros = (n) => `${String(n).replace('.', ',')} €`;
+const places = (n) => n ? `${n} place${n > 1 ? 's' : ''}` : 'complet';
+const t = (debut) => new Date(debut.replace(' ', 'T')).getTime();
+const maintenant = () => t(etat.maintenant);
+const infoType = (ty) => etat.types.find((x) => x.type === ty);
+const groupe = (id) => etat.groupes.find((g) => g.id === id);
+const connecte = () => !!etat?.user;
+
+async function api(donnees) {
+  const options = donnees === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Cami': '1' }, body: JSON.stringify(donnees) };
+  let rep;
+  try { rep = await fetch('/api/groupes.php', { credentials: 'same-origin', ...options }); } catch { return { ok: false, erreur: 'reseau' }; }
+  try { return await rep.json(); } catch { return { ok: false, erreur: 'serveur' }; }
+}
+
+const ERREURS = {
+  serveur: 'Le serveur a rencontré un problème. Merci de réessayer dans un instant.',
+  reseau: 'Le serveur ne répond pas. Merci de réessayer dans un instant.',
+  passe: 'Cette heure est déjà passée.',
+  indisponible: 'Cette heure sort des disponibilités de Philippe Perret.',
+  occupe: 'Cette heure chevauche un autre cours.',
+  complet: 'Ce cours est complet.',
+  deja: 'Vous participez déjà à ce cours.',
+  statut: 'Action impossible pour ce cours.',
+  choix: 'Merci de choisir entre le crédit et le remboursement.',
+  limite: 'Vous avez atteint le nombre maximal d’annulations de cours payés. Merci d’écrire à Philippe Perret.',
+  oeuvre: 'Le compositeur et l’œuvre sont nécessaires.',
+  oeuvres_max: 'Deux œuvres au plus par élève.',
+};
+const erreur = (r) => ERREURS[r.erreur] || 'Action impossible.';
+
+// Inscription au site, puis retour automatique ici (fenêtre de la page des Jeudis)
+const versInscription = () => { location.href = '/jeudis-analyse/?compte=inscription&retour=' + encodeURIComponent('/cours/groupes/'); };
+
+// --- Données dérivées ---
+
+function dispos(k) {
+  const d = dateDe(k);
+  const propres = etat.dispos.semaines[cle(lundiDe(d))];
+  const liste = (propres ?? etat.dispos.generales).filter((c) => c.jour === jourIso(d)).map((c) => [minutes(c.debut), minutes(c.fin)]);
+  liste.sort((a, b) => a[0] - b[0]);
+  return liste.reduce((out, [a, b]) => {
+    if (out.length && a <= out[out.length - 1][1]) out[out.length - 1][1] = Math.max(out[out.length - 1][1], b);
+    else out.push([a, b]);
+    return out;
+  }, []);
+}
+
+// État d'affichage d'un cours : ouvert | reserve | complet | moi | acheve | annule
+function etatCours(g) {
+  if (g.statut === 'cancelled') return 'annule';
+  if (g.statut === 'complete') return 'acheve';
+  if (g.moi) return 'moi';
+  if (g.places > 0) return 'ouvert';
+  if (g.reserve) return 'reserve';
+  return 'complet';
+}
+const duType = () => etat.groupes.filter((g) => g.type === type);
+const duJour = (k) => duType().filter((g) => g.debut.startsWith(k));
+// Créneaux pris : cours solo/binôme, cours en groupe des autres types (non annulés)
+const occupesDuJour = (k) => [...etat.occupes, ...etat.groupes.filter((g) => g.type !== type && g.statut !== 'cancelled')].filter((o) => o.debut.startsWith(k));
+
+function heureLibre(debut, duree) {
+  if (t(debut) <= maintenant()) return false;
+  const s = minutes(debut.slice(11)), e = s + duree;
+  if (!dispos(debut.slice(0, 10)).some(([a, b]) => a <= s && e <= b)) return false;
+  const t0 = t(debut), t1 = t0 + duree * 60000;
+  const pris = [...etat.occupes, ...etat.groupes.filter((g) => g.statut !== 'cancelled')];
+  return !pris.some((c) => { const a = t(c.debut); return a < t1 && t0 < a + c.duree * 60000; });
+}
+
+// --- Chargement ---
+
+async function charger() {
+  const r = await api();
+  $('chargement').hidden = true;
+  if (!r.ok) { $('chargement').hidden = false; $('chargement').textContent = 'Les cours en groupe n’ont pas pu être chargés.'; return; }
+  etat = r;
+  if (!infoType(type)) type = etat.types[0].type;
+  $('contenu').hidden = false;
+  // Lien direct (mails) : /cours/groupes/?cours=ID ouvre le cours dans le calendrier (une fois)
+  const params = new URLSearchParams(location.search);
+  const demande = groupe(Number(params.get('cours')));
+  if (demande) {
+    history.replaceState(null, '', location.pathname);
+    type = demande.type;
+    return ouvrirBulle({ id: demande.id, etape: params.get('etape') === 'confirmer' ? 'confirmer' : 'info' });
+  }
+  rendreTout();
+}
+
+function rendreTout() {
+  if (bulle?.id && !groupe(bulle.id)) bulle = null;
+  rendrePanier();
+  rendreOnglets();
+  document.querySelectorAll('.bascule-vue').forEach((b) => b.classList.toggle('actif', b.dataset.vue === vue));
+  $('navigation').hidden = vue === 'liste';
+  $('liste').hidden = vue !== 'liste';
+  $('cal').hidden = vue === 'liste';
+  if (vue === 'liste') rendreListe();
+  else if (vue === 'semaine') rendreSemaine();
+  else rendreMois();
+  $('legende').innerHTML = vue === 'liste' ? '' : vue === 'semaine'
+    ? 'Zones blanches : heures où Philippe Perret est disponible. Cliquer sur un cours pour le rejoindre, sur une heure libre pour créer un cours.'
+    : 'Cliquer sur un cours pour le rejoindre, sur un jour pour voir sa semaine.';
+}
+
+// --- Cours à payer (tous types confondus) ---
+
+function rendrePanier() {
+  if (!connecte()) { $('panier').hidden = true; return; }
+  const h = maintenant();
+  const dus = etat.groupes.filter((g) => g.moi && !g.moi.paye && ['opened', 'preset', 'set'].includes(g.statut)
+    && (g.moi.state === 1 || t(g.debut) - h <= 5 * 86400000));
+  const annules = etat.groupes.filter((g) => g.moi?.paye && g.statut === 'cancelled' && !g.moi.choix);
+  let html = '';
+  if (dus.length) {
+    const lignes = dus.map((g) => `<tr><td>${dateLongue(g.debut.slice(0, 10))}</td><td>${horaire(g.debut, g.duree)}</td><td class="nb">${euros(g.tarif)}</td>
+      <td><span class="code">${g.moi.code}</span><button type="button" class="copier" data-copier="${g.moi.code}">Copier</button></td></tr>`).join('');
+    const codes = dus.map((g) => g.moi.code).join(' ');
+    html += `<div class="titre-bloc">COURS À PAYER</div>
+      <table class="a-payer"><thead><tr><th>Date</th><th>Horaire</th><th class="nb">Tarif</th><th>Code</th></tr></thead><tbody>${lignes}</tbody></table>
+      <div>Code${dus.length > 1 ? 's' : ''} à indiquer dans la description du virement : <strong class="code">${codes}</strong>${dus.length > 1 ? `<button type="button" class="copier" data-copier="${codes}">Copier tous les codes</button>` : ''}
+      ${etat.iban ? ' — <a href="/api/groupes.php?iban" download>Télécharger l’IBAN</a>' : ''}</div>`;
+  }
+  if (etat.credit > 0) html += `<table class="a-payer"><tr><td>Crédit disponible</td><td class="nb">${euros(etat.credit)}</td></tr></table>`;
+  if (annules.length) {
+    html += `<div class="annules">${annules.map((g) => `<div>Cours du ${dateLongue(g.debut.slice(0, 10))}, ${horaire(g.debut, g.duree)}, annulé (payé) :
+      <button type="button" class="bouton" data-suite="credit" data-id="${g.id}">Garder en crédit</button>
+      <button type="button" class="bouton" data-suite="remboursement" data-id="${g.id}">Être remboursé</button></div>`).join('')}</div>`;
+  }
+  $('panier').innerHTML = html;
+  $('panier').hidden = !html;
+}
+
+function rendreOnglets() {
+  $('onglets').innerHTML = etat.types.map((x) => `<button type="button" class="onglet${x.type === type ? ' actif' : ''}" data-type="${x.type}">Cours à ${euros(x.tarif)}</button>`).join('');
+}
+
+// --- Liste ---
+
+function boutonRejoindre(g, e) {
+  if (e === 'ouvert') return `<button type="button" class="bouton rejoindre" data-rejoindre="${g.id}">Rejoindre</button>`;
+  if (e === 'reserve') return `<button type="button" class="bouton rejoindre reserve" data-rejoindre="${g.id}">Rejoindre quand même</button>`;
+  return '';
+}
+
+function rendreListe() {
+  const lignes = duType().filter((g) => g.moi || ['opened', 'preset', 'set'].includes(g.statut)).map((g) => {
+    const e = etatCours(g);
+    const debut = `<td>${dateLongue(g.debut.slice(0, 10))}</td><td>${horaire(g.debut, g.duree)}</td>`;
+    if (e === 'acheve' || e === 'annule') {
+      return `<tr class="g-${e}">${debut}<td colspan="2" class="long"><em>Groupe ${esc(g.nom)}</em>${g.oeuvres?.length ? ` — ${esc(g.oeuvres.join(' ; '))}` : ''} — ${e === 'acheve' ? 'Achevé' : 'Annulé'}<a href="#" data-voir="${g.id}">voir</a></td></tr>`;
+    }
+    if (e === 'moi') return `<tr class="g-moi">${debut}<td>${g.moi.state === 2 ? 'en réserve' : 'inscrit'}</td><td><a href="#" data-voir="${g.id}">voir</a></td></tr>`;
+    return `<tr class="g-${e}">${debut}<td>${places(g.places)}</td><td>${boutonRejoindre(g, e)}</td></tr>`;
+  }).join('');
+  $('liste').innerHTML = (lignes
+    ? `<table class="liste-cours"><thead><tr><th>Date</th><th>Horaire</th><th>Places</th><th></th></tr></thead><tbody>${lignes}</tbody></table>`
+    : '<p class="vide-liste">Aucun cours de ce type pour le moment.</p>')
+    + '<p class="phrase-creer">Pour créer un nouveau cours à une autre heure, utilisez le <a href="#" data-vers-calendrier>calendrier</a>.</p>';
+}
+
+// --- Semaine ---
+
+function rendreSemaine() {
+  const lundi = lundiDe(ref);
+  const jours = Array.from({ length: 7 }, (_, i) => ajouterJours(lundi, i));
+  const dim = jours[6];
+  $('periode').textContent = lundi.getMonth() === dim.getMonth()
+    ? `${lundi.getDate()} – ${dim.getDate()} ${MOIS_COURTS[dim.getMonth()]} ${dim.getFullYear()}`
+    : `${lundi.getDate()} ${MOIS_COURTS[lundi.getMonth()]} – ${dim.getDate()} ${MOIS_COURTS[dim.getMonth()]} ${dim.getFullYear()}`;
+  let h0 = 9 * 60, h1 = 21 * 60;
+  for (const d of jours) {
+    const k = cle(d);
+    for (const [a, b] of dispos(k)) { h0 = Math.min(h0, a); h1 = Math.max(h1, b); }
+    for (const c of [...duJour(k), ...occupesDuJour(k)]) { const s = minutes(c.debut.slice(11)); h0 = Math.min(h0, s); h1 = Math.max(h1, s + c.duree); }
+  }
+  h0 = Math.floor(h0 / 60) * 60; h1 = Math.min(24 * 60, Math.ceil(h1 / 60) * 60);
+  const auj = etat.maintenant.slice(0, 10);
+  const entetes = jours.map((d) => `<div class="jour-entete${cle(d) === auj ? ' aujourdhui' : ''}">${JOURS[jourIso(d) - 1].slice(0, 3)}. ${premier(d.getDate())}</div>`).join('');
+  const heures = Array.from({ length: (h1 - h0) / 60 }, (_, i) => `<div class="heure">${(h0 / 60) + i}:00</div>`).join('');
+  const colonnes = jours.map((d, i) => {
+    const k = cle(d);
+    const zones = dispos(k).map(([a, b]) => `<div class="dispo" style="--debut:${a};--duree:${b - a}"></div>`).join('');
+    const occ = occupesDuJour(k).map((o) => `<div class="bloc occupe" style="--debut:${minutes(o.debut.slice(11))};--duree:${o.duree}">occupé</div>`).join('');
+    const blocs = duJour(k).map((g) => {
+      const e = etatCours(g);
+      const texte = e === 'acheve' || e === 'annule' ? `Groupe ${esc(g.nom)}<span class="o">${e === 'acheve' ? 'Achevé' : 'Annulé'}</span>`
+        : `${horaire(g.debut, g.duree)}<span class="o">${e === 'moi' ? (g.moi.state === 2 ? 'en réserve' : 'inscrit') : places(g.places)}</span>`;
+      return `<div class="bloc g-${e}${bulle?.id === g.id ? ' choisi' : ''}" data-cours="${g.id}" style="--debut:${minutes(g.debut.slice(11))};--duree:${g.duree}">${texte}</div>`;
+    }).join('');
+    const nouveau = bulle?.nouveau?.startsWith(k) ? `<div class="bloc nouveau" style="--debut:${minutes(bulle.nouveau.slice(11))};--duree:${etat.duree}">${horaire(bulle.nouveau, etat.duree)}</div>` : '';
+    const laBulle = bulleDuJour(k, i >= 4);
+    return `<div class="col-jour${k < auj ? ' passe' : ''}" data-k="${k}">${zones}${occ}${blocs}${nouveau}${laBulle}</div>`;
+  }).join('');
+  $('cal').innerHTML = `<div class="semaine" style="--h0:${h0};--h1:${h1};--hh:${HAUTEUR_HEURE}rem">
+    <div class="entetes"><div></div>${entetes}</div>
+    <div class="corps"><div class="heures">${heures}</div>${colonnes}</div></div>`;
+}
+
+// --- Mois ---
+
+function rendreMois() {
+  const a = ref.getFullYear(), m = ref.getMonth();
+  $('periode').textContent = `${MOIS_COURTS[m]} ${a}`;
+  const debut = lundiDe(new Date(a, m, 1, 12));
+  const auj = etat.maintenant.slice(0, 10);
+  let h = `<table class="mois"><thead><tr>${JOURS.map((j) => `<th>${j.slice(0, 3)}.</th>`).join('')}</tr></thead><tbody>`;
+  for (let d = new Date(debut); d.getMonth() === m || d < new Date(a, m, 1); ) {
+    h += '<tr>';
+    for (let i = 0; i < 7; i++, d = ajouterJours(d, 1)) {
+      const k = cle(d);
+      const cls = [d.getMonth() !== m ? 'hors' : '', k === auj ? 'aujourdhui' : '', dispos(k).length ? 'dispo' : '', k < auj ? 'passe' : ''].join(' ');
+      const puces = duJour(k).map((g) => {
+        const e = etatCours(g);
+        const texte = e === 'acheve' || e === 'annule' ? `Groupe ${esc(g.nom)} — ${e === 'acheve' ? 'Achevé' : 'Annulé'}`
+          : `${horaire(g.debut, g.duree)} · ${e === 'moi' ? (g.moi.state === 2 ? 'en réserve' : 'inscrit') : places(g.places)}`;
+        return `<a href="#" class="puce g-${e}" data-cours="${g.id}">${texte}</a>`;
+      }).join('');
+      h += `<td class="${cls}" data-k="${k}"><span class="num">${premier(d.getDate())}</span>${puces}</td>`;
+    }
+    h += '</tr>';
+  }
+  $('cal').innerHTML = h + '</tbody></table>';
+}
+
+// --- Bulle ---
+
+function lienOeuvres(g) {
+  const n = (g?.moi?.oeuvres ?? 0) + (g?.moi ? 0 : enAttente.length);
+  return n < etat.oeuvres_max ? '<button type="button" class="discret" data-proposer>Proposez des œuvres…</button>' : '';
+}
+const listeAttente = () => enAttente.length ? `<ul class="propositions">${enAttente.map((o) => `<li>${esc(texteOeuvre(o))}</li>`).join('')}</ul>` : '';
+const texteOeuvre = (o) => `${o.compositeur}, ${o.oeuvre}${o.mouvement ? ', ' + o.mouvement : ''}${o.reference ? ` (${o.reference})` : ''}`;
+const ligneMessage = () => { const m = message; message = ''; return m ? `<p class="message">${m}</p>` : ''; };
+const tablePaiement = (g) => `<table class="paiement"><tr><td>Tarif</td><td>${euros(g.tarif)}</td></tr>
+  <tr><td>Code</td><td><span class="code">${g.moi.code}</span><button type="button" class="copier" data-copier="${g.moi.code}">Copier</button></td></tr></table>
+  <div>Code à indiquer dans la description du virement.${etat.iban ? ' <a href="/api/groupes.php?iban" download>Télécharger l’IBAN</a>' : ''}</div>`;
+
+function bulleDuJour(k, gauche) {
+  if (!bulle) return '';
+  let debut, contenu;
+  if (bulle.nouveau) {
+    if (!bulle.nouveau.startsWith(k)) return '';
+    debut = bulle.nouveau;
+    const ty = infoType(type);
+    contenu = `<div class="titre">Nouveau cours (Type ${type} — ${euros(ty.tarif)})</div>
+      <div>${dateLongue(k)}, ${horaire(debut, etat.duree)}</div>
+      ${listeAttente()}${lienOeuvres(null)}${ligneMessage()}
+      <div class="ligne-boutons"><button type="button" class="bouton annuler" data-fermer>Annuler</button><button type="button" class="bouton valider" data-creer>Créer le cours</button></div>`;
+  } else {
+    const g = groupe(bulle.id);
+    if (!g || !g.debut.startsWith(k)) return '';
+    debut = g.debut;
+    contenu = contenuBulle(g);
+  }
+  return `<div class="bulle${gauche ? ' gauche' : ''}" style="--debut:${minutes(debut.slice(11))}">${contenu}</div>`;
+}
+
+function contenuBulle(g) {
+  const e = etatCours(g);
+  const tete = `<div>${dateLongue(g.debut.slice(0, 10))}</div><div>${horaire(g.debut, g.duree)}</div>`;
+  if (g.moi || e === 'acheve' || e === 'annule') return contenuMembre(g, tete);
+  if (bulle.etape === 'confirmer') {
+    return `${tete}${e === 'reserve' ? `<p class="texte-reserve">${RESERVE}</p>` : ''}${listeAttente()}${lienOeuvres(g)}${ligneMessage()}
+      <div class="ligne-boutons"><button type="button" class="bouton annuler" data-fermer>Annuler</button><button type="button" class="bouton valider" data-confirmer="${g.id}">Confirmer</button></div>`;
+  }
+  return `${tete}<div>${places(g.places)}</div>${ligneMessage()}${boutonRejoindre(g, e)}`;
+}
+
+function contenuMembre(g, tete) {
+  const avenir = ['opened', 'preset', 'set'].includes(g.statut);
+  let h = `<span class="nom-groupe">Groupe ${esc(g.nom ?? '')}</span>${tete}`;
+  if (bulle.etape === 'fait') h += `<p class="ok">${g.moi.state === 2 ? 'Vous êtes sur la liste de réserve. Vous serez prévenu par mail si une place se libère.' : 'Inscription enregistrée.'}</p>`;
+  if (g.eleves?.length) h += `<div>Élèves : ${esc(g.eleves.join(', '))}</div>`;
+  if (g.oeuvres?.length) h += `<div>Œuvres : ${esc(g.oeuvres.join(' ; '))}</div>`;
+  if (g.statut === 'cancelled') h += `<div>Annulé${g.raison ? ` : ${esc(g.raison)}` : ''}.</div>`;
+  if (g.moi && avenir) {
+    h += lienOeuvres(g);
+    if (g.moi.paye) h += `<div>Payé.${g.visio ? ` Visio : <a href="${esc(g.visio)}" target="_blank" rel="noopener">${esc(g.visio)}</a>` : ''}</div>`;
+    else if (g.moi.state === 1) h += tablePaiement(g);
+    h += ligneMessage();
+    if (bulle.etape === 'quitter') {
+      h += g.moi.paye ? `<div class="choix"><label><input type="radio" name="choix" value="credit" checked> Garder le paiement en crédit</label>
+        <label><input type="radio" name="choix" value="remboursement"> Être remboursé</label></div>` : '';
+      h += `<div class="ligne-boutons"><button type="button" class="bouton annuler" data-voir="${g.id}">Retour</button><button type="button" class="bouton supprimer" data-quitter-ok="${g.id}">Confirmer l’annulation</button></div>`;
+    } else {
+      h += `<div class="ligne-boutons"><span></span><button type="button" class="discret" data-quitter="${g.id}">Annuler la participation…</button></div>`;
+    }
+  }
+  return h;
+}
+
+function ouvrirBulle(b) {
+  bulle = b;
+  if (b.id) {
+    const g = groupe(b.id);
+    ref = dateDe(g.debut.slice(0, 10));
+  }
+  if (vue !== 'semaine') { vue = 'semaine'; localStorage.setItem('cami-groupes-vue', vue); }
+  rendreTout();
+  document.querySelector('.bulle')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+async function envoyerAttente(id) {
+  for (const o of enAttente) await api({ action: 'oeuvre_proposer', id, ...o });
+  enAttente = [];
+}
+
+async function confirmer(id) {
+  if (!connecte()) return versInscription();
+  const r = await api({ action: 'rejoindre', id });
+  if (!r.ok) { message = erreur(r); await charger(); return; }
+  await envoyerAttente(id);
+  bulle = { id, etape: 'fait' };
+  await charger();
+}
+
+async function creer() {
+  if (!connecte()) return versInscription();
+  const r = await api({ action: 'creer', type, debut: bulle.nouveau });
+  if (!r.ok) { message = erreur(r); rendreTout(); return; }
+  await envoyerAttente(r.id);
+  bulle = { id: r.id, etape: 'fait' };
+  await charger();
+}
+
+async function quitter(id) {
+  const choix = document.querySelector('.bulle input[name=choix]:checked')?.value ?? '';
+  const r = await api({ action: 'quitter', id, choix });
+  if (!r.ok) { message = erreur(r); rendreTout(); return; }
+  bulle = null;
+  await charger();
+}
+
+// --- Fenêtre « Proposer une œuvre » : un champ par donnée, liste filtrée (saisie libre = nouvelle valeur) ---
+
+const sansAccents = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Correspondance floue : lettres de la saisie dans l'ordre ; score (début de mot d'abord)
+function score(texte, saisie) {
+  const a = sansAccents(texte), q = sansAccents(saisie.trim());
+  if (!q) return 1;
+  const i = a.indexOf(q);
+  if (i === 0) return 100;
+  if (i > 0) return 50 - Math.min(i, 40);
+  let j = 0;
+  for (const c of a) if (c === q[j]) j++;
+  return j === q.length ? 5 : 0;
+}
+function surligner(texte, saisie) {
+  const q = sansAccents(saisie.trim());
+  const i = sansAccents(texte).indexOf(q);
+  if (!q || i < 0) return esc(texte);
+  return esc(texte.slice(0, i)) + '<b>' + esc(texte.slice(i, i + q.length)) + '</b>' + esc(texte.slice(i + q.length));
+}
+// Valeur existante écrite autrement (casse, accents) : celle du catalogue
+const canonique = (valeurs, v) => valeurs.find((x) => sansAccents(x) === sansAccents(v.trim())) ?? v.trim();
+
+const fenetre = $('fenetreOeuvre');
+const champ = (n) => fenetre.querySelector(`[name=${n}]`);
+const compositeurChoisi = () => etat.catalogue.find((c) => sansAccents(c.nom) === sansAccents(champ('compositeur').value.trim()));
+const oeuvreChoisie = () => compositeurChoisi()?.oeuvres.find((o) => sansAccents(o.titre) === sansAccents(champ('oeuvre').value.trim()));
+const valeursDe = (n) => n === 'compositeur' ? etat.catalogue.map((c) => c.nom)
+  : n === 'oeuvre' ? (compositeurChoisi()?.oeuvres.map((o) => o.titre) ?? [])
+  : (oeuvreChoisie()?.mouvements ?? []);
+
+function montrerListe(input) {
+  const ul = input.nextElementSibling;
+  const saisie = input.value;
+  const trouves = valeursDe(input.name).map((v) => [v, score(v, saisie)]).filter(([, s]) => s > 0)
+    .filter(([v]) => sansAccents(v) !== sansAccents(saisie.trim())).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 12);
+  ul.innerHTML = trouves.map(([v], i) => `<li data-valeur="${esc(v)}"${i === 0 ? ' class="actif"' : ''}>${surligner(v, saisie)}</li>`).join('');
+  ul.hidden = !trouves.length || document.activeElement !== input;
+}
+function choisir(input, valeur) {
+  input.value = valeur;
+  input.nextElementSibling.hidden = true;
+  apresChoix(input.name);
+}
+function apresChoix(n) {
+  if (n === 'compositeur') { champ('oeuvre').value = ''; champ('mouvement').value = ''; }
+  if (n === 'oeuvre') { const o = oeuvreChoisie(); if (o?.reference && !champ('reference').value) champ('reference').value = o.reference; }
+}
+
+function ouvrirFenetre() {
+  if (!connecte()) return versInscription();
+  fenetre.querySelector('form').reset();
+  fenetre.querySelector('.message').hidden = true;
+  fenetre.showModal();
+  champ('compositeur').focus();
+}
+
+fenetre.addEventListener('input', (e) => { if (e.target.closest('.combo')) montrerListe(e.target); });
+fenetre.addEventListener('focusin', (e) => { if (e.target.closest('.combo')) montrerListe(e.target); });
+fenetre.addEventListener('focusout', (e) => {
+  if (!e.target.closest('.combo')) return;
+  setTimeout(() => { e.target.nextElementSibling.hidden = true; }, 150);
+});
+fenetre.addEventListener('mousedown', (e) => {
+  const li = e.target.closest('.liste-combo li');
+  if (li) { e.preventDefault(); choisir(li.closest('.combo').querySelector('input'), li.dataset.valeur); }
+});
+fenetre.addEventListener('keydown', (e) => {
+  const input = e.target.closest('.combo input');
+  if (!input) return;
+  const ul = input.nextElementSibling;
+  const items = [...ul.querySelectorAll('li')];
+  const i = items.findIndex((li) => li.classList.contains('actif'));
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length && !ul.hidden) {
+    e.preventDefault();
+    const j = (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((li, k) => li.classList.toggle('actif', k === j));
+  }
+  if (e.key === 'Enter' && !ul.hidden && i >= 0) { e.preventDefault(); choisir(input, items[i].dataset.valeur); }
+});
+fenetre.addEventListener('change', (e) => { if (e.target.closest('.combo')) apresChoix(e.target.name); });
+fenetre.querySelector('[data-oeuvre=annuler]').addEventListener('click', () => fenetre.close());
+fenetre.querySelector('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const o = {
+    compositeur: canonique(valeursDe('compositeur'), champ('compositeur').value),
+    oeuvre: '', mouvement: '', reference: champ('reference').value.trim(),
+  };
+  champ('compositeur').value = o.compositeur;
+  o.oeuvre = canonique(valeursDe('oeuvre'), champ('oeuvre').value);
+  champ('oeuvre').value = o.oeuvre;
+  o.mouvement = canonique(valeursDe('mouvement'), champ('mouvement').value);
+  if (!o.compositeur || !o.oeuvre) { const m = fenetre.querySelector('.message'); m.textContent = ERREURS.oeuvre; m.hidden = false; return; }
+  const g = bulle?.id ? groupe(bulle.id) : null;
+  if (g?.moi) {
+    const r = await api({ action: 'oeuvre_proposer', id: g.id, ...o });
+    if (!r.ok) { const m = fenetre.querySelector('.message'); m.textContent = erreur(r); m.hidden = false; return; }
+    fenetre.close();
+    await charger();
+  } else {
+    enAttente.push(o);
+    fenetre.close();
+    rendreTout();
+  }
+});
+
+// --- Événements ---
+
+async function copier(bouton) {
+  try { await navigator.clipboard.writeText(bouton.dataset.copier); } catch { return; }
+  const avant = bouton.textContent;
+  bouton.classList.add('fait');
+  bouton.textContent = 'Copié';
+  setTimeout(() => { bouton.classList.remove('fait'); bouton.textContent = avant; }, 1500);
+}
+
+document.querySelector('.groupes-page').addEventListener('click', async (e) => {
+  const b = e.target.closest('button, a');
+  if (b?.closest('dialog')) return;
+  if (b?.dataset.copier) return copier(b);
+  if (b?.dataset.type) { type = b.dataset.type; localStorage.setItem('cami-groupes-type', type); bulle = null; enAttente = []; return rendreTout(); }
+  if (b?.dataset.vue) { vue = b.dataset.vue; localStorage.setItem('cami-groupes-vue', vue); bulle = null; return rendreTout(); }
+  if (b?.dataset.pas !== undefined) {
+    const p = Number(b.dataset.pas);
+    if (p === 0) ref = new Date();
+    else if (vue === 'semaine') ref = ajouterJours(ref, 7 * p);
+    else ref = new Date(ref.getFullYear(), ref.getMonth() + p, 1, 12);
+    bulle = null;
+    return rendreTout();
+  }
+  if (b?.hasAttribute('data-vers-calendrier')) { e.preventDefault(); vue = 'semaine'; localStorage.setItem('cami-groupes-vue', vue); return rendreTout(); }
+  if (b?.dataset.rejoindre) {
+    if (!connecte()) return versInscription();
+    enAttente = [];
+    return ouvrirBulle({ id: Number(b.dataset.rejoindre), etape: 'confirmer' });
+  }
+  if (b?.dataset.voir) { e.preventDefault(); return ouvrirBulle({ id: Number(b.dataset.voir), etape: 'info' }); }
+  if (b?.dataset.confirmer) return confirmer(Number(b.dataset.confirmer));
+  if (b?.hasAttribute('data-creer')) return creer();
+  if (b?.hasAttribute('data-fermer')) { bulle = null; enAttente = []; return rendreTout(); }
+  if (b?.hasAttribute('data-proposer')) return ouvrirFenetre();
+  if (b?.dataset.quitter) { bulle = { id: Number(b.dataset.quitter), etape: 'quitter' }; return rendreTout(); }
+  if (b?.dataset.quitterOk) return quitter(Number(b.dataset.quitterOk));
+  if (b?.dataset.suite) {
+    const r = await api({ action: 'suite', id: Number(b.dataset.id), choix: b.dataset.suite });
+    await charger();
+    if (!r.ok) $('panier').insertAdjacentHTML('beforeend', `<p class="message">${erreur(r)}</p>`);
+    return;
+  }
+  if (e.target.closest('.bulle')) return;
+  // Calendrier
+  const c = e.target.closest('[data-cours]');
+  if (c) {
+    e.preventDefault();
+    const g = groupe(Number(c.dataset.cours));
+    if (etatCours(g) === 'complet') return;
+    enAttente = [];
+    return ouvrirBulle({ id: g.id, etape: 'info' });
+  }
+  const col = e.target.closest('.col-jour');
+  if (col && e.target.closest('.dispo')) {
+    const r = col.getBoundingClientRect();
+    const sem = col.closest('.semaine');
+    const h0 = Number(sem.style.getPropertyValue('--h0'));
+    const parMinute = r.height / (Number(sem.style.getPropertyValue('--h1')) - h0);
+    const m = h0 + Math.floor((e.clientY - r.top) / parMinute / PAS_CLIC) * PAS_CLIC;
+    const debut = `${col.dataset.k} ${deux(Math.floor(m / 60))}:${deux(m % 60)}`;
+    if (!heureLibre(debut, etat.duree)) { bulle = null; return rendreTout(); }
+    enAttente = [];
+    bulle = { nouveau: debut };
+    return rendreTout();
+  }
+  const td = e.target.closest('table.mois td[data-k]');
+  if (td) { ref = dateDe(td.dataset.k); vue = 'semaine'; localStorage.setItem('cami-groupes-vue', vue); bulle = null; return rendreTout(); }
+});
+
+charger();

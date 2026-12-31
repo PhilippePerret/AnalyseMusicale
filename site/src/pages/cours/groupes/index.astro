@@ -1,0 +1,46 @@
+---
+// Cours en groupe (Manuel/adocs/cours.adoc) : liste et calendrier des cours d'un type (onglets par tarif),
+// rejoindre un cours, créer un cours sur une heure libre, proposer des œuvres, cours à payer.
+// Données et actions : /api/groupes.php, par src/scripts/groupes.js.
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/cours.css';
+import '../../../styles/groupes.css';
+---
+<Base title="Cours en groupe" objetContact="cours">
+  <div class="row cours-page groupes-page">
+    <h1 class="titre-page">Cours en groupe</h1>
+    <div id="chargement" class="vide">Chargement…</div>
+    <div id="contenu" hidden>
+      <div class="a-payer-bloc" id="panier" hidden></div>
+      <div class="onglets-types" id="onglets"></div>
+      <div class="barre">
+        <span class="vues">
+          <button type="button" class="bascule-vue" data-vue="liste">Liste</button><button type="button" class="bascule-vue" data-vue="semaine">Semaine</button><button type="button" class="bascule-vue" data-vue="mois">Mois</button>
+        </span>
+        <span class="navigation" id="navigation">
+          <button type="button" class="nav" data-pas="-1" aria-label="Précédent" title="Précédent">‹</button>
+          <span class="periode" id="periode"></span>
+          <button type="button" class="nav" data-pas="1" aria-label="Suivant" title="Suivant">›</button>
+          <button type="button" class="nav aujourdhui" data-pas="0">Aujourd’hui</button>
+        </span>
+      </div>
+      <div id="liste"></div>
+      <div class="cadre" id="cal" hidden></div>
+      <p class="legende" id="legende"></p>
+    </div>
+
+    <dialog class="groupe oeuvre" id="fenetreOeuvre">
+      <form method="dialog" autocomplete="off">
+        <h3>PROPOSER UNE ŒUVRE</h3>
+        <div class="en-regard"><span>Compositeur</span><div class="combo"><input name="compositeur" maxlength="80" required><ul class="liste-combo" hidden></ul></div></div>
+        <div class="en-regard"><span>Œuvre</span><div class="combo"><input name="oeuvre" maxlength="160" required><ul class="liste-combo" hidden></ul></div></div>
+        <div class="en-regard"><span>Mouvement, partie</span><div class="combo"><input name="mouvement" maxlength="120" placeholder="facultatif"><ul class="liste-combo" hidden></ul></div></div>
+        <label class="en-regard">Référence <input name="reference" maxlength="80" placeholder="opus, catalogue… (facultatif)"></label>
+        <p class="message" hidden></p>
+        <div class="boutons"><button type="button" class="bouton annuler" data-oeuvre="annuler">Annuler</button><button class="bouton">Proposer</button></div>
+      </form>
+    </dialog>
+  </div>
+
+  <script src="../../../scripts/groupes.js"></script>
+</Base>

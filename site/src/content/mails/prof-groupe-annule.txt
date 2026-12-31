@@ -1,0 +1,9 @@
+// Cours en groupe — avis à Philippe : cours annulé automatiquement
+// Variables : {quand}, {groupe}, {raison}, {payes} (élèves qui avaient payé, un par ligne ; peut être vide)
+Objet : CAMI • Cours en groupe annulé ({groupe})
+Le cours du groupe {groupe} ({quand}) est annulé : {raison}.
+{if payes}
+
+Élèves qui avaient payé (crédit ou remboursement à leur choix) :
+{payes}
+{/if payes}

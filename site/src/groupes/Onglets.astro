@@ -1,0 +1,4 @@
+---
+import { PRIX } from './donnees';
+---
+<div class="onglets-types">{PRIX.map((p) => <button type="button" class={`onglet${p === '15' ? ' actif' : ''}`}>Cours à {p} €</button>)}</div>

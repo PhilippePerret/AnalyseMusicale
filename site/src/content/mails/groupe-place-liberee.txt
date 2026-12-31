@@ -1,0 +1,15 @@
+// Cours en groupe — une place s'est libérée : l'élève de la liste de réserve la prend
+// Variables : {pseudo}, {quand}, {tarif}, {code}, {payer} (non vide : le groupe est formé, le cours est à payer)
+Objet : CAMI • Cours en groupe du {quand} : une place pour vous
+Bonjour{if pseudo} {pseudo}{/if pseudo},
+
+Une place s’est libérée au cours en groupe du {quand} : elle est à vous.
+{if payer}
+
+Pour que le cours ait lieu, merci de le payer ({tarif}) en indiquant ce code dans la description du virement : {code}
+{/if payer}
+
+{site}/cours/groupes/
+
+Philippe Perret
+Classe d’Analyse Musicale — {site}

@@ -4,6 +4,7 @@
 import Base from '../../../layouts/Base.astro';
 import '../../../styles/cours.css';
 import '../../../styles/fiche-user.css';
+import '../../../styles/groupes.css';
 ---
 <Base title="Gestion des élèves" indexer={false} objetContact="cours">
   <div class="row cours-page cours-admin">
@@ -20,6 +21,9 @@ import '../../../styles/fiche-user.css';
         <thead><tr><th>Demandeur</th><th>Reçue le</th><th>Fréquence et créneaux</th><th>Connaissances</th><th></th></tr></thead>
         <tbody id="demandes"></tbody>
       </table>
+
+      <h2 class="rubrique">Paiements des cours en groupe</h2>
+      <div id="paiementsGroupes" class="paiements-groupes"></div>
 
       <h2 class="rubrique">Élèves</h2>
       <div class="liste-eleves">
@@ -97,4 +101,5 @@ import '../../../styles/fiche-user.css';
   </div>
 
   <script src="../../../scripts/cours-admin.js"></script>
+  <script src="../../../scripts/groupes-admin.js"></script>
 </Base>
