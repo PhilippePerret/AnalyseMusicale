@@ -243,7 +243,8 @@ On ne peut pas réunir dans un même cours des élèves de niveaux trop différe
 * Pour suivre un cours, l'élève indique son niveau.
 * Il peut l'évaluer sur le site (voir <<evaluation-niveau>>).
 * Un élève peut choisir un cours au-dessous ou au-dessus de son niveau.
-* Affichage des cours selon le niveau : À DÉFINIR.
+* Affichage : à droite des onglets des types (tarifs), libellé « Niveau de cours » et trois onglets « Débutant », « Intermédiaire », « Avancé ». Onglet ouvert d'office : le niveau de l'élève.
+* Un cours créé prend le niveau de l'onglet ouvert.
 
 [[evaluation-niveau]]
 ==== Évaluation du niveau ====
