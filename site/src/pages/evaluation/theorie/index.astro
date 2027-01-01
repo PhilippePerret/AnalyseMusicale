@@ -1,6 +1,51 @@
 ---
-// Évaluation du niveau : Connaissances théoriques (test fini → retour à /evaluation/ avec le résultat).
+// Évaluation du niveau : Connaissances théoriques. 20 questions tirées du stock (questions.yaml, dossier des textes),
+// réponses mélangées + « Vous ne savez pas. » (0 point) ; bonne réponse +1, mauvaise −1. Niveau selon les points
+// (seuils dans evaluation.adoc), enregistré, puis retour à /evaluation/. Script : src/scripts/theorie.js.
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { parse } from 'yaml';
 import Base from '../../../layouts/Base.astro';
+import { textes } from '../../../lib/textes';
+import '../../../styles/evaluation.css';
+
+const T = await textes('evaluation/evaluation');
+const DOSSIER = join(process.cwd(), 'src/content/pages/evaluation');
+const images = import.meta.glob('/src/content/pages/evaluation/images/*', { eager: true, query: '?url', import: 'default' });
+// Image : nom du fichier du dossier images/, extension facultative ; fichier absent : question sans image (signalé)
+const imageDe = (nom) => {
+  const k = Object.keys(images).find((f) => { const b = f.split('/').pop(); return b === nom || b.replace(/\.[^.]+$/, '') === nom; });
+  if (!k) console.warn(`[évaluation] Image « ${nom} » absente de src/content/pages/evaluation/images/`);
+  return k ? images[k] : null;
+};
+const stock = (parse(await readFile(join(DOSSIER, 'questions.yaml'), 'utf-8')) || [])
+  .filter((q) => q && q.question && q.bonne)
+  .map((q) => ({ question: String(q.question), image: q.image ? imageDe(String(q.image)) : null, bonne: String(q.bonne), autres: (q.autres || []).map(String) }));
+const reglages = {
+  seuils: { avance: Number(T.attr('theorie-avance')), intermediaire: Number(T.attr('theorie-intermediaire')), debutant: Number(T.attr('theorie-debutant')) },
+  question: await T.ligneBrute('theorie-question'),
+  neSaitPas: await T.ligneBrute('theorie-ne-sait-pas'),
+  resultat: await T.ligneBrute('theorie-resultat'),
+  votreNiveau: await T.ligneBrute('resultat'),
+};
+if (Object.values(reglages.seuils).some(Number.isNaN)) throw new Error('Seuils du quiz absents de src/content/pages/evaluation/evaluation.adoc');
 ---
 <Base title="Connaissances théoriques" heading="Connaissances théoriques">
+  <div class="row test-eval" id="test" data-reglages={JSON.stringify(reglages)} data-stock={JSON.stringify(stock)}>
+    <div class="carte">
+      <div id="question">
+        <div class="compteur"><span id="numero"></span><span></span></div>
+        <div class="barre"><i id="avancee" style="width:0"></i></div>
+        <p class="question" id="enonce"></p>
+        <img class="question-image" id="image" alt="" hidden>
+        <div class="choix quiz" id="choix"></div>
+      </div>
+      <div id="victoire" hidden>
+        <p class="res" id="points"></p>
+        <div class="bande" id="bande"></div>
+        <p class="actions"><a class="bouton plein" id="revenir" href="/evaluation/" set:html={await T.ligne('revenir')}></a></p>
+      </div>
+    </div>
+  </div>
+  <script src="../../../scripts/theorie.js"></script>
 </Base>

@@ -2,7 +2,7 @@
 // (bande au bas du cadre, couleur du niveau : « Votre niveau : avancé »).
 // localStorage « cami-evaluation » : { lecture: { niveau }, theorie: { niveau } } ; niveau : debutant | intermediaire | avance.
 // Paramètre ?retour=/chemin/ transmis aux tests (retour à la page d'origine une fois l'évaluation passée).
-const NOMS = { debutant: 'débutant', intermediaire: 'intermédiaire', avance: 'avancé' };
+const NOMS = { padawan: 'padawan', debutant: 'débutant', intermediaire: 'intermédiaire', avance: 'avancé' };
 let resultats = {};
 try { resultats = JSON.parse(localStorage.getItem('cami-evaluation') || '{}'); } catch {}
 const retour = new URLSearchParams(location.search).get('retour');

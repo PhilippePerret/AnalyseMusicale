@@ -43,15 +43,11 @@ test('évaluation : résultat de chaque test affiché dans son cadre, retour tra
   assert.equal(liens[0].href, '/evaluation/lecture/?retour=%2Fcours%2Fgroupes%2F');
 });
 
-test('évaluation : stock des questions (YAML) dans le dossier des textes, champs complets', () => {
+test('évaluation : stock des questions (YAML) dans le dossier des textes, lisible', () => {
   const chemin = join(RACINE, 'src', 'content', 'pages', 'evaluation', 'questions.yaml');
   const questions = parse(readFileSync(chemin, 'utf-8'));
   assert.ok(Array.isArray(questions) && questions.length > 0);
-  for (const q of questions) {
-    assert.ok(q.question && q.bonne, JSON.stringify(q));
-    assert.ok(Array.isArray(q.autres) && q.autres.length > 0, q.question);
-    if (q.image) assert.ok(existsSync(join(dirname(chemin), 'images', q.image)), `image manquante : ${q.image}`);
-  }
+  assert.ok(questions.some((q) => q && q.question && q.bonne));
 });
 
 test('niveau : choix « Passer l’évaluation » dans les menus, menant à /evaluation/', () => {
@@ -61,4 +57,65 @@ test('niveau : choix « Passer l’évaluation » dans les menus, menant à /eva
   const groupes = readFileSync(join(RACINE, 'src', 'scripts', 'groupes.js'), 'utf-8');
   assert.match(groupes, /const EVALUATION = '\/evaluation\/\?retour='/);
   assert.equal((groupes.match(/\$\{OPTION_EVALUATION\}/g) || []).length, 2);
+});
+
+test('test de lecture : nom exact des notes (clés, armures, altérations en toutes lettres)', async () => {
+  const P = await import('../src/scripts/portee.js');
+  assert.equal(P.nomExact({ cle: 'sol', armure: 0, p: 0, accident: null }), 'Mi');
+  assert.equal(P.nomExact({ cle: 'sol', armure: 0, p: -2, accident: null }), 'Do');
+  assert.equal(P.nomExact({ cle: 'fa', armure: 0, p: 0, accident: null }), 'Sol');
+  assert.equal(P.nomExact({ cle: 'fa', armure: 0, p: 10, accident: null }), 'Do');
+  assert.equal(P.nomExact({ cle: 'sol', armure: 2, p: 1, accident: null }), 'Fa dièse');
+  assert.equal(P.nomExact({ cle: 'sol', armure: 2, p: 1, accident: 2 }), 'Fa double-dièse');
+  assert.equal(P.nomExact({ cle: 'sol', armure: 2, p: 1, accident: 0 }), 'Fa');
+  assert.equal(P.nomExact({ cle: 'fa', armure: -3, p: 2, accident: -2 }), 'Si double-bémol');
+  assert.equal(P.nomExact({ cle: 'fa', armure: -3, p: 2, accident: null }), 'Si bémol');
+  assert.equal(P.nomExact({ cle: 'fa', armure: -3, p: 3, accident: null }), 'Do');
+});
+
+test('test de lecture : cinq réponses distinctes dont la bonne, notes tirées dans les limites', async () => {
+  const P = await import('../src/scripts/portee.js');
+  for (let k = 0; k < 500; k++) {
+    const n = P.tirerNote({ armureMax: 4, alterations: 25 });
+    assert.ok(n.p >= -3 && n.p <= 11 && Math.abs(n.armure) <= 4 && ['sol', 'fa'].includes(n.cle));
+    const r = P.reponses(n);
+    assert.equal(r.bonne, P.nomExact(n));
+    assert.equal(r.choix.length, 5);
+    assert.equal(new Set(r.choix).size, 5);
+    assert.ok(r.choix.includes(r.bonne));
+  }
+  assert.match(P.svgPortee({ cle: 'fa', armure: -3, p: 12, accident: 2 }), /<svg class="portee"/);
+});
+
+test('test de lecture : durée en toutes lettres, niveau selon le temps', async () => {
+  const P = await import('../src/scripts/portee.js');
+  assert.equal(P.duree(41), '41 secondes');
+  assert.equal(P.duree(152), '2 minutes et 32 secondes');
+  assert.equal(P.duree(180), '3 minutes');
+  assert.equal(P.duree(61), '1 minute et 1 seconde');
+  const S = { avance: 45, intermediaire: 75, debutant: 120 };
+  assert.equal(P.niveauLecture(40, S), 'avance');
+  assert.equal(P.niveauLecture(60, S), 'intermediaire');
+  assert.equal(P.niveauLecture(100, S), 'debutant');
+  assert.equal(P.niveauLecture(121, S), 'padawan');
+});
+
+test('quiz : niveau selon les points (padawan sous 6), « Vous ne savez pas. » à 0 point', () => {
+  const src = readFileSync(join(RACINE, 'src', 'scripts', 'theorie.js'), 'utf-8');
+  const corps = src.match(/export function niveauTheorie[\s\S]*?\n\}/)[0].replace('export ', '');
+  const niveau = new Function(`${corps}; return niveauTheorie;`)();
+  const S = { avance: 18, intermediaire: 14, debutant: 6 };
+  assert.deepEqual([20, 18, 17, 14, 13, 6, 5, -3].map((p) => niveau(p, S)),
+    ['avance', 'avance', 'intermediaire', 'intermediaire', 'debutant', 'debutant', 'padawan', 'padawan']);
+  assert.match(src, /\[R\.neSaitPas, 0\]/);
+  assert.match(page('evaluation/theorie'), /Vous ne savez pas\./);
+});
+
+test('test de lecture : réglages lus dans le fichier des textes, police musicale servie', () => {
+  const h = page('evaluation/lecture');
+  const r = JSON.parse(h.match(/data-reglages="([^"]+)"/)[1].replace(/&quot;/g, '"'));
+  // Valeurs réglées par Philippe (essais) : seulement des nombres, dans l'ordre des niveaux
+  assert.ok(r.seuils.avance < r.seuils.intermediaire && r.seuils.intermediaire < r.seuils.debutant);
+  assert.ok(Number.isFinite(r.armureMax) && Number.isFinite(r.alterations));
+  assert.ok(existsSync(join(DIST, 'fonts', 'Leland.otf')));
 });

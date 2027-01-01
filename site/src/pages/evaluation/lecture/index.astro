@@ -1,6 +1,54 @@
 ---
-// Évaluation du niveau : Estimer sa vitesse de lecture (test fini → retour à /evaluation/ avec le résultat).
+// Évaluation du niveau : Estimer sa vitesse de lecture. 15 notes (clé, armure, altérations au hasard), cinq réponses chacune ;
+// deux erreurs → test à refaire. Niveau selon le temps (seuils dans evaluation.adoc), enregistré, puis retour à /evaluation/.
+// Textes et réglages : src/content/pages/evaluation/evaluation.adoc. Script : src/scripts/lecture.js.
 import Base from '../../../layouts/Base.astro';
+import { textes } from '../../../lib/textes';
+import '../../../styles/evaluation.css';
+
+const T = await textes('evaluation/evaluation');
+const reglages = {
+  seuils: { avance: Number(T.attr('lecture-avance')), intermediaire: Number(T.attr('lecture-intermediaire')), debutant: Number(T.attr('lecture-debutant')) },
+  armureMax: Number(T.attr('lecture-armure-max')),
+  alterations: Number(T.attr('lecture-alterations')),
+  note: await T.ligneBrute('lecture-note'),
+  resultat: await T.ligneBrute('lecture-resultat'),
+  votreNiveau: await T.ligneBrute('resultat'),
+};
+if (Object.values(reglages.seuils).some(Number.isNaN) || Number.isNaN(reglages.armureMax) || Number.isNaN(reglages.alterations))
+  throw new Error('Réglages du test de lecture absents de src/content/pages/evaluation/evaluation.adoc');
 ---
 <Base title="Estimer sa vitesse de lecture" heading="Estimer sa vitesse de lecture">
+  <div class="row test-eval" id="test" data-reglages={JSON.stringify(reglages)}>
+    <div class="carte">
+      <!-- A2 : départ -->
+      <div id="depart">
+        <div id="porteeVide"></div>
+        <p class="actions"><button type="button" class="bouton plein" id="commencer" set:html={await T.ligne('lecture-commencer')}></button></p>
+      </div>
+      <!-- B2 : décompte -->
+      <div id="decompte" hidden>
+        <div class="anneau"><svg viewBox="0 0 160 160" width="160" height="160"><circle cx="80" cy="80" r="70" fill="none" stroke="#eee" stroke-width="8"/><circle class="plein" cx="80" cy="80" r="70" fill="none" stroke="var(--principal)" stroke-width="8" stroke-dasharray="440" stroke-dashoffset="0" transform="rotate(-90 80 80)" stroke-linecap="round"/></svg><span></span></div>
+      </div>
+      <!-- C1 / C5 / D3 : une note -->
+      <div id="question" hidden>
+        <div class="compteur"><span id="numero"></span><span class="chrono" id="chrono">0:00,0</span></div>
+        <div class="barre"><i id="avancee" style="width:0"></i></div>
+        <div id="portee"></div>
+        <div class="choix" id="choix"></div>
+      </div>
+      <!-- E1 : victoire -->
+      <div id="victoire" hidden>
+        <p class="res" id="temps"></p>
+        <div class="bande" id="bande"></div>
+        <p class="actions"><a class="bouton plein" id="revenir" href="/evaluation/" set:html={await T.ligne('revenir')}></a></p>
+      </div>
+      <!-- F1 : échec -->
+      <div id="echec" hidden>
+        <p class="res erreur" set:html={await T.ligne('lecture-echec')}></p>
+        <p class="actions"><button type="button" class="bouton plein" id="recommencer" set:html={await T.ligne('lecture-recommencer')}></button></p>
+      </div>
+    </div>
+  </div>
+  <script src="../../../scripts/lecture.js"></script>
 </Base>
