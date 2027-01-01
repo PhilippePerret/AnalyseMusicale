@@ -559,6 +559,8 @@ async function copier(bouton) {
 document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   const b = e.target.closest('button, a');
   if (b?.closest('dialog')) return;
+  // Visiteur non identifié : tout clic dans le calendrier (ou la liste) → inscription au site, puis retour ici
+  if (!connecte() && e.target.closest('#cal, #liste')) { e.preventDefault(); return versInscription(); }
   if (b?.dataset.copier) return copier(b);
   if (b?.hasAttribute('data-definir-niveau')) { e.preventDefault(); choixNiveau = true; return rendreMonNiveau(); }
   if (b?.hasAttribute('data-niveau-ok')) {
