@@ -379,6 +379,8 @@ const compte = params.get('compte');
 const retourDemande = params.get('retour');
 // Seulement une page de ce site
 let retour = retourDemande && /^\/(?!\/)/.test(retourDemande) ? retourDemande : null;
+// Cases des Jeudis de l’analyse (avertissement, auditeur libre) : seulement pour un visiteur venu des Jeudis de l’analyse
+document.querySelectorAll('#formInscription label.jeudis').forEach((l) => { l.hidden = !!retour && !retour.startsWith('/jeudis-analyse'); });
 if (compte === 'connexion' || compte === 'inscription') {
   history.replaceState(null, '', location.pathname);
   ouvrir(compte);
