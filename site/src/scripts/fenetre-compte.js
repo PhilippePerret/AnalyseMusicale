@@ -87,7 +87,7 @@ async function sInscrire(form) {
   bouton.hidden = true;   // inscription envoyée : plus de bouton
   // Page où revenir après le clic sur le lien de confirmation (ouvert depuis le mail)
   // « Passer l'évaluation » : évaluation du niveau juste après la confirmation, puis retour à la page d'origine
-  const apres = f.niveau === 'evaluation' ? '/cours/evaluation/?retour=' + encodeURIComponent(opts.retour || location.pathname) : opts.retour;
+  const apres = f.niveau === 'evaluation' ? '/evaluation/?retour=' + encodeURIComponent(opts.retour || location.pathname) : opts.retour;
   try { if (apres) localStorage.setItem('cami-retour', apres); } catch {}
 }
 

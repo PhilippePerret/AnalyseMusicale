@@ -25,7 +25,7 @@ let enAttente = [];      // œuvres choisies avant de rejoindre (ou de créer) l
 let message = '';
 let bienvenue = false;   // inscription confirmée (retour du lien du mail) : message jusqu'au premier clic
 // Évaluation du niveau (partie à part) : ouverte aussitôt choisie, retour ici ensuite
-const EVALUATION = '/cours/evaluation/?retour=' + encodeURIComponent('/cours/groupes/');
+const EVALUATION = '/evaluation/?retour=' + encodeURIComponent('/cours/groupes/');
 const OPTION_EVALUATION = '<option value="evaluation">Passer l’évaluation</option>';
 
 const $ = (id) => document.getElementById(id);
