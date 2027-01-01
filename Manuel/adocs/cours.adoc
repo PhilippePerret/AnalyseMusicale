@@ -237,7 +237,7 @@ Tous les mails des cours en groupe sont des modèles modifiables (site/src/conte
 [[cours-niveaux]]
 ==== Niveaux ====
 
-On ne peut pas réunir dans un même cours des élèves de niveaux trop différents. L'élève ET le cours ont donc un niveau :
+(Cours en groupe seulement.) On ne peut pas réunir dans un même cours des élèves de niveaux trop différents. L'élève ET le cours ont donc un niveau :
 
 * Trois niveaux : « Débutant », « Intermédiaire », « Avancé ».
 * Pour suivre un cours, l'élève indique son niveau.
