@@ -501,7 +501,9 @@ function servir_fichier_ta(string $fichier): void {
 // {variable} remplacée ; blocs {if x} … {/if x} (gardés si x non vide), {if !x} … {/if !x} (si x vide) ;
 // marques genrées [masculin|féminin]. {site} toujours disponible. Renvoie [objet, corps].
 function mail_modele(string $nom, array $v = [], ?string $genre = 'N', string $ext = 'txt'): array {
-  $brut = (string) file_get_contents(__DIR__ . "/mails/$nom." . ($ext === 'html' ? 'html.txt' : $ext));   // .html publiés en .html.txt
+  $brut = (string) file_get_contents(getenv('CAMI_MAILS')   // site local : src/content/mails/ lu directement
+    ? getenv('CAMI_MAILS') . "/$nom.$ext"
+    : __DIR__ . "/mails/$nom." . ($ext === 'html' ? 'html.txt' : $ext));   // .html publiés en .html.txt
   $lignes = array_values(array_filter(explode("\n", str_replace("\r", '', $brut)), function ($l) { return strpos(ltrim($l), '//') !== 0; }));
   $objet = '';
   if ($lignes && preg_match('/^Objet\s*:\s*(.*)$/u', $lignes[0], $m)) { $objet = trim($m[1]); array_shift($lignes); }

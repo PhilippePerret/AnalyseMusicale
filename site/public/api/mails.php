@@ -9,7 +9,7 @@ if (!est_admin(user_courant())) repondre(['ok' => false, 'erreur' => 'admin'], 4
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
   // Mails-types : src/content/mails/types/<id>.txt (« Titre : », « Objet : », puis le corps ; lignes « // » ignorées)
   $types = [];
-  foreach (glob(__DIR__ . '/mails/types/*.txt') as $f) {
+  foreach (glob((getenv('CAMI_MAILS') ?: __DIR__ . '/mails') . '/types/*.txt') as $f) {
     $lignes = array_values(array_filter(explode("\n", str_replace("\r", '', (string) file_get_contents($f))), function ($l) { return strpos(ltrim($l), '//') !== 0; }));
     $t = ['id' => basename($f, '.txt'), 'titre' => '', 'objet' => ''];
     while ($lignes && preg_match('/^(Titre|Objet)\s*:\s*(.*)$/u', $lignes[0], $m)) { $t[strtolower($m[1])] = trim($m[2]); array_shift($lignes); }

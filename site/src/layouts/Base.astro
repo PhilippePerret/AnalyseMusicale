@@ -125,11 +125,11 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
 
   <script is:inline>
     // Site LOCAL (serveur de développement du Mac) : seul lien d'administration = section locale « Diffusion annonces »
-    // (lien du menu redirigé vers elle, liens d'administration du haut de page retirés).
+    // (lien du menu redirigé vers elle). Compte et liens d'administration : comme en ligne (API PHP sur la base de simulation).
     var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     if (LOCAL) {
       // Menus du site distant retirés (pages publiques, compte)
-      document.querySelectorAll('header.site nav.menu > a:not(#lienAdmin), #boutonCompte, #boutonDeconnexion').forEach(function (e) { e.remove(); });
+      document.querySelectorAll('header.site nav.menu > a:not(#lienAdmin):not(#boutonCompte)').forEach(function (e) { e.remove(); });
       var lienLocal = document.getElementById('lienAdmin');
       lienLocal.href = '/diffusion/';
       lienLocal.textContent = 'Diffusion annonces';
@@ -149,8 +149,6 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
       lienFactures.textContent = 'Facturation cours';
       lienFactures.classList.toggle('actif', location.pathname.startsWith('/factures'));
       lienDirect.after(lienFactures);
-      var liensLocaux = document.getElementById('liensAdmin');
-      if (liensLocaux) liensLocaux.remove();
     }
     // Administrateur identifié seulement : lien « Administration » du menu, liens en haut de la page (liensAdmin)
     // Visiteur non identifié : bouton « s'inscrire / s'identifier » (fenêtre de connexion de la page des Jeudis, retour à la page courante)
@@ -172,7 +170,7 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
         }
       });
     }
-    if (!LOCAL) fetch('/api/moi.php', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch('/api/moi.php', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.user) return montrerBoutonCompte();
       // Visiteur identifié : bouton de déconnexion (en haut à droite, toutes les pages)
       var bouton = document.getElementById('boutonDeconnexion');
@@ -182,7 +180,7 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
           .then(function () { location.reload(); });
       });
       if (!d.user.admin) return;
-      document.getElementById('lienAdmin').hidden = false;
+      if (!LOCAL) document.getElementById('lienAdmin').hidden = false;
       var liens = document.getElementById('liensAdmin');
       if (liens) liens.hidden = false;
     }).catch(function () {});
