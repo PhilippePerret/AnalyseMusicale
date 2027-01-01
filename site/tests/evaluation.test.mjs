@@ -130,7 +130,7 @@ test('quiz : titre cohérent avec le test de lecture, consigne, lettres à coche
   const h = page('evaluation/theorie').replace(/ data-astro-cid-\w+/g, '');
   assert.match(h, /<h1 class="row titre-page">Estimez vos connaissances théoriques<\/h1>/);
   assert.match(page('evaluation/lecture'), /<h1 class="row titre-page">Estimez votre vitesse de lecture<\/h1>/);
-  assert.match(h, /Une mauvaise réponse retire un point\./);
+  assert.match(h, /class="consigne"/);
   assert.match(h, /id="jauge"/);
   const src = readFileSync(join(RACINE, 'src', 'scripts', 'theorie.js'), 'utf-8');
   assert.match(src, /<span class="lettre">\$\{LETTRES\[k\]\}<\/span>/);

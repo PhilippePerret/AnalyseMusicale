@@ -56,7 +56,7 @@ Revenir à l’évaluation
 Estimez vos connaissances théoriques
 
 [#theorie-consigne]
-Une mauvaise réponse retire un point. Utilisez plutôt le choix « Vous ne savez pas » lorsque vous ignorez la réponse.
+Attention ! Une mauvaise réponse retire un point. Utilisez plutôt le choix « Vous ne savez pas » lorsque vous ignorez la réponse.
 
 [#theorie-commencer]
 Commencer le quiz

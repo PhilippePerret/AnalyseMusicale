@@ -50,7 +50,7 @@
 .test-eval .annuler a.bouton:hover { border-color: var(--survol); color: var(--survol); }
 
 /* Quiz : consigne, jauge (un segment par question), réponses une par ligne avec lettre à cocher */
-.test-eval .consigne { font-size: 1.1em; margin: 0.4em 0 0; }
+.test-eval .consigne { font-size: 0.95em; margin: 0.4em 0 0; }
 .test-eval .jauge { display: flex; gap: 3px; height: 6px; margin: 0 0 1.2em; }
 .test-eval .jauge i { flex: 1; background: #eee; border-radius: 3px; }
 .test-eval .jauge i.bon { background: var(--courant); }
