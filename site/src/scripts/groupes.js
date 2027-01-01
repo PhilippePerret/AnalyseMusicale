@@ -17,6 +17,7 @@ let vue = localStorage.getItem('cami-groupes-affichage') || 'semaine';   // cale
 let type = localStorage.getItem('cami-groupes-type') || 'A';
 let niveau = null;       // niveau de cours affiché (boutons « Niveau ») : d'abord celui de l'élève, sinon Débutant
 let ref = new Date();
+let refPlacee = false;   // semaine d'ouverture choisie (première semaine utile) une fois
 let bulle = null;        // { id, etape: info | confirmer | fait | quitter } ou { nouveau: 'AAAA-MM-JJ HH:MM' }
 let enAttente = [];      // œuvres choisies avant de rejoindre (ou de créer) le cours : [{compositeur, oeuvre, mouvement, reference}]
 let message = '';
@@ -109,6 +110,22 @@ function heureLibre(debut, duree) {
 
 // --- Chargement ---
 
+// Première date utile (bon sens : jamais un calendrier où l'on ne peut rien faire) :
+// le plus tôt entre le premier cours à rejoindre et la première heure libre où créer un cours
+function premiereDateUtile() {
+  const cours = duType().filter((g) => !g.moi && ['opened', 'preset'].includes(g.statut) && t(g.debut) > maintenant()).map((g) => dateDe(g.debut.slice(0, 10)));
+  let libre = null;
+  for (let i = 0; i < 120 && !libre; i++) {
+    const d = ajouterJours(new Date(maintenant()), i), k = cle(d);
+    for (const [a, b] of dispos(k)) {
+      for (let m = a; m + etat.duree <= b; m += PAS_CLIC) if (heureLibre(`${k} ${deux(Math.floor(m / 60))}:${deux(m % 60)}`, etat.duree)) { libre = dateDe(k); break; }
+      if (libre) break;
+    }
+  }
+  const dates = [...cours, ...(libre ? [libre] : [])].sort((x, y) => x - y);
+  return dates[0] ?? new Date();
+}
+
 async function charger() {
   const r = await api();
   $('chargement').hidden = true;
@@ -126,6 +143,7 @@ async function charger() {
     niveau = demande.niveau;
     return ouvrirBulle({ id: demande.id, etape: params.get('etape') === 'confirmer' ? 'confirmer' : 'info' });
   }
+  if (!refPlacee) { ref = premiereDateUtile(); refPlacee = true; }
   rendreTout();
 }
 
@@ -546,8 +564,8 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
     if (r.ok) { choixNiveau = false; niveau = r.niveau; await charger(); }
     return;
   }
-  if (b?.dataset.niveau) { niveau = b.dataset.niveau; bulle = null; enAttente = []; return rendreTout(); }
-  if (b?.dataset.type) { type = b.dataset.type; localStorage.setItem('cami-groupes-type', type); bulle = null; enAttente = []; return rendreTout(); }
+  if (b?.dataset.niveau) { niveau = b.dataset.niveau; bulle = null; enAttente = []; ref = premiereDateUtile(); return rendreTout(); }
+  if (b?.dataset.type) { type = b.dataset.type; localStorage.setItem('cami-groupes-type', type); bulle = null; enAttente = []; ref = premiereDateUtile(); return rendreTout(); }
   if (b?.dataset.vue) { vue = b.dataset.vue; localStorage.setItem('cami-groupes-affichage', vue); bulle = null; return rendreTout(); }
   if (b?.dataset.pas !== undefined) {
     const p = Number(b.dataset.pas);
