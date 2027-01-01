@@ -4,11 +4,14 @@
 :titre: Évaluez votre niveau d’analyste !
 :description: Évaluation du niveau d’analyse musicale : lecture d’une partition et connaissances théoriques.
 
+[#estimez]
+Estimez…
+
 [#lecture]
-Estimer son niveau de lecture
+Votre vitesse de lecture
 
 [#theorie]
-Connaissances théoriques
+Vos connaissances théoriques
 
 [#resultat]
 Votre niveau :

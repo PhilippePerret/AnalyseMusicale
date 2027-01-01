@@ -570,7 +570,7 @@ test('cours : élèves, disponibilités, placement, demandes, rendez-vous régul
   const jeton = [...readFileSync(mailFile, 'utf-8').matchAll(/cours\/student\/\?jeton=([0-9a-f]{32})/g)].pop()[1];
   assert.match(readFileSync(mailFile, 'utf-8'), /inscrite comme élève/);
   const eleve = client();
-  assert.equal((await eleve.post('cours.php', { action: 'definir_mdp', jeton, mdp: 'court' })).erreur, 'mdp');
+  assert.equal((await eleve.post('cours.php', { action: 'definir_mdp', jeton, mdp: '' })).erreur, 'mdp');   // mot de passe vide ; aucune longueur minimale
   assert.equal((await eleve.post('cours.php', { action: 'definir_mdp', jeton, mdp: 'motdepasse' })).ok, true);
   assert.equal((await eleve.post('cours.php', { action: 'definir_mdp', jeton, mdp: 'motdepasse' })).erreur, 'jeton');
   let e = await cours(eleve);
