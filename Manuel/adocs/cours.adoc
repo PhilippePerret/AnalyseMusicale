@@ -234,6 +234,25 @@ Tous les mails des cours en groupe sont des modèles modifiables (site/src/conte
 * IBAN : fichier `iban.pdf` déposé dans le dossier des données du serveur (à côté de la base).
 * Paiements : section « Paiements des cours en groupe » de /cours/admin/ (code, élève, mail, cours, groupe, tarif, crédit) ; cases à cocher et « Valider les paiements cochés ».
 
+[[cours-niveaux]]
+==== Niveaux ====
+
+On ne peut pas réunir dans un même cours des élèves de niveaux trop différents. L'élève ET le cours ont donc un niveau :
+
+* Trois niveaux : « Débutant », « Intermédiaire », « Avancé ».
+* Pour suivre un cours, l'élève indique son niveau.
+* Il peut l'évaluer sur le site (voir <<evaluation-niveau>>).
+* Un élève peut choisir un cours au-dessous ou au-dessus de son niveau.
+* Affichage des cours selon le niveau : À DÉFINIR.
+
+[[evaluation-niveau]]
+==== Évaluation du niveau ====
+
+Partie à implémenter à part, réutilisable ailleurs sur le site (par exemple un quiz général « Évaluez votre niveau d'analyste ! »). Deux critères :
+
+* la vitesse de lecture des notes (clé de fa et clé de sol) ;
+* la connaissance théorique : un jeu de questions, différent à chaque fois, sur des points de théorie et d'analyse.
+
 [[cours-groupe-fixe]]
 ==== Les Groupes Fixes ====
 
