@@ -51,3 +51,11 @@
   autres:
     - Accord de quinte augmentée
     - Accord de septième diminuée
+
+- question: À quelle tonalité appartient cet accord
+  image: si-septieme-diminuee.png
+  bonne: Tonalité de Do majeur ou Do mineur
+  autres:
+    - Tonalité de Do majeur
+    - Tonalité de Do mineur
+    - Tonalité de Si mineur

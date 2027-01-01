@@ -1,7 +1,9 @@
 ---
-// Évaluation du niveau : Connaissances théoriques. 20 questions tirées du stock (questions.yaml, dossier des textes),
-// réponses mélangées + « Vous ne savez pas. » (0 point) ; bonne réponse +1, mauvaise −1. Niveau selon les points
-// (seuils dans evaluation.adoc), enregistré, puis retour à /evaluation/. Script : src/scripts/theorie.js.
+// Évaluation du niveau : Estimer ses connaissances théoriques. 20 questions tirées du stock (questions.yaml, dossier des textes).
+// Départ : consigne + « Commencer le quiz ». Chaque question : réponses au hasard, une par ligne, lettre (A, B, C…) à cocher,
+// « Vous ne savez pas » en dernier (0 point) ; bonne réponse +1, mauvaise −1. Jauge : un segment par question (vert : bonne,
+// rouge : mauvaise), note sur 20 au fur et à mesure. Niveau selon les points (seuils dans evaluation.adoc), enregistré,
+// puis retour à /evaluation/. Script : src/scripts/theorie.js.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
@@ -24,21 +26,28 @@ const stock = (parse(await readFile(join(DOSSIER, 'questions.yaml'), 'utf-8')) |
 const reglages = {
   seuils: { avance: Number(T.attr('theorie-avance')), intermediaire: Number(T.attr('theorie-intermediaire')), debutant: Number(T.attr('theorie-debutant')) },
   question: await T.ligneBrute('theorie-question'),
+  note: await T.ligneBrute('theorie-note'),
   neSaitPas: await T.ligneBrute('theorie-ne-sait-pas'),
   resultat: await T.ligneBrute('theorie-resultat'),
   votreNiveau: await T.ligneBrute('resultat'),
 };
 if (Object.values(reglages.seuils).some(Number.isNaN)) throw new Error('Seuils du quiz absents de src/content/pages/evaluation/evaluation.adoc');
+const titre = await T.ligneBrute('theorie-titre');
 ---
-<Base title="Connaissances théoriques" heading="Connaissances théoriques">
-  <div class="row test-eval" id="test" data-reglages={JSON.stringify(reglages)} data-stock={JSON.stringify(stock)}>
+<Base title={titre} heading={titre}>
+  <div class="row test-eval quiz-page" id="test" data-reglages={JSON.stringify(reglages)} data-stock={JSON.stringify(stock)}>
     <div class="carte">
-      <div id="question">
-        <div class="compteur"><span id="numero"></span><span></span></div>
-        <div class="barre"><i id="avancee" style="width:0"></i></div>
+      <div id="depart">
+        <p class="consigne" set:html={await T.ligne('theorie-consigne')}></p>
+        <p class="actions"><button type="button" class="bouton plein" id="commencer" set:html={await T.ligne('theorie-commencer')}></button></p>
+      </div>
+      <div id="question" hidden>
+        <div class="compteur"><span id="numero"></span><span class="chrono" id="noteCourante"></span></div>
+        <div class="jauge" id="jauge"></div>
         <p class="question" id="enonce"></p>
         <img class="question-image" id="image" alt="" hidden>
-        <div class="choix quiz" id="choix"></div>
+        <ol class="reponses" id="choix"></ol>
+        <p class="actions"><button type="button" class="bouton plein" id="valider" disabled set:html={await T.ligne('theorie-valider')}></button></p>
       </div>
       <div id="victoire" hidden>
         <p class="res" id="points"></p>

@@ -49,11 +49,26 @@ Revenir à l’évaluation
 
 // --- Quiz des connaissances théoriques (/evaluation/theorie/) ---
 
+[#theorie-titre]
+Estimer ses connaissances théoriques
+
+[#theorie-consigne]
+Une mauvaise réponse retire un point. Utilisez plutôt le choix « Vous ne savez pas » lorsque vous ignorez la réponse.
+
+[#theorie-commencer]
+Commencer le quiz
+
+[#theorie-valider]
+Valider
+
+[#theorie-note]
+Note :
+
 [#theorie-question]
 Question
 
 [#theorie-ne-sait-pas]
-Vous ne savez pas.
+Vous ne savez pas
 
 [#theorie-resultat]
 Points obtenus :

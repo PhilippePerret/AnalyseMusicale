@@ -103,7 +103,7 @@ test('test de lecture : durée en toutes lettres, niveau selon le temps', async 
   assert.equal(P.niveauLecture(121, S), 'padawan');
 });
 
-test('quiz : niveau selon les points (padawan sous 6), « Vous ne savez pas. » à 0 point', () => {
+test('quiz : niveau selon les points (padawan sous 6), « Vous ne savez pas » à 0 point, note sur 20 arrondie', () => {
   const src = readFileSync(join(RACINE, 'src', 'scripts', 'theorie.js'), 'utf-8');
   const corps = src.match(/export function niveauTheorie[\s\S]*?\n\}/)[0].replace('export ', '');
   const niveau = new Function(`${corps}; return niveauTheorie;`)();
@@ -111,7 +111,10 @@ test('quiz : niveau selon les points (padawan sous 6), « Vous ne savez pas. » 
   assert.deepEqual([20, 18, 17, 14, 13, 6, 5, -3].map((p) => niveau(p, S)),
     ['avance', 'avance', 'intermediaire', 'intermediaire', 'debutant', 'debutant', 'padawan', 'padawan']);
   assert.match(src, /\[R\.neSaitPas, 0\]/);
-  assert.match(page('evaluation/theorie'), /Vous ne savez pas\./);
+  assert.match(page('evaluation/theorie'), /Vous ne savez pas&quot;/);   // sans point final
+  const noteCorps = src.match(/export const noteSur20 = [^\n]+/)[0].replace('export ', '');
+  const noteSur20 = new Function(`const SUR = 20; ${noteCorps}; return noteSur20;`)();
+  assert.deepEqual([noteSur20(7, 20), noteSur20(-3, 20), noteSur20(3, 7)], [7, 0, 9]);
 });
 
 test('test de lecture : réglages lus dans le fichier des textes, police musicale servie', () => {
@@ -121,6 +124,17 @@ test('test de lecture : réglages lus dans le fichier des textes, police musical
   assert.ok(r.seuils.avance < r.seuils.intermediaire && r.seuils.intermediaire < r.seuils.debutant);
   assert.ok(Number.isFinite(r.armureMax) && Number.isFinite(r.alterations));
   assert.ok(existsSync(join(DIST, 'fonts', 'Leland.otf')));
+});
+
+test('quiz : titre cohérent avec le test de lecture, consigne, lettres à cocher, jauge', () => {
+  const h = page('evaluation/theorie').replace(/ data-astro-cid-\w+/g, '');
+  assert.match(h, /<h1 class="row titre-page">Estimer ses connaissances théoriques<\/h1>/);
+  assert.match(page('evaluation/lecture'), /<h1 class="row titre-page">Estimer sa vitesse de lecture<\/h1>/);
+  assert.match(h, /Une mauvaise réponse retire un point\./);
+  assert.match(h, /id="jauge"/);
+  const src = readFileSync(join(RACINE, 'src', 'scripts', 'theorie.js'), 'utf-8');
+  assert.match(src, /<span class="lettre">\$\{LETTRES\[k\]\}<\/span>/);
+  assert.match(src, /v > 0 \? 'bon' : v < 0 \? 'faux' : 'neutre'/);
 });
 
 test('évaluation : bouton « Annuler l’évaluation » (accueil du site) sur chaque page ; pastille des erreurs, erreur affichée 4 secondes', () => {
