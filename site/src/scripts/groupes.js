@@ -12,7 +12,7 @@ const PAS_CLIC = 30;   // minutes : heure de début d'un nouveau cours, arrondie
 const RESERVE = 'Ce cours est complet, mais tous ses élèves n’ont pas encore payé. Vous serez sur la liste de réserve : si une place se libère, vous serez prévenu par mail et pourrez la prendre en payant le cours.';
 
 let etat = null;
-let vue = localStorage.getItem('cami-groupes-vue') || 'liste';
+let vue = localStorage.getItem('cami-groupes-affichage') || 'semaine';   // calendrier d'abord ; liste : option
 let type = localStorage.getItem('cami-groupes-type') || 'A';
 let niveau = null;       // niveau de cours affiché (onglets « Niveau de cours ») : d'abord celui de l'élève, sinon Débutant
 let ref = new Date();
@@ -337,7 +337,7 @@ function ouvrirBulle(b) {
     const g = groupe(b.id);
     ref = dateDe(g.debut.slice(0, 10));
   }
-  if (vue !== 'semaine') { vue = 'semaine'; localStorage.setItem('cami-groupes-vue', vue); }
+  if (vue !== 'semaine') { vue = 'semaine'; localStorage.setItem('cami-groupes-affichage', vue); }
   rendreTout();
   document.querySelector('.bulle')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -505,7 +505,7 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   if (b?.dataset.copier) return copier(b);
   if (b?.dataset.niveau) { niveau = b.dataset.niveau; bulle = null; enAttente = []; return rendreTout(); }
   if (b?.dataset.type) { type = b.dataset.type; localStorage.setItem('cami-groupes-type', type); bulle = null; enAttente = []; return rendreTout(); }
-  if (b?.dataset.vue) { vue = b.dataset.vue; localStorage.setItem('cami-groupes-vue', vue); bulle = null; return rendreTout(); }
+  if (b?.dataset.vue) { vue = b.dataset.vue; localStorage.setItem('cami-groupes-affichage', vue); bulle = null; return rendreTout(); }
   if (b?.dataset.pas !== undefined) {
     const p = Number(b.dataset.pas);
     if (p === 0) ref = new Date();
@@ -514,7 +514,7 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
     bulle = null;
     return rendreTout();
   }
-  if (b?.hasAttribute('data-vers-calendrier')) { e.preventDefault(); vue = 'semaine'; localStorage.setItem('cami-groupes-vue', vue); return rendreTout(); }
+  if (b?.hasAttribute('data-vers-calendrier')) { e.preventDefault(); vue = 'semaine'; localStorage.setItem('cami-groupes-affichage', vue); return rendreTout(); }
   if (b?.dataset.rejoindre) {
     if (!connecte()) return versInscription();
     enAttente = [];
@@ -557,7 +557,7 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
     return rendreTout();
   }
   const td = e.target.closest('table.mois td[data-k]');
-  if (td) { ref = dateDe(td.dataset.k); vue = 'semaine'; localStorage.setItem('cami-groupes-vue', vue); bulle = null; return rendreTout(); }
+  if (td) { ref = dateDe(td.dataset.k); vue = 'semaine'; localStorage.setItem('cami-groupes-affichage', vue); bulle = null; return rendreTout(); }
 });
 
 charger();
