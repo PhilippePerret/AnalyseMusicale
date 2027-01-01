@@ -20,7 +20,11 @@ const imageDe = (nom) => {
   if (!k) console.warn(`[évaluation] Image « ${nom} » absente de src/content/pages/evaluation/images/`);
   return k ? images[k] : null;
 };
-const stock = (parse(await readFile(join(DOSSIER, 'questions.yaml'), 'utf-8')) || [])
+// Fichier en cours d'écriture, illisible : quiz sans question, erreur affichée sur le site local
+let brut = [], erreurYaml = '';
+try { brut = parse(await readFile(join(DOSSIER, 'questions.yaml'), 'utf-8')) || []; }
+catch (e) { erreurYaml = `questions.yaml : ${String(e.message).split('\n')[0]}`; console.warn(`[évaluation] ${erreurYaml}`); }
+const stock = (Array.isArray(brut) ? brut : [])
   .filter((q) => q && q.question && q.bonne)
   .map((q) => ({ question: String(q.question), image: q.image ? imageDe(String(q.image)) : null, bonne: String(q.bonne), autres: (q.autres || []).map(String) }));
 const reglages = {
@@ -38,6 +42,7 @@ const titre = await T.ligneBrute('theorie-titre');
   <div class="row test-eval quiz-page" id="test" data-reglages={JSON.stringify(reglages)} data-stock={JSON.stringify(stock)}>
     <div class="carte">
       <div id="depart">
+        {erreurYaml && import.meta.env.DEV && <p class="res erreur">{erreurYaml}</p>}
         <p class="consigne" set:html={await T.ligne('theorie-consigne')}></p>
         <p class="actions"><button type="button" class="bouton plein" id="commencer" set:html={await T.ligne('theorie-commencer')}></button></p>
       </div>
