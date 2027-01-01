@@ -2,7 +2,8 @@
 // Évaluation du niveau : Estimez vos connaissances théoriques. 20 questions tirées du stock (questions.yaml, dossier des textes).
 // Départ : consigne + « Commencer le quiz ». Chaque question : réponses au hasard, une par ligne, clic = réponse,
 // « Vous ne savez pas » en dernier (0 point) ; bonne réponse +1, mauvaise −1. Jauge : un segment par question (vert : bonne,
-// rouge : mauvaise), note sur 20 au fur et à mesure. Niveau selon les points (seuils dans evaluation.adoc), enregistré,
+// rouge : mauvaise), note sur 20 au fur et à mesure.
+// Temps limité par question (theorie-duree, evaluation.adoc) : sans réponse, question neutre (0 point) et question suivante. Niveau selon les points (seuils dans evaluation.adoc), enregistré,
 // puis retour à /evaluation/. Script : src/scripts/theorie.js.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -58,6 +59,8 @@ const vues = new Map();
 if (problemes.length) console.warn(`[évaluation] questions.yaml :\n  ${problemes.join('\n  ')}`);
 const reglages = {
   seuils: { avance: Number(T.attr('theorie-avance')), intermediaire: Number(T.attr('theorie-intermediaire')), debutant: Number(T.attr('theorie-debutant')) },
+  duree: Number(T.attr('theorie-duree')) || 8,
+  temps: await T.ligneBrute('theorie-temps'),
   question: await T.ligneBrute('theorie-question'),
   note: await T.ligneBrute('theorie-note'),
   neSaitPas: await T.ligneBrute('theorie-ne-sait-pas'),
@@ -78,7 +81,7 @@ const titre = await T.ligneBrute('theorie-titre');
         <p class="actions"><button type="button" class="bouton plein" id="commencer" set:html={await T.ligne('theorie-commencer')}></button></p>
       </div>
       <div id="question" hidden>
-        <div class="compteur"><span id="numero"></span><span class="chrono" id="noteCourante"></span></div>
+        <div class="compteur"><span id="numero"></span><span class="chrono" id="tempsRestant"></span><span class="chrono" id="noteCourante"></span></div>
         <div class="jauge" id="jauge"></div>
         <p class="question" id="enonce"></p>
         <img class="question-image" id="image" alt="" hidden>

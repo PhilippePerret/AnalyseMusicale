@@ -1,7 +1,7 @@
 // Quiz des connaissances théoriques (/evaluation/theorie/) : 20 questions du stock au hasard (toutes s'il y en a moins),
 // réponses mélangées, une par ligne, « Vous ne savez pas » en dernier ; un clic sur une réponse y répond.
 // Bonne réponse +1, mauvaise −1, « Vous ne savez pas » 0. Jauge : segment vert (bonne), rouge (mauvaise), gris (ne sait pas) ;
-// note sur 20 (arrondie) au fur et à mesure.
+// note sur 20 (arrondie) au fur et à mesure. Temps limité par question (R.duree secondes) : sans réponse, neutre (0) et question suivante.
 import { NOMS_NIVEAUX, enregistrerResultat, lienEvaluation } from './resultats.js';
 
 const NB_QUESTIONS = 20, SUR = 20;
@@ -21,7 +21,7 @@ export function niveauTheorie(points, seuils) {
 export const noteSur20 = (points, nb) => Math.max(0, Math.round((points * SUR) / nb));
 
 const questions = melange(JSON.parse($('test').dataset.stock)).slice(0, NB_QUESTIONS);
-let i = -1, points = 0;
+let i = -1, points = 0, minuteur = null;
 $('revenir').href = lienEvaluation();
 
 function commencer() {
@@ -44,18 +44,37 @@ function suivante() {
   else $('image').removeAttribute('src');
   const choix = [...melange([q.bonne, ...q.autres]).map((c) => [c, c === q.bonne ? 1 : -1]), [R.neSaitPas, 0]];
   $('choix').innerHTML = choix.map(([c, v]) => `<li><button type="button" data-valeur="${v}">${html(c)}</button></li>`).join('');
+  demarrerMinuteur();
+}
+
+// Temps restant de la question (secondes entières) ; à zéro : question neutre, suivante
+function demarrerMinuteur() {
+  clearInterval(minuteur);
+  const limite = performance.now() + R.duree * 1000;
+  const afficher = () => {
+    const reste = Math.max(0, Math.ceil((limite - performance.now()) / 1000));
+    $('tempsRestant').textContent = `${R.temps} ${reste} s`;
+    if (reste === 0) repondre(0);
+  };
+  afficher();
+  minuteur = setInterval(afficher, 100);
+}
+
+function repondre(v) {
+  clearInterval(minuteur);
+  points += v;
+  $('jauge').children[i].className = v > 0 ? 'bon' : v < 0 ? 'faux' : 'neutre';
+  suivante();
 }
 
 $('choix').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  const v = Number(b.dataset.valeur);
-  points += v;
-  $('jauge').children[i].className = v > 0 ? 'bon' : v < 0 ? 'faux' : 'neutre';
-  suivante();
+  repondre(Number(b.dataset.valeur));
 });
 
 function fin() {
+  clearInterval(minuteur);
   const niveau = niveauTheorie(points, R.seuils);
   enregistrerResultat('theorie', { niveau, points, sur: questions.length });
   $('points').textContent = `${R.resultat} ${noteSur20(points, questions.length)} / ${SUR}`;

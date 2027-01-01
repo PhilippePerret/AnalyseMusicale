@@ -14,6 +14,8 @@
 :theorie-avance: 18
 :theorie-intermediaire: 14
 :theorie-debutant: 6
+// Quiz — temps pour répondre à chaque question (secondes) ; passé ce temps : question neutre (0 point), question suivante.
+:theorie-duree: 8
 
 [#estimez]
 Estimez…
@@ -66,6 +68,9 @@ Note :
 
 [#theorie-question]
 Question
+
+[#theorie-temps]
+Temps restant :
 
 [#theorie-ne-sait-pas]
 Vous ne savez pas
