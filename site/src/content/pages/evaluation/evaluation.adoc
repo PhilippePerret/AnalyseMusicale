@@ -39,7 +39,7 @@ Note
 15 notes lues en
 
 [#lecture-echec]
-Deux erreurs : le test est à refaire.
+Trois erreurs : le test est à refaire.
 
 [#lecture-recommencer]
 Recommencer le test de lecture

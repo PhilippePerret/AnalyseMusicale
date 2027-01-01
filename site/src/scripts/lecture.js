@@ -1,10 +1,10 @@
 // Test de lecture (/evaluation/lecture/) : départ (A2), décompte 3-2-1 (B2), 15 notes (C1, réponses C5, D3),
-// victoire (E1 : temps en toutes lettres, niveau) ou échec à la deuxième erreur (F1).
+// victoire (E1 : temps en toutes lettres, niveau) ou échec à la troisième erreur (F1).
 // Temps compté : du début de la première note au dernier clic, sans les pauses d'affichage des réponses.
 import { tirerNote, reponses, svgPortee, duree, niveauLecture } from './portee.js';
 import { NOMS_NIVEAUX, enregistrerResultat, lienEvaluation } from './resultats.js';
 
-const NB_NOTES = 15, ERREURS_MAX = 2, PAUSE = 700, PAUSE_ERREUR = 4000;   // pauses hors du temps compté
+const NB_NOTES = 15, ERREURS_MAX = 3, PAUSE = 700, PAUSE_ERREUR = 4000;   // pauses hors du temps compté
 const $ = (id) => document.getElementById(id);
 const R = JSON.parse($('test').dataset.reglages);
 const ecrans = ['depart', 'decompte', 'question', 'victoire', 'echec'];
