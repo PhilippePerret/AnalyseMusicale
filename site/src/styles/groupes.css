@@ -105,3 +105,8 @@
 /* Hachures (hors disponibilités) : une seule couleur, jours passés compris ; disponibilités trop proches (délai de création) : gris uni */
 .groupes-page .semaine .col-jour.passe { opacity: 1; }
 .groupes-page .semaine .dispo.trop-tot, .groupes-page .semaine .col-jour:hover .dispo.trop-tot { background-color: #e4e6e8; cursor: not-allowed; }
+/* Couleurs des niveaux (A1, choisi par Phil) */
+.groupes-page { --niveau-debutant: #e0a23a; --niveau-intermediaire: #d9731f; --niveau-avance: #c0392b; }
+.groupes-page .onglets-types .onglet.actif[data-niveau=debutant] { background: var(--niveau-debutant); border-color: var(--niveau-debutant); }
+.groupes-page .onglets-types .onglet.actif[data-niveau=intermediaire] { background: var(--niveau-intermediaire); border-color: var(--niveau-intermediaire); }
+.groupes-page .onglets-types .onglet.actif[data-niveau=avance] { background: var(--niveau-avance); border-color: var(--niveau-avance); }
