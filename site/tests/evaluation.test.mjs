@@ -135,6 +135,10 @@ test('quiz : titre cohérent avec le test de lecture, consigne, réponses à cli
   const src = readFileSync(join(RACINE, 'src', 'scripts', 'theorie.js'), 'utf-8');
   assert.match(src, /<li><button type="button" data-valeur="\$\{v\}">/);
   assert.doesNotMatch(src, /valider|LETTRES/);
+  // Textes en HTML (exposants)
+  assert.match(src, /\$\('enonce'\)\.innerHTML = html\(q\.question\)/);
+  const html = new Function(`${src.match(/const html = [^\n]+/)[0]}; return html;`)();
+  assert.equal(html('V^e^ degré, 7<sup>e</sup>'), 'V<sup>e</sup> degré, 7<sup>e</sup>');
   assert.match(src, /v > 0 \? 'bon' : v < 0 \? 'faux' : 'neutre'/);
 });
 

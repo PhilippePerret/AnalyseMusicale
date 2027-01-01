@@ -3,7 +3,7 @@
 # Réponses affichées dans un ordre au hasard, suivies de « Vous ne savez pas. » (ajoutée d'office).
 #
 # Chaque question :
-#   question : le texte de la question
+#   question : le texte de la question (HTML accepté : <sup>e</sup>, <i>…</i> ; ^e^ = exposant)
 #   image    : (facultatif) nom d'un fichier du dossier images/ voisin (extrait de partition…), extension facultative
 #   bonne    : la bonne réponse
 #   autres   : les mauvaises réponses
@@ -28,14 +28,21 @@
     - Un La
 
 - question: Quel est l'accord de dominante de Do majeur ?
-  image:
   bonne: Sol – Si – Ré
   autres:
     - Fa – La – Do
     - Mi – Sol# – Si
     - Ré – fa – la
 
-- question: Quel est l'accord de septièmre de dominante de Do majeur ?
+- question: Quel est la nature de cet accord ?
+  image: sol-mineur-sept-quinte-min.png
+  bonne: Demi-diminué
+  autres:
+    - Diminué
+    - Septième diminuée
+    - Septième de dominante
+  
+- question: Quel est l'accord de septième de dominante de Do majeur ?
   bonne: Sol – Si – Ré - Fa
   autres:
     - Sol - Si bémol – Ré – Fa
@@ -43,15 +50,15 @@
     - Mi – Sol# – Si
     - Ré – fa – la
     
-- question: Quelles notes comportent un accord de Si bémol 7^e^ diminuée
+- question: Quelles notes comportent un accord de Si bémol 7<sup>e</sup> diminuée
   bonne: Si bémol – Ré bémol – Fa bémol – La double-bémols
   autres: 
     - Si bémol – Ré bémol – Mi – Sol
     - Si bémol - Do dièse – Mi – Sol
     - Si bémol – Ré bémol – Fa bémol – La double-bémols
 
-- question: La note rouge est-elle ?…
-  image: appoggiature
+- question: Quelle nature a la note Sol ?…
+  image: appoggiature.png
   bonne: une appoggiature
   autres:
     - un retard
@@ -65,7 +72,7 @@
     - non
 
 - question: Comment s'appelle cette cadence ?
-  image: cadence-faureene.png
+  image: cadence-faureenne.png
   bonne: Cadence fauréenne
   autres:
     - Cadence italienne
@@ -95,11 +102,20 @@
     - Une substitution
     - Une diminution
 
-- question: Ces deux notes, par enharmonie produise-t-elle le même son ?
+- question: Que va faire cette mélodie ?
   image: enharmonie-same.png
-  bonne: Oui
+  bonne: Répéter le même son
   autres:
-    - Non
+    - Monter progressivement
+    - Descendre d'un coup
+
+- question: Que va faire cette mélodie ?
+  image: fausse-descente.png
+  bonne: Monter
+  autres:
+    - Descendre
+    - Rester en place
+
 
 - question: Qu'est-ce que la tierce picarde ?
   bonne: La fin majeure d'une pièce en mineur
@@ -144,10 +160,30 @@
     - Le Si bémol
     - Le Si double bémols
 
-- question: En Do dièse mineur, quelle est la nature de cette broderie ?
+- question: En Do dièse mineur, quelle nature a cette broderie ?
   image: broderie-chromatique.png
-  note: Mettre une armure de La et faire Do# Ré Do#
-  bonne: Elle est chromatique
+  bonne: Broderie chromatique
   autres:
-    - Elle est diatonique
-    - Elle est naturelle
+    - Broderie diatonique
+    - Broderie naturelle
+
+- question: Sur quelle basse est posé un accord de dit « quarte et sixte » ?
+  bonne: Sa quinte
+  autres:
+    - Sa fondamentale
+    - Sa tierce
+    - Sa septième 
+    
+- question: Quelle relation entretiennent la tonalité de La Majeur et de Fa dièse mineur ?
+  bonne: Ils sont relatifs
+  autres:
+    - Ils sont proches
+    - Ils sont parents
+    - Ils sont sans relation
+    
+- question: Laquelle de ces tonalités est-elle voisine de Sol mineur ?
+  bonne: Si bémol majeur
+  autres:
+    - Fa majeur
+    - Mi mineur
+    - Mi bémol majeur
