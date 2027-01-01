@@ -71,3 +71,8 @@
   .test-eval .carte { padding: 1.2em 0.9em 1.4em; }
   .test-eval .choix button { flex-basis: calc((100% - 0.6em) / 2); }
 }
+/* « Recommencer tout de suite » : sous « Revenir à l'évaluation », même largeur, sans fond */
+.test-eval .actions:has(#recommencerAussitot) { display: flex; flex-direction: column; align-items: center; gap: 0.8em; }
+.test-eval .actions:has(#recommencerAussitot) > * { min-width: 16em; box-sizing: border-box; text-align: center; }
+.test-eval .actions #recommencerAussitot { font-size: 1.1em; padding: 0.5em 1.6em; line-height: 1.25; border: 1px solid var(--principal); border-radius: 3px; background: #fff; color: var(--principal); cursor: pointer; }
+.test-eval .actions #recommencerAussitot:hover { border-color: var(--survol); color: var(--survol); }
