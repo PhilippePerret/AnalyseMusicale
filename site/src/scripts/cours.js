@@ -58,7 +58,7 @@ const ERREURS = {
   statut: 'Action impossible pour ce cours.',
   recurrence: 'Rendez-vous régulier : fréquence ou date de fin invalide.',
   email: 'Adresse e-mail invalide.',
-  mdp: 'Le mot de passe doit faire au moins 8 caractères.',
+  mdp: 'Merci d’indiquer un mot de passe.',
   jeton: 'Ce lien n’est pas (ou plus) valide.',
   identifiants: 'Adresse ou mot de passe incorrect.',
   non_confirme: 'Adresse pas encore confirmée : cliquez sur le lien du mail reçu.',

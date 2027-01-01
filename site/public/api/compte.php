@@ -34,7 +34,7 @@ if ($action === 'connexion') {
 
 if ($action === 'inscription') {
   if (trim((string) ($e['site_web'] ?? '')) !== '') repondre(['ok' => true, 'attente' => true]);   // piège à robots
-  if (mb_strlen($mdp) < 8) repondre(['ok' => false, 'erreur' => 'mdp'], 422);
+  if ($mdp === '') repondre(['ok' => false, 'erreur' => 'mdp'], 422);
   if (empty($e['cgu'])) repondre(['ok' => false, 'erreur' => 'cgu'], 422);
   // User ajouté par l'administrateur (jamais identifié) : il peut s'inscrire vraiment (issue #45)
   $ajoute = $existant && $existant['source'] === 'main' && !$existant['vu_le'];

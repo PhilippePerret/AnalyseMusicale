@@ -102,7 +102,7 @@ if ($action === 'definir_mdp') {
   $jeton = (string) ($e['jeton'] ?? '');
   $mdp = (string) ($e['mdp'] ?? '');
   if (!preg_match('/^[0-9a-f]{32}$/', $jeton)) erreur('jeton');
-  if (mb_strlen($mdp) < 8) erreur('mdp');
+  if ($mdp === '') erreur('mdp');
   $st = db()->prepare('SELECT * FROM users WHERE jeton = ?');
   $st->execute([$jeton]);
   $u = $st->fetch();

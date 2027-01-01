@@ -15,7 +15,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 const ERREURS_COMPTE = {
   email: 'Adresse e-mail invalide.',
-  mdp: 'Le mot de passe doit faire au moins 8 caractères.',
+  mdp: 'Merci d’indiquer un mot de passe.',
   identifiants: 'Adresse ou mot de passe incorrect.',
   non_confirme: 'Adresse pas encore confirmée : cliquez sur le lien du mail reçu à l’inscription (ou inscrivez-vous de nouveau pour le recevoir encore).',
   existe: 'Cette adresse est déjà inscrite : identifiez-vous.',
