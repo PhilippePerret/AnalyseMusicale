@@ -14,7 +14,7 @@ const RESERVE = 'Ce cours est complet, mais tous ses élèves n’ont pas encore
 let etat = null;
 let vue = localStorage.getItem('cami-groupes-affichage') || 'semaine';   // calendrier d'abord ; liste : option
 let type = localStorage.getItem('cami-groupes-type') || 'A';
-let niveau = null;       // niveau de cours affiché (onglets « Niveau de cours ») : d'abord celui de l'élève, sinon Débutant
+let niveau = null;       // niveau de cours affiché (boutons « Niveau ») : d'abord celui de l'élève, sinon Débutant
 let ref = new Date();
 let bulle = null;        // { id, etape: info | confirmer | fait | quitter } ou { nouveau: 'AAAA-MM-JJ HH:MM' }
 let enAttente = [];      // œuvres choisies avant de rejoindre (ou de créer) le cours : [{compositeur, oeuvre, mouvement, reference}]
@@ -141,8 +141,9 @@ function rendreTout() {
   $('legende').innerHTML = vue === 'liste' ? '' : vue === 'semaine'
     ? 'Cliquez sur un cours pour le rejoindre. Cliquez sur un créneau libre pour inaugurer un cours.'
     : 'Cliquez sur un cours pour le rejoindre. Cliquez sur un jour pour voir sa semaine.';
-  // Aucun cours à rejoindre (tarif et niveau choisis) : invitation à en créer un
-  $('premier').hidden = vue === 'liste' || duType().some((g) => ['opened', 'preset'].includes(g.statut));
+  // Zone des messages (confirmations, demandes…) ; aucun cours à rejoindre (effectif et niveau choisis) : invitation, centrée
+  const aucun = vue !== 'liste' && !duType().some((g) => ['opened', 'preset'].includes(g.statut));
+  afficherMessage(aucun ? 'Soyez le premier à inaugurer un cours !' : '', true);
   rendreMonNiveau();
 }
 
@@ -185,9 +186,20 @@ function rendreMonNiveau() {
     : '<a href="#" data-definir-niveau>Définissez votre niveau</a>';
 }
 
+// Zone des messages (toujours présente : la page ne bouge pas). centre : message centré
+function afficherMessage(html, centre = false) {
+  const z = $('messages');
+  z.innerHTML = html;
+  z.classList.toggle('vide', !html);
+  z.classList.toggle('centre', !!html && centre);
+}
+
+// Effectif d'un type : « 3 », « 6+ » (effectif minimal, « + » si le maximum est plus grand)
+const effectif = (x) => `${x.min}${x.max > x.min ? '+' : ''}`;
+
 function rendreOnglets() {
-  $('onglets').innerHTML = '<span class="tarifs">' + etat.types.map((x) => `<button type="button" class="onglet${x.type === type ? ' actif' : ''}" data-type="${x.type}">Cours à ${euros(x.tarif)}</button>`).join('') + '</span>'
-    + `<span class="niveaux"><span class="libelle">Niveau de cours</span>${Object.entries(etat.niveaux).map(([n, nom]) => `<button type="button" class="onglet${n === niveau ? ' actif' : ''}" data-niveau="${n}">${nom}</button>`).join('')}</span>`;
+  $('onglets').innerHTML = '<span class="tarifs"><span class="libelle">Effectif</span>' + etat.types.map((x) => `<button type="button" class="onglet${x.type === type ? ' actif' : ''}" data-type="${x.type}" title="Tarif : ${euros(x.tarif)} / heure">Cours à ${effectif(x)}</button>`).join('') + '</span>'
+    + `<span class="niveaux"><span class="libelle">Niveau</span>${Object.entries(etat.niveaux).map(([n, nom]) => `<button type="button" class="onglet${n === niveau ? ' actif' : ''}" data-niveau="${n}">${nom}</button>`).join('')}</span>`;
 }
 
 // --- Liste ---
@@ -248,8 +260,14 @@ function rendreSemaine() {
     return `<div class="col-jour${k < auj ? ' passe' : ''}" data-k="${k}">${zones}${occ}${blocs}${nouveau}${laBulle}</div>`;
   }).join('');
   $('cal').innerHTML = `<div class="semaine" style="--h0:${h0};--h1:${h1};--hh:${HAUTEUR_HEURE}rem">
-    <div class="entetes"><div></div>${entetes}</div>
+    <div class="entetes"><div class="mois-coin">${moisDeLaSemaine(jours)}</div>${entetes}</div>
     <div class="corps"><div class="heures">${heures}</div>${colonnes}</div></div>`;
+}
+
+// Mois de la semaine affichée (coin haut gauche) : « janv. », ou « déc. / janv. » à cheval sur deux mois
+function moisDeLaSemaine(jours) {
+  const a = jours[0].getMonth(), b = jours[6].getMonth();
+  return a === b ? MOIS_COURTS[a] : `${MOIS_COURTS[a]}<br>${MOIS_COURTS[b]}`;
 }
 
 // --- Mois ---
