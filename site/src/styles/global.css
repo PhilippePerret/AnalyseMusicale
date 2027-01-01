@@ -83,7 +83,7 @@ header.site .logo {
   gap: 0;
 }
 header.site .logo .marque { display: inline-flex; align-items: center; gap: 0.4em; }
-header.site .logo .accueil { font-size: 0.55em; letter-spacing: 0.15em; color: var(--gris-logo); padding-left: 0.3em; }
+header.site .logo .accueil { font-size: 0.55em; letter-spacing: 0.15em; color: var(--gris-logo); padding: 0 0 0 0.3em; }
 header.site .logo:hover .accueil { color: var(--survol); }
 header.site .logo img { width: 80px; }
 header.site .logo .marque span {
@@ -118,6 +118,7 @@ h1.titre-page {
   line-height: 1.15;
   margin-bottom: 0;
 }
+h1.row.titre-page { margin-top: 0.3em; }
 
 /* Bande grise d'introduction */
 .bande-grise {
