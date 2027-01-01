@@ -10,6 +10,15 @@
 .groupes-page .onglets-types .onglet.actif { background: var(--principal); border-color: var(--principal); color: #fff; }
 .groupes-page .onglets-types .onglet:not(.actif):hover { color: var(--survol); }
 .groupes-page .onglets-types .libelle { margin-right: 0.6em; font-size: 0.9em; color: var(--principal); white-space: nowrap; }
+/* Effectif : tarif en petit sous chaque bouton (bande alignée sur le haut des boutons) */
+.groupes-page .onglets-types { align-items: flex-start; }
+.groupes-page .onglets-types .tarifs, .groupes-page .onglets-types .niveaux { align-items: flex-start; }
+.groupes-page .onglets-types .libelle { line-height: 1.5; padding-top: 0.25em; }
+.groupes-page .onglets-types .effectif { display: inline-flex; flex-direction: column; }
+.groupes-page .onglets-types .libelle + .effectif .onglet { border-left: 1px solid #aaa; border-radius: 3px 0 0 3px; }
+.groupes-page .onglets-types .effectif:last-child .onglet { border-radius: 0 3px 3px 0; }
+.groupes-page .onglets-types .effectif .onglet.actif { border-color: var(--principal); }
+.groupes-page .onglets-types .tarif { margin-top: 0.25em; font-size: 0.75em; color: #777; text-align: center; }
 .groupes-page .bulle label.niveau-user { display: flex; gap: 0.6em; align-items: center; white-space: nowrap; }
 .groupes-page .bulle label.niveau-user select { font: inherit; padding: 0.1em 0.3em; border: 1px solid #aaa; border-radius: 3px; }
 /* Liste */

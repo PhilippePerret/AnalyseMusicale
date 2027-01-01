@@ -231,7 +231,7 @@ function afficherMessage(html, centre = false) {
 const effectif = (x) => `${x.min}${x.max > x.min ? '+' : ''}`;
 
 function rendreOnglets() {
-  $('onglets').innerHTML = '<span class="tarifs"><span class="libelle">Effectif</span>' + etat.types.map((x) => `<button type="button" class="onglet${x.type === type ? ' actif' : ''}" data-type="${x.type}" title="Tarif : ${euros(x.tarif)} / heure">Cours à ${effectif(x)}</button>`).join('') + '</span>'
+  $('onglets').innerHTML = '<span class="tarifs"><span class="libelle">Effectif</span>' + etat.types.map((x) => `<span class="effectif"><button type="button" class="onglet${x.type === type ? ' actif' : ''}" data-type="${x.type}">Cours à ${effectif(x)}</button><small class="tarif">${euros(x.tarif)} / h</small></span>`).join('') + '</span>'
     + `<span class="niveaux"><span class="libelle">Niveau</span>${Object.entries(etat.niveaux).map(([n, nom]) => `<button type="button" class="onglet${n === niveau ? ' actif' : ''}" data-niveau="${n}">${nom}</button>`).join('')}</span>`;
 }
 
