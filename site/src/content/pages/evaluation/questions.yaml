@@ -4,11 +4,11 @@
 #
 # Chaque question :
 #   question : le texte de la question
-#   image    : (facultatif) nom d'un fichier du dossier images/ voisin (extrait de partition…)
+#   image    : (facultatif) nom d'un fichier du dossier images/ voisin (extrait de partition…), extension facultative
 #   bonne    : la bonne réponse
 #   autres   : les mauvaises réponses
 
-- question: Combien de dièses porte l'armure de ré majeur ?
+- question: Combien de dièses porte l'armure de Si mineur ?
   bonne: Deux
   autres:
     - Un
@@ -17,8 +17,37 @@
 
 - question: Quel est l'accord de dominante de do majeur ?
   image:
-  bonne: Sol – si – ré
+  bonne: Sol – Si – Ré
   autres:
-    - Fa – la – do
-    - Mi – sol – si
+    - Fa – La – Do
+    - Mi – Sol# – Si
     - Ré – fa – la
+    
+- question: La note rouge est-elle ?…
+  image: appoggiature
+  bonne: une appoggiature
+  autres:
+    - un retard
+    - une échappée
+    - une appoggiature chromatique
+
+- question: Cet accord est-il dans son état fondamental ?
+  image: sixte-augmentee.png
+  bonne: oui
+  autres:
+    - non
+
+- question: Comment s'appelle cette cadence ?
+  image: cadence-faureene.png
+  bonne: Cadence fauréenne
+  autres:
+    - Cadence italienne
+    - Cadence viennoise
+    - Cadence imparfaite
+    
+- question: Quel est cet accord ?
+  image: sixte-augmentee.png
+  bonne: Accord de sixte augmentée
+  autres:
+    - Accord de quinte augmentée
+    - Accord de septième diminuée
