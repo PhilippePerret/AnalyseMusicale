@@ -172,7 +172,7 @@ function rendrePanier() {
 }
 
 function rendreOnglets() {
-  $('onglets').innerHTML = etat.types.map((x) => `<button type="button" class="onglet${x.type === type ? ' actif' : ''}" data-type="${x.type}">Cours à ${euros(x.tarif)}</button>`).join('')
+  $('onglets').innerHTML = '<span class="tarifs">' + etat.types.map((x) => `<button type="button" class="onglet${x.type === type ? ' actif' : ''}" data-type="${x.type}">Cours à ${euros(x.tarif)}</button>`).join('') + '</span>'
     + `<span class="niveaux"><span class="libelle">Niveau de cours</span>${Object.entries(etat.niveaux).map(([n, nom]) => `<button type="button" class="onglet${n === niveau ? ' actif' : ''}" data-niveau="${n}">${nom}</button>`).join('')}</span>`;
 }
 

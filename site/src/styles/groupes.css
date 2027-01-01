@@ -1,10 +1,15 @@
 /* Cours en groupe (/cours/groupes/) — couleurs : 1) on peut rejoindre (vert fort) ; 2) liste de réserve ; 3) le reste, discret */
 .groupes-page { --g-fort: #3f8f4f; --g-moyen: #b9dcc0; --g-texte: #2a6a37; --discret: #f0f2f4; --discret-texte: #8a96a0; }
-.groupes-page .onglets-types { display: flex; gap: 3px; border-bottom: 2px solid var(--principal); margin-bottom: 0.7em; }
-.groupes-page .onglets-types .onglet { font: inherit; padding: 0.3em 0.6em; white-space: nowrap; border: 1px solid #bbb; border-bottom: none; border-radius: 4px 4px 0 0; background: var(--fond); color: var(--texte); cursor: pointer; }
+/* Tarifs et niveaux : boutons poussoirs exclusifs (comme Liste | Semaine | Mois) */
+.groupes-page .onglets-types { display: flex; align-items: center; gap: 1em; margin-bottom: 0.7em; }
+.groupes-page .onglets-types .tarifs, .groupes-page .onglets-types .niveaux { display: inline-flex; align-items: center; }
+.groupes-page .onglets-types .niveaux { margin-left: auto; }
+.groupes-page .onglets-types .onglet { font: inherit; padding: 0.15em 0.8em; white-space: nowrap; border: 1px solid #aaa; border-left: none; background: var(--fond); color: var(--texte); cursor: pointer; }
+.groupes-page .onglets-types .libelle + .onglet, .groupes-page .onglets-types .tarifs .onglet:first-child { border-left: 1px solid #aaa; border-radius: 3px 0 0 3px; }
+.groupes-page .onglets-types .onglet:last-child { border-radius: 0 3px 3px 0; }
 .groupes-page .onglets-types .onglet.actif { background: var(--principal); border-color: var(--principal); color: #fff; }
-.groupes-page .onglets-types .niveaux { margin-left: auto; display: flex; gap: 3px; align-items: flex-end; }
-.groupes-page .onglets-types .niveaux .libelle { align-self: center; margin-right: 0.6em; font-size: 0.9em; color: var(--principal); white-space: nowrap; }
+.groupes-page .onglets-types .onglet:not(.actif):hover { color: var(--survol); }
+.groupes-page .onglets-types .niveaux .libelle { margin-right: 0.6em; font-size: 0.9em; color: var(--principal); white-space: nowrap; }
 .groupes-page .bulle label.niveau-user { display: flex; gap: 0.6em; align-items: center; white-space: nowrap; }
 .groupes-page .bulle label.niveau-user select { font: inherit; padding: 0.1em 0.3em; border: 1px solid #aaa; border-radius: 3px; }
 /* Liste */
