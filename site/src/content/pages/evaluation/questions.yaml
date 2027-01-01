@@ -51,11 +51,11 @@
     - Ré – fa – la
     
 - question: Quelles notes comportent un accord de Si bémol 7<sup>e</sup> diminuée
-  bonne: Si bémol – Ré bémol – Fa bémol – La double-bémols
+  bonne: Si bémol – Ré bémol – Fa bémol – La double bémol
   autres: 
     - Si bémol – Ré bémol – Mi – Sol
     - Si bémol - Do dièse – Mi – Sol
-    - Si bémol – Ré bémol – Fa bémol – La double-bémols
+    - Si bémol – Ré bémol – Mi – La double bémol
 
 - question: Quelle nature a la note Sol ?…
   image: appoggiature.png
@@ -132,7 +132,7 @@
     - Une noire
     - Une croche
   
-- question: Combien de temps possède cette mesure ?
+- question: Combien de temps possède cette métrique ?
   image: metrique-neuf-huit.png
   bonne: 3
   autres:

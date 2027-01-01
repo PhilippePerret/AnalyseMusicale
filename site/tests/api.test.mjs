@@ -1350,3 +1350,22 @@ test('cours en groupe : niveau de l’élève obligatoire pour rejoindre ou cré
   assert.equal(apres.niveau, 'debutant');
   assert.equal(apres.groupes.find((g) => g.id === r.id).niveau, 'avance');
 });
+
+test('évaluation du niveau : résultats enregistrés sur le compte du visiteur identifié, le plus récent gardé', { skip }, async () => {
+  const c = client();
+  const r0 = await c.post('evaluation.php', { resultats: { lecture: { niveau: 'avance', le: '2027-01-01T10:00:00.000Z' } } });
+  assert.equal(r0.status, 401);
+  await inscrireEtConfirmer(c, 'evalue@example.com');
+  const r1 = await c.post('evaluation.php', { resultats: {
+    lecture: { niveau: 'intermediaire', secondes: 88.5, points: 15, le: '2027-01-01T10:00:00.000Z' },
+    theorie: { niveau: 'inconnu', points: 3, le: '2027-01-01T10:00:00.000Z' },
+  } });
+  assert.equal(r1.ok, true);
+  assert.deepEqual(r1.evaluation, { lecture: { niveau: 'intermediaire', le: '2027-01-01T10:00:00.000Z', secondes: 88.5, points: 15 } });
+  const r2 = await c.post('evaluation.php', { resultats: {
+    lecture: { niveau: 'debutant', le: '2026-12-31T10:00:00.000Z' },
+    theorie: { niveau: 'padawan', points: 4, sur: 20, le: '2027-01-01T11:00:00.000Z' },
+  } });
+  assert.equal(r2.evaluation.lecture.niveau, 'intermediaire');
+  assert.deepEqual(r2.evaluation.theorie, { niveau: 'padawan', le: '2027-01-01T11:00:00.000Z', points: 4, sur: 20 });
+});
