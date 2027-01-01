@@ -43,7 +43,8 @@ if (Object.values(reglages.seuils).some(Number.isNaN) || Number.isNaN(reglages.a
       <div id="victoire" hidden>
         <p class="res" id="temps"></p>
         <div class="bande" id="bande"></div>
-        <p class="actions"><a class="bouton plein" id="revenir" href="/evaluation/" set:html={await T.ligne('revenir')}></a></p>
+        <p class="actions"><a class="bouton plein" id="revenir" href="/evaluation/" set:html={await T.ligne('revenir')}></a>
+          <button type="button" class="bouton" id="recommencerAussitot" set:html={await T.ligne('recommencer-aussitot')}></button></p>
       </div>
       <!-- F1 : échec -->
       <div id="echec" hidden>

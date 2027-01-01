@@ -87,3 +87,4 @@ $('commencer').addEventListener('click', decompte);
 // Site local (essais automatiques) : bonne réponse de la note affichée
 if (import.meta.env.DEV) window.camiBonneReponse = () => bonne;
 $('recommencer').addEventListener('click', decompte);
+$('recommencerAussitot').addEventListener('click', decompte);

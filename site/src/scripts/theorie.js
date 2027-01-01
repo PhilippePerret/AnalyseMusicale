@@ -20,7 +20,7 @@ export function niveauTheorie(points, seuils) {
 // Note sur 20, arrondie (jamais négative), d'après les points et le nombre de questions du quiz
 export const noteSur20 = (points, nb) => Math.max(0, Math.round((points * SUR) / nb));
 
-const questions = melange(JSON.parse($('test').dataset.stock)).slice(0, NB_QUESTIONS);
+let questions = melange(JSON.parse($('test').dataset.stock)).slice(0, NB_QUESTIONS);
 let i = -1, points = 0, minuteur = null;
 $('revenir').href = lienEvaluation();
 
@@ -85,3 +85,10 @@ function fin() {
 }
 
 $('commencer').addEventListener('click', commencer);
+// « Recommencer tout de suite » : nouveau tirage de questions, quiz repris aussitôt
+$('recommencerAussitot').addEventListener('click', () => {
+  questions = melange(JSON.parse($('test').dataset.stock)).slice(0, NB_QUESTIONS);
+  i = -1; points = 0;
+  $('victoire').hidden = true;
+  commencer();
+});

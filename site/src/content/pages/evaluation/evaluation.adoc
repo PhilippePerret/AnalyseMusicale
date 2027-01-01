@@ -52,6 +52,9 @@ Recommencer le test de lecture
 [#revenir]
 Revenir à l’évaluation
 
+[#recommencer-aussitot]
+Recommencer tout de suite
+
 // --- Quiz des connaissances théoriques (/evaluation/theorie/) ---
 
 [#theorie-titre]
