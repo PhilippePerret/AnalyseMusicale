@@ -24,6 +24,9 @@ let bulle = null;        // { id, etape: info | confirmer | fait | quitter } ou 
 let enAttente = [];      // œuvres choisies avant de rejoindre (ou de créer) le cours : [{compositeur, oeuvre, mouvement, reference}]
 let message = '';
 let bienvenue = false;   // inscription confirmée (retour du lien du mail) : message jusqu'au premier clic
+// Évaluation du niveau (partie à part) : ouverte aussitôt choisie, retour ici ensuite
+const EVALUATION = '/cours/evaluation/?retour=' + encodeURIComponent('/cours/groupes/');
+const OPTION_EVALUATION = '<option value="evaluation">Passer l’évaluation</option>';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -212,7 +215,7 @@ function rendreMonNiveau() {
   el.hidden = !connecte() || !!etat.niveau;
   if (el.hidden) return;
   el.innerHTML = choixNiveau
-    ? `<select id="niveauChoisi">${Object.entries(etat.niveaux).map(([n, nom]) => `<option value="${n}"${n === niveau ? ' selected' : ''}>${nom}</option>`).join('')}</select> <button type="button" class="bouton" data-niveau-ok>Enregistrer</button>`
+    ? `<select id="niveauChoisi">${Object.entries(etat.niveaux).map(([n, nom]) => `<option value="${n}"${n === niveau ? ' selected' : ''}>${nom}</option>`).join('')}${OPTION_EVALUATION}</select> <button type="button" class="bouton" data-niveau-ok>Enregistrer</button>`
     : '<a href="#" data-definir-niveau>Définissez votre niveau</a>';
 }
 
@@ -415,7 +418,7 @@ async function envoyerAttente(id) {
 // Élève sans niveau : menu « Votre niveau » dans la bulle (niveau de l'onglet proposé)
 function ligneNiveau() {
   if (!connecte() || etat.niveau) return '';
-  return `<label class="niveau-user">Votre niveau <select name="niveau_user">${Object.entries(etat.niveaux).map(([n, nom]) => `<option value="${n}"${n === niveau ? ' selected' : ''}>${nom}</option>`).join('')}</select></label>`;
+  return `<label class="niveau-user">Votre niveau <select name="niveau_user">${Object.entries(etat.niveaux).map(([n, nom]) => `<option value="${n}"${n === niveau ? ' selected' : ''}>${nom}</option>`).join('')}${OPTION_EVALUATION}</select></label>`;
 }
 function niveauUser() {
   const v = document.querySelector('.bulle select[name=niveau_user]')?.value;
@@ -564,6 +567,9 @@ async function copier(bouton) {
   setTimeout(() => { bouton.classList.remove('fait'); bouton.textContent = avant; }, 1500);
 }
 
+document.querySelector('.groupes-page').addEventListener('change', (e) => {
+  if (e.target.matches('#niveauChoisi, select[name=niveau_user]') && e.target.value === 'evaluation') location.href = EVALUATION;
+});
 document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   if (bienvenue) { bienvenue = false; rendreTout(); }
   const b = e.target.closest('button, a');

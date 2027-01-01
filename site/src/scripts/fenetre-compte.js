@@ -86,7 +86,9 @@ async function sInscrire(form) {
   messageFenetre(form, `Un mail vient de vous être envoyé à <strong>${esc(f.email)}</strong>. Cliquez sur le lien qu’il contient pour confirmer votre inscription${opts.suffixeMail?.() || ''}.`, true);
   bouton.hidden = true;   // inscription envoyée : plus de bouton
   // Page où revenir après le clic sur le lien de confirmation (ouvert depuis le mail)
-  try { if (opts.retour) localStorage.setItem('cami-retour', opts.retour); } catch {}
+  // « Passer l'évaluation » : évaluation du niveau juste après la confirmation, puis retour à la page d'origine
+  const apres = f.niveau === 'evaluation' ? '/cours/evaluation/?retour=' + encodeURIComponent(opts.retour || location.pathname) : opts.retour;
+  try { if (apres) localStorage.setItem('cami-retour', apres); } catch {}
 }
 
 export function initFenetreCompte(options = {}) {
