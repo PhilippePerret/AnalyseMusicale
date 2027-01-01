@@ -248,6 +248,7 @@ On ne peut pas réunir dans un même cours des élèves de niveaux trop différe
 * Visiteur sans niveau connu : onglet « Débutant » ouvert.
 * Inscription au site depuis les cours : question du niveau ajoutée au formulaire (seulement quand le visiteur vient des cours), avec le moyen de le tester ; le test se fait juste après l'inscription.
 * Élève déjà inscrit sans niveau : on lui demande son niveau, avec la même procédure de test.
+* Niveau testé différent du niveau indiqué : la divergence est signalée à l'élève (dans les deux sens, même s'il choisit un niveau inférieur) ; il choisit librement, à ses risques et périls. Choisir un niveau inférieur pour être plus à l'aise est son droit.
 
 [[evaluation-niveau]]
 ==== Évaluation du niveau ====
