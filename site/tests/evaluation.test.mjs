@@ -90,9 +90,12 @@ test('test de lecture : cinq réponses distinctes dont la bonne, notes tirées d
 test('test de lecture : durée en toutes lettres, niveau selon le temps', async () => {
   const P = await import('../src/scripts/portee.js');
   assert.equal(P.duree(41), '41 secondes');
-  assert.equal(P.duree(152), '2 minutes et 32 secondes');
+  assert.equal(P.duree(52.06), '52,06 secondes');
+  assert.equal(P.duree(52.999), '52,99 secondes');   // jamais arrondi
+  assert.equal(P.duree(152.4), '2 minutes et 32,40 secondes');
   assert.equal(P.duree(180), '3 minutes');
   assert.equal(P.duree(61), '1 minute et 1 seconde');
+  assert.equal(P.duree(1.5), '1,50 seconde');
   const S = { avance: 45, intermediaire: 75, debutant: 120 };
   assert.equal(P.niveauLecture(40, S), 'avance');
   assert.equal(P.niveauLecture(60, S), 'intermediaire');

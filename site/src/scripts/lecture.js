@@ -73,7 +73,7 @@ $('choix').addEventListener('click', (e) => {
 function fin() {
   const t = cumul;
   const niveau = niveauLecture(t, R.seuils);
-  enregistrerResultat('lecture', { niveau, secondes: Math.round(t * 10) / 10, points });
+  enregistrerResultat('lecture', { niveau, secondes: t, points });
   $('avancee').style.width = '100%';
   $('temps').textContent = `${R.resultat} ${duree(t)}`;
   $('bande').textContent = `${R.votreNiveau} ${NOMS_NIVEAUX[niveau]}`;

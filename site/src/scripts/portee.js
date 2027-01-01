@@ -90,13 +90,16 @@ export function svgPortee(n, { s = 18, w = 300, couleur = '#222' } = {}) {
   return `<svg class="portee" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Portée">${el}</svg>`;
 }
 
-// Durée en toutes lettres : « 41 secondes », « 2 minutes et 32 secondes », « 3 minutes »
+// Durée en toutes lettres, au centième de seconde, sans arrondi : « 41,27 secondes », « 2 minutes et 32,05 secondes »,
+// « 3 minutes » (secondes nulles)
 export function duree(secondes) {
-  const t = Math.round(secondes);
-  const m = Math.floor(t / 60), sec = t % 60;
+  const c = Math.floor(secondes * 100 + 1e-6);   // centièmes, tronqués
+  const m = Math.floor(c / 6000), reste = c % 6000;
+  const sec = reste % 100 ? `${Math.floor(reste / 100)},${String(reste % 100).padStart(2, '0')}` : String(reste / 100);
+  const motSec = reste >= 200 ? 'secondes' : 'seconde';
   const mots = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
-  if (!m) return mots(sec, 'seconde');
-  return sec ? `${mots(m, 'minute')} et ${mots(sec, 'seconde')}` : mots(m, 'minute');
+  if (!m) return `${sec} ${motSec}`;
+  return reste ? `${mots(m, 'minute')} et ${sec} ${motSec}` : mots(m, 'minute');
 }
 
 // Niveau selon le temps (seuils en secondes : { avance, intermediaire, debutant }) ; au-delà : padawan
