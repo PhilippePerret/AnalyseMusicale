@@ -6,9 +6,8 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/admin.css';
 import { LIENS_ADMIN } from '../../lib/site';
 ---
-<Base title="Annonces Facebook" indexer={false} liensAdmin={LIENS_ADMIN.filter(([href]) => href !== '/admin/annonces/')}>
+<Base title="Annonces Facebook" heading="Annonces Facebook" indexer={false} liensAdmin={LIENS_ADMIN.filter(([href]) => href !== '/admin/annonces/')}>
   <div class="row admin annonces-fb">
-    <h1 class="titre-page">Annonces Facebook</h1>
 
     <p class="acces" id="acces" hidden>Page réservée à l’administrateur : <a href="/jeudis-analyse/?compte=connexion&retour=/admin/annonces/">s’identifier</a>.</p>
 

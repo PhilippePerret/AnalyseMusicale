@@ -28,9 +28,8 @@ const pagesSite = [...pagesAstro, ...pagesContenu]
   .map((p) => ({ url: SITE + p.chemin, titre: p.titre ?? p.chemin }))
   .sort((x, y) => x.titre.localeCompare(y.titre, 'fr'));
 ---
-<Base title="Adresses" indexer={false} liensAdmin={LIENS_ADMIN.filter(([href]) => href !== '/admin/')}>
+<Base title="Adresses" heading="Adresses" indexer={false} liensAdmin={LIENS_ADMIN.filter(([href]) => href !== '/admin/')}>
   <div class="row admin">
-    <h1 class="titre-page">Adresses</h1>
 
     <p class="acces" id="acces" hidden>Page réservée à l’administrateur : <a href="/jeudis-analyse/?compte=connexion&retour=/admin/">s’identifier</a>.</p>
 
