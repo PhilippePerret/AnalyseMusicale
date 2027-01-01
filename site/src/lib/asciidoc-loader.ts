@@ -14,8 +14,8 @@ export function asciidocLoader({ base }: { base: string }): Loader {
     load: async (context: LoaderContext) => {
       const root = fileURLToPath(context.config.root);
       const dir = resolve(root, base);
-      // Identifiant = chemin relatif sans extension : jeudis-analyse/detail.adoc → jeudis-analyse/detail ; cours/index.adoc → cours
-      const idDe = (path: string) => relative(dir, path).replace(/\.adoc$/, '').split(sep).join('/').replace(/\/index$/, '');
+      // Identifiant = chemin relatif sans extension : jeudis-analyse/detail.adoc → jeudis-analyse/detail ; cours/cours.adoc → cours (fichier du nom de son dossier = page du dossier)
+      const idDe = (path: string) => relative(dir, path).replace(/\.adoc$/, '').split(sep).join('/').replace(/(^|\/)([^/]+)\/\2$/, '$1$2');
 
       const loadFile = async (path: string) => {
         const id = idDe(path);

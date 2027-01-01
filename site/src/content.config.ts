@@ -4,7 +4,7 @@ import { asciidocLoader } from './lib/asciidoc-loader';
 
 // Pages de texte rédigées en AsciiDoc (src/content/pages/*.adoc).
 // Le chemin du fichier donne l'adresse : pedagogue.adoc → /pedagogue/,
-// jeudis-analyse/detail.adoc → /jeudis-analyse/detail/, cours/index.adoc → /cours/
+// jeudis-analyse/detail.adoc → /jeudis-analyse/detail/, cours/cours.adoc → /cours/
 const pages = defineCollection({
   loader: asciidocLoader({ base: 'src/content/pages' }),
   schema: z.object({
