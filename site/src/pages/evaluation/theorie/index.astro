@@ -37,6 +37,25 @@ const stock = (Array.isArray(brut) ? brut : [])
   .filter((q) => q && q.question && q.bonne)
   .map(async (q) => ({ question: String(q.question), image: q.image ? await imageDe(String(q.image)) : null, bonne: String(q.bonne), autres: (q.autres || []).map(String) }));
 const stockPret = await Promise.all(stock);
+// Verrou (site local) : incohérences du stock signalées en tête de page — question ou bonne réponse manquante,
+// bonne réponse aussi parmi les mauvaises, réponse en double, question en double, image absente
+const norm = (t) => String(t ?? '').replace(/<[^>]+>|\^/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const problemes = erreurYaml ? [erreurYaml] : [];
+const vues = new Map();
+(Array.isArray(brut) ? brut : []).forEach((q, k) => {
+  const ref = `Question ${k + 1}${q?.question ? ` (« ${String(q.question).slice(0, 50)} »)` : ''}`;
+  if (!q || !q.question) return problemes.push(`${ref} : texte de la question manquant`);
+  if (!q.bonne) problemes.push(`${ref} : bonne réponse manquante`);
+  const autres = (q.autres || []).map(norm);
+  if (q.bonne && autres.includes(norm(q.bonne))) problemes.push(`${ref} : la bonne réponse « ${q.bonne} » figure aussi parmi les mauvaises`);
+  const doubles = autres.filter((a, i) => autres.indexOf(a) !== i);
+  if (doubles.length) problemes.push(`${ref} : mauvaise réponse en double (« ${[...new Set(doubles)].join(' », « ')} »)`);
+  if (!autres.length) problemes.push(`${ref} : aucune mauvaise réponse`);
+  if (q.image && !Object.keys(images).some((f) => sansExt(f.split('/').pop()) === sansExt(String(q.image)))) problemes.push(`${ref} : image « ${q.image} » absente du dossier images/`);
+  const n = norm(q.question) + '|' + sansExt(String(q.image ?? ''));
+  if (vues.has(n)) problemes.push(`${ref} : même question que la question ${vues.get(n)}`); else vues.set(n, k + 1);
+});
+if (problemes.length) console.warn(`[évaluation] questions.yaml :\n  ${problemes.join('\n  ')}`);
 const reglages = {
   seuils: { avance: Number(T.attr('theorie-avance')), intermediaire: Number(T.attr('theorie-intermediaire')), debutant: Number(T.attr('theorie-debutant')) },
   question: await T.ligneBrute('theorie-question'),
@@ -52,7 +71,9 @@ const titre = await T.ligneBrute('theorie-titre');
   <div class="row test-eval quiz-page" id="test" data-reglages={JSON.stringify(reglages)} data-stock={JSON.stringify(stockPret)}>
     <div class="carte">
       <div id="depart">
-        {erreurYaml && import.meta.env.DEV && <p class="res erreur">{erreurYaml}</p>}
+        {problemes.length > 0 && import.meta.env.DEV && (
+          <div class="verrou"><p>questions.yaml :</p><ul>{problemes.map((p) => <li>{p}</li>)}</ul></div>
+        )}
         <p class="consigne" set:html={await T.ligne('theorie-consigne')}></p>
         <p class="actions"><button type="button" class="bouton plein" id="commencer" set:html={await T.ligne('theorie-commencer')}></button></p>
       </div>

@@ -48,6 +48,13 @@ test('évaluation : stock des questions (YAML) dans le dossier des textes, lisib
   const questions = parse(readFileSync(chemin, 'utf-8'));
   assert.ok(Array.isArray(questions) && questions.length > 0);
   assert.ok(questions.some((q) => q && q.question && q.bonne));
+  // Verrou : aucune contradiction (bonne réponse aussi parmi les mauvaises, réponse en double)
+  const norm = (t) => String(t ?? '').replace(/<[^>]+>|\^/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  for (const q of questions.filter((x) => x && x.question)) {
+    const autres = (q.autres || []).map(norm);
+    assert.ok(!autres.includes(norm(q.bonne)), `bonne réponse aussi parmi les mauvaises : ${q.question}`);
+    assert.equal(new Set(autres).size, autres.length, `mauvaise réponse en double : ${q.question}`);
+  }
 });
 
 test('niveau : choix « Passer l’évaluation » dans les menus, menant à /evaluation/', () => {
