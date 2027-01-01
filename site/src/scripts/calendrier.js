@@ -4,6 +4,8 @@
 // avec &retour=/chemin/ : page où revenir une fois identifié (ou inscription confirmée).
 // Actions : /api/compte.php, /api/presence.php, /api/seance.php (administrateur).
 
+import { initFenetreCompte, ouvrirCompte } from './fenetre-compte.js';
+
 const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const OEIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const DEFAUT = { compositeur: '', oeuvre: '', analyste: 'Ph. Perret', debut: '19:00', fin: '22:00', youtube: '', partition: '', vignette: '', diffusion: 'youtube' };
@@ -267,58 +269,9 @@ async function supprimer(k) {
 // --- Présence / identification ---
 
 async function jeSeraiPresent(k) {
-  if (!etat.user) { enAttente = k; ouvrir('connexion'); return; }
+  if (!etat.user) { enAttente = k; ouvrirCompte('connexion'); return; }
   await api('presence.php', { jour: k, present: true });
   await charger();
-}
-
-function ouvrir(quoi) {
-  $('fConnexion').hidden = quoi !== 'connexion';
-  $('fInscription').hidden = quoi !== 'inscription';
-  document.querySelectorAll('.fenetre .message').forEach((m) => { m.hidden = true; });
-  $('voile').classList.add('ouvert');
-}
-function fermer() { $('voile').classList.remove('ouvert'); enAttente = null; }
-
-function messageFenetre(form, texte, ok = false) {
-  const m = form.querySelector('.message');
-  m.innerHTML = texte;
-  m.classList.toggle('ok', ok);
-  m.hidden = false;
-}
-
-const ERREURS_COMPTE = {
-  email: 'Adresse e-mail invalide.',
-  mdp: 'Le mot de passe doit faire au moins 8 caractères.',
-  identifiants: 'Adresse ou mot de passe incorrect.',
-  non_confirme: 'Adresse pas encore confirmée : cliquez sur le lien du mail reçu à l’inscription (ou inscrivez-vous de nouveau pour le recevoir encore).',
-  existe: 'Cette adresse est déjà inscrite : identifiez-vous.',
-  genre: 'Merci d’indiquer en tant que qui le site doit s’adresser à vous.',
-  cgu: 'L’acceptation des conditions générales d’utilisation est nécessaire.',
-};
-
-async function seConnecter(form) {
-  const f = Object.fromEntries(new FormData(form));
-  const r = await api('compte.php', { action: 'connexion', email: f.email, mdp: f.mdp, jour: enAttente });
-  if (!r.ok) return messageFenetre(form, ERREURS_COMPTE[r.erreur] || 'Identification impossible.');
-  if (retour) { location.href = retour; return; }
-  if (enAttente) choisi = enAttente;
-  fermer();
-  await charger();
-}
-
-async function sInscrire(form) {
-  const f = Object.fromEntries(new FormData(form));
-  const r = await api('compte.php', {
-    action: 'inscription', email: f.email, mdp: f.mdp, pseudo: f.pseudo, genre: f.genre,
-    avertir: !!f.avertir, auditeur: !!f.auditeur, cgu: !!f.cgu, niveau: f.niveau || '', site_web: f.site_web, jour: enAttente,
-  });
-  if (!r.ok) return messageFenetre(form, ERREURS_COMPTE[r.erreur] || 'Inscription impossible.');
-  const presence = enAttente ? ` et votre présence au ${dateLongue(enAttente).toLowerCase()}` : '';
-  messageFenetre(form, `Un mail vient de vous être envoyé à <strong>${esc(f.email)}</strong>. Cliquez sur le lien qu’il contient pour confirmer votre inscription${presence}.`, true);
-  form.querySelector('button.bouton').disabled = true;
-  // Page où revenir après le clic sur le lien de confirmation (ouvert depuis le mail)
-  try { if (retour) localStorage.setItem('cami-retour', retour); } catch {}
 }
 
 // --- Événements ---
@@ -349,12 +302,10 @@ $('detail').addEventListener('click', (e) => {
 $('detail').addEventListener('submit', (e) => { e.preventDefault(); enregistrer(choisi, e.target); });
 
 $('barreCompte').addEventListener('click', async (e) => {
-  if (e.target.id === 'identification') { e.preventDefault(); ouvrir('connexion'); }
+  if (e.target.id === 'identification') { e.preventDefault(); ouvrirCompte('connexion'); }
   if (e.target.id === 'deconnexion') { e.preventDefault(); await api('compte.php', { action: 'deconnexion' }); genre = 'N'; await charger(); }
 });
 
-$('formConnexion').addEventListener('submit', (e) => { e.preventDefault(); seConnecter(e.target); });
-$('formInscription').addEventListener('submit', (e) => { e.preventDefault(); sInscrire(e.target); });
 // Édition : choix de la diffusion (Zoom : case « Créer le direct » inactive, libellé du lien adapté)
 $('detail').addEventListener('change', (e) => {
   if (e.target.name !== 'diffusion') return;
@@ -363,31 +314,27 @@ $('detail').addEventListener('change', (e) => {
   const caseDirect = form.elements.creer_direct;
   if (caseDirect) { caseDirect.disabled = zoom; if (zoom) caseDirect.checked = false; caseDirect.closest('label').classList.toggle('inactive', zoom); }
 });
-$('formInscription').addEventListener('change', (e) => { if (e.target.name === 'genre') { genre = e.target.value || 'N'; appliquerGenre(); } });
-// Passage connexion ↔ inscription : l'adresse et le mot de passe déjà saisis sont repris
-document.querySelectorAll('.fenetre .bascule').forEach((a) => a.addEventListener('click', (e) => {
-  e.preventDefault();
-  const [de, vers] = a.dataset.vers === 'inscription' ? [$('formConnexion'), $('formInscription')] : [$('formInscription'), $('formConnexion')];
-  for (const champ of ['email', 'mdp']) if (de.elements[champ].value) vers.elements[champ].value = de.elements[champ].value;
-  ouvrir(a.dataset.vers);
-}));
-$('fermer').addEventListener('click', fermer);
 
 // Lien direct vers la fenêtre : /jeudis-analyse/?compte=connexion ou ?compte=inscription
 const params = new URLSearchParams(location.search);
 const compte = params.get('compte');
 const retourDemande = params.get('retour');
 // Seulement une page de ce site
-let retour = retourDemande && /^\/(?!\/)/.test(retourDemande) ? retourDemande : null;
-// Cases des Jeudis de l’analyse (avertissement, auditeur libre) : seulement pour un visiteur venu des Jeudis de l’analyse
-document.querySelectorAll('#formInscription label.jeudis').forEach((l) => { l.hidden = !!retour && !retour.startsWith('/jeudis-analyse'); });
-// Niveau (cours en groupe) : seulement pour un visiteur venu des cours en groupe, alors obligatoire
-const depuisGroupes = !!retour && retour.startsWith('/cours/groupes');
-document.querySelector('#formInscription label.niveau').hidden = !depuisGroupes;
-document.querySelector('#formInscription select[name=niveau]').required = depuisGroupes;
+const retour = retourDemande && /^\/(?!\/)/.test(retourDemande) ? retourDemande : null;
+initFenetreCompte({
+  retour,
+  // Cases des Jeudis de l’analyse : sauf pour un visiteur venu d'une autre page ; niveau : visiteur venu des cours en groupe
+  jeudis: !retour || retour.startsWith('/jeudis-analyse'),
+  niveau: !!retour && retour.startsWith('/cours/groupes'),
+  extra: () => ({ jour: enAttente }),
+  suffixeMail: () => (enAttente ? ` et votre présence au ${dateLongue(enAttente).toLowerCase()}` : ''),
+  apresConnexion: async () => { if (enAttente) choisi = enAttente; await charger(); },
+  onFermer: () => { enAttente = null; },
+  onGenre: (x) => { genre = x; appliquerGenre(); },
+});
 if (compte === 'connexion' || compte === 'inscription') {
   history.replaceState(null, '', location.pathname);
-  ouvrir(compte);
+  ouvrirCompte(compte);
 }
 
 // Retour du lien de confirmation

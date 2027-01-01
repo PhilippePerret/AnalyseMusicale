@@ -100,29 +100,6 @@ form.edition button.annuler { font-size: 0.75em; }
 
 .lien-detail { margin-top: 2.5em; text-align: center; }
 
-/* Fenêtre d'identification / inscription */
-.voile { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 10; }
-.voile.ouvert { display: flex; }
-.fenetre { position: relative; background: var(--fond); max-width: 26em; width: 100%; padding: 1.4em 1.6em; border-top: 5px solid var(--principal); max-height: 100%; overflow-y: auto; }
-.fenetre h3 { color: var(--principal); margin: 0 0 0.6em; }
-.fenetre form { display: grid; gap: var(--ecart-champs); }
-.fenetre label { display: grid; grid-template-columns: 9em 1fr; align-items: center; gap: 0.6em; font-size: 0.9em; }
-.fenetre input[type=email], .fenetre input[type=password], .fenetre input[type=text] { font: inherit; line-height: 1.25; padding: 0.12em 0.4em; border: 1px solid #aaa; border-radius: 3px; }
-.fenetre label.genre { grid-template-columns: auto minmax(0, 1fr); white-space: nowrap; }
-.fenetre label.genre select { width: 100%; min-width: 0; }
-.fenetre label.genre select { font: inherit; padding: 0.1em 0.3em; border: 1px solid #aaa; border-radius: 3px; }
-.fenetre .cases label { grid-template-columns: none; display: inline-flex; gap: 0.4em; align-items: baseline; }
-.fenetre .cases { display: grid; gap: var(--ecart-cases); }
-.fenetre .cases label[hidden], .fenetre label[hidden] { display: none; }
-.fenetre label.cgu { grid-template-columns: none; display: inline-flex; gap: 0.4em; align-items: baseline; }
-.fenetre .boutons { display: flex; justify-content: space-between; align-items: center; margin-top: 0.4em; }
-.fenetre .bascule { font-size: 0.85em; }
-.fenetre .message { margin: 0; font-size: 0.9em; color: #a33; }
-.fenetre .message.ok { color: var(--courant); }
-.fenetre .fermer { position: absolute; top: 0.3em; right: 0.5em; font-size: 1.5em; line-height: 1; border: none; background: none; color: var(--gris-logo); cursor: pointer; padding: 0.1em 0.2em; }
-.fenetre .fermer:hover { color: var(--survol); }
-.fenetre .piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-
 @media (max-width: 700px) {
   .entete-rubrique { flex-direction: column; align-items: flex-start; }
   .entete-rubrique p { width: auto; }

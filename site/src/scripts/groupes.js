@@ -4,6 +4,8 @@
 // « Rejoindre » dans la liste : semaine du cours, bulle de confirmation ouverte.
 // Lien direct : ?cours=ID. Clic sur une heure libre (semaine) : bulle « Nouveau cours ». Visiteur non identifié : inscription au site, puis retour ici.
 
+import { initFenetreCompte, ouvrirCompte } from './fenetre-compte.js';
+
 const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const MOIS_COURTS = ['jan.','fév.','mars','avr.','mai','juin','juil.','aout','sept.','oct.','nov.','déc.'];
 const JOURS = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
@@ -68,8 +70,9 @@ const ERREURS = {
 };
 const erreur = (r) => ERREURS[r.erreur] || 'Action impossible.';
 
-// Inscription au site, puis retour automatique ici (fenêtre de la page des Jeudis)
-const versInscription = () => { location.href = '/jeudis-analyse/?compte=inscription&retour=' + encodeURIComponent('/cours/groupes/'); };
+// Visiteur non identifié : fenêtre d'inscription au site, sur cette page
+const INTRO = (pour) => `Pour ${pour}, vous devez être inscrite ou inscrit sur le site de la CAMI. Merci de remplir le formulaire ci-dessous et de valider votre adresse mail.`;
+const versInscription = (pour = 'rejoindre un cours') => ouvrirCompte('inscription', INTRO(pour));
 
 // --- Données dérivées ---
 
@@ -560,7 +563,10 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   const b = e.target.closest('button, a');
   if (b?.closest('dialog')) return;
   // Visiteur non identifié : tout clic dans le calendrier (ou la liste) → inscription au site, puis retour ici
-  if (!connecte() && e.target.closest('#cal, #liste')) { e.preventDefault(); return versInscription(); }
+  if (!connecte() && e.target.closest('#cal, #liste')) {
+    e.preventDefault();
+    return versInscription(e.target.closest('[data-cours], [data-rejoindre], [data-voir]') ? 'rejoindre un cours' : 'inaugurer un nouveau cours');
+  }
   if (b?.dataset.copier) return copier(b);
   if (b?.hasAttribute('data-definir-niveau')) { e.preventDefault(); choixNiveau = true; return rendreMonNiveau(); }
   if (b?.hasAttribute('data-niveau-ok')) {
@@ -625,6 +631,7 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   if (td) { ref = dateDe(td.dataset.k); vue = 'semaine'; localStorage.setItem('cami-groupes-affichage', vue); bulle = null; return rendreTout(); }
 });
 
+initFenetreCompte({ retour: '/cours/groupes/', niveau: true, apresConnexion: () => charger() });
 charger();
 
 // Survol d'une heure libre (semaine) : rectangle « de 9:30 à 10:30 » à l'endroit du futur cours

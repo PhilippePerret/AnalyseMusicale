@@ -1,0 +1,58 @@
+---
+// Fenêtre d'identification / inscription au site (Jeudis de l'analyse, Cours en groupe…).
+// Comportement : src/scripts/fenetre-compte.js (initFenetreCompte, ouvrirCompte).
+import '../styles/fenetre-compte.css';
+---
+<div class="voile" id="voile">
+  <div class="fenetre">
+    <button type="button" class="fermer" id="fermer" aria-label="Fermer" title="Fermer">×</button>
+    <div id="fConnexion">
+      <h3>S’identifier</h3>
+      <form id="formConnexion">
+        <label>Adresse e-mail <input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+        <label>Mot de passe <input type="password" name="mdp" required autocomplete="current-password"></label>
+        <p class="message" hidden></p>
+        <div class="boutons">
+          <a href="#" class="bascule" data-vers="inscription" data-g="Pas encore inscrit[|e] ? S’inscrire"></a>
+          <button class="bouton">Se connecter</button>
+        </div>
+      </form>
+    </div>
+    <div id="fInscription" hidden>
+      <h3>S’inscrire</h3>
+      <p class="intro" id="introInscription" hidden></p>
+      <form id="formInscription">
+        <label>Adresse e-mail <input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+        <label>Pseudo (facultatif) <input type="text" name="pseudo" maxlength="60" autocomplete="nickname"></label>
+        <label>Mot de passe <input type="password" name="mdp" required minlength="8" autocomplete="new-password"></label>
+        <label class="genre">Pour les messages, vous êtes…
+          <select name="genre" required>
+            <option value="">—</option>
+            <option value="F">une femme</option>
+            <option value="H">un homme</option>
+            <option value="N">non précisé (un homme)</option>
+          </select>
+        </label>
+        <label class="genre niveau" hidden>Votre niveau (cours en groupe)
+          <select name="niveau">
+            <option value="">—</option>
+            <option value="debutant">Débutant</option>
+            <option value="intermediaire">Intermédiaire</option>
+            <option value="avance">Avancé</option>
+          </select>
+        </label>
+        <div class="cases">
+          <label class="jeudis"><input type="checkbox" name="avertir"> <span>M’avertir des prochains jeudis de l’analyse</span></label>
+          <label class="jeudis"><input type="checkbox" name="auditeur"> <span data-g="Je compte venir en audit[eur|rice] libre"></span></label>
+          <label class="cgu"><input type="checkbox" name="cgu" required> <span>J’accepte les <a href="/cgu/" target="_blank">conditions générales d’utilisation</a></span></label>
+        </div>
+        <div class="piege" aria-hidden="true"><label>Ne pas remplir <input type="text" name="site_web" tabindex="-1" autocomplete="off"></label></div>
+        <p class="message" hidden></p>
+        <div class="boutons">
+          <a href="#" class="bascule" data-vers="connexion" data-g="Déjà inscrit[|e] ? S’identifier"></a>
+          <button class="bouton">S’inscrire</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -5,6 +5,7 @@
 import Base from '../../../layouts/Base.astro';
 import '../../../styles/cours.css';
 import '../../../styles/groupes.css';
+import FenetreCompte from '../../../components/FenetreCompte.astro';
 ---
 <Base title="Cours en groupe" heading="Cours en groupe" objetContact="cours">
   <div class="row cours-page groupes-page">
@@ -42,6 +43,8 @@ import '../../../styles/groupes.css';
       </form>
     </dialog>
   </div>
+
+  <FenetreCompte />
 
   <script src="../../../scripts/groupes.js"></script>
 </Base>
