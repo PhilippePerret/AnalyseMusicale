@@ -13,7 +13,7 @@ ini_set('log_errors', '1');
 
 const ADMINS     = ['philippe.perret@analyse-musicale.fr'];
 const EXPEDITEUR = 'contact@analyse-musicale.fr';
-const SITE       = 'https://www.analyse-musicale.fr';
+define('SITE', getenv('CAMI_SITE') ?: 'https://www.analyse-musicale.fr');   // CAMI_SITE : simulation locale
 const ZOOM_LIEN  = 'https://us06web.zoom.us/j/81245761799';   // salle des séances Zoom (issue #28)
 const NOTIFICATIONS = 'philippe.perret@analyse-musicale.fr';   // reçoit les avis du site
 

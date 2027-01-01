@@ -1309,3 +1309,17 @@ test('cours en groupe : création, rejoindre, liste de réserve, paiements, œuv
   taches(`${j2.toLocaleDateString('sv')} ${j2.toTimeString().slice(0, 5)}`);
   assert.equal((await groupes(e1)).groupes.find((x) => x.id === gid).statut, 'cancelled');
 });
+
+test('simulation locale : adresse du site (CAMI_SITE) dans les liens, SMS envoyés comme mails (CAMI_SMS_MAIL)', { skip }, () => {
+  const dossier = mkdtempSync(join(tmpdir(), 'cami-sim-'));
+  const mails = join(dossier, 'mails.txt');
+  const code = `require '${DIST}/api/_cami.php'; require_once '${DIST}/api/_brevo.php'; echo SITE, "\\n"; var_export(brevo_sms('06 12 34 56 78', 'Essai'));`;
+  const r = spawnSync('php', ['-d', `sendmail_path=cat >> ${mails}`, '-r', code], {
+    env: { ...process.env, CAMI_DB: join(dossier, 'cami.sqlite'), CAMI_SITE: 'http://localhost:4330', CAMI_SMS_MAIL: '1', CAMI_SMS_FICHIER: '' },
+    encoding: 'utf-8',
+  });
+  assert.equal(r.stdout, 'http://localhost:4330\ntrue');
+  const mail = readFileSync(mails, 'utf-8');
+  assert.match(mail, /To: sms-33612345678@simulation\.local/);
+  assert.match(mail, /Essai/);
+});

@@ -261,7 +261,7 @@ const CONNAISSANCES = [
   'analyse'     => 'Connaissances en analyse musicale',
 ];
 const NIVEAUX = ['excellentes' => 'Excellentes', 'bonnes' => 'Bonnes', 'moyennes' => 'Moyennes', 'aucune' => 'Aucune'];
-const JOURS_FR = [1 => 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+const JOURS_SEMAINE = [1 => 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 const DEMANDE_HEURE_MIN = '08:00';
 const DEMANDE_HEURE_MAX = '20:00';
 
@@ -277,7 +277,7 @@ function demande_publique(array $d): array {
 function demande_texte(array $d): string {
   $creneaux = json_decode($d['creneaux'], true);
   $lignes = [];
-  foreach ($creneaux as $i => $c) $lignes[] = '  ' . ($i + 1) . '. le ' . JOURS_FR[$c['jour']] . ' entre ' . heure_fr($c['debut']) . ' et ' . heure_fr($c['fin']);
+  foreach ($creneaux as $i => $c) $lignes[] = '  ' . ($i + 1) . '. le ' . JOURS_SEMAINE[$c['jour']] . ' entre ' . heure_fr($c['debut']) . ' et ' . heure_fr($c['fin']);
   $niveaux = json_decode($d['niveaux'], true);
   $conn = [];
   foreach (CONNAISSANCES as $cle => $libelle) $conn[] = "  - $libelle : " . (NIVEAUX[$niveaux[$cle] ?? ''] ?? '—');

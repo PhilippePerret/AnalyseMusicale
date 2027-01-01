@@ -109,6 +109,7 @@ function brevo_sms(string $tel, string $texte): bool {
   $texte = sms_texte($texte);
   $fichier = (string) getenv('CAMI_SMS_FICHIER');
   if ($fichier !== '') return file_put_contents($fichier, "$numero\t$texte\n", FILE_APPEND) !== false;
+  if (getenv('CAMI_SMS_MAIL')) return mail("sms-$numero@simulation.local", 'SMS', $texte, 'From: ' . SMS_EXPEDITEUR . ' <sms@simulation.local>');   // simulation locale : SMS -> Mailpit
   $code = brevo_appel('POST', '/transactionalSMS/send', ['sender' => SMS_EXPEDITEUR, 'recipient' => $numero, 'content' => $texte, 'type' => 'transactional']);
   return $code >= 200 && $code < 300;
 }

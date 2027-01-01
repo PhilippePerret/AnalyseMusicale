@@ -41,7 +41,7 @@ foreach (array_slice(is_array($e['creneaux'] ?? null) ? $e['creneaux'] : [], 0, 
   $jour = (int) ($c['jour'] ?? 0);
   $debut = (string) ($c['debut'] ?? '');
   $fin = (string) ($c['fin'] ?? '');
-  $ok = isset(JOURS_FR[$jour]) && preg_match('/^\d\d:[03]0$/', $debut) && preg_match('/^\d\d:[03]0$/', $fin)
+  $ok = isset(JOURS_SEMAINE[$jour]) && preg_match('/^\d\d:[03]0$/', $debut) && preg_match('/^\d\d:[03]0$/', $fin)
     && $debut >= DEMANDE_HEURE_MIN && $fin <= DEMANDE_HEURE_MAX && $debut < $fin;
   if (!$ok) refus('creneau');
   $creneaux[] = ['jour' => $jour, 'debut' => $debut, 'fin' => $fin];
