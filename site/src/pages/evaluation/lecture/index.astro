@@ -1,5 +1,5 @@
 ---
-// Évaluation du niveau : Estimer sa vitesse de lecture. 15 notes (clé, armure, altérations au hasard), cinq réponses chacune ;
+// Évaluation du niveau : Estimez votre vitesse de lecture. 15 notes (clé, armure, altérations au hasard), cinq réponses chacune ;
 // trois erreurs → test à refaire. Niveau selon le temps (seuils dans evaluation.adoc), enregistré, puis retour à /evaluation/.
 // Textes et réglages : src/content/pages/evaluation/evaluation.adoc. Script : src/scripts/lecture.js.
 import Base from '../../../layouts/Base.astro';
@@ -15,10 +15,11 @@ const reglages = {
   resultat: await T.ligneBrute('lecture-resultat'),
   votreNiveau: await T.ligneBrute('resultat'),
 };
+const titre = await T.ligneBrute('lecture-titre');
 if (Object.values(reglages.seuils).some(Number.isNaN) || Number.isNaN(reglages.armureMax) || Number.isNaN(reglages.alterations))
   throw new Error('Réglages du test de lecture absents de src/content/pages/evaluation/evaluation.adoc');
 ---
-<Base title="Estimer sa vitesse de lecture" heading="Estimer sa vitesse de lecture">
+<Base title={titre} heading={titre}>
   <div class="row test-eval" id="test" data-reglages={JSON.stringify(reglages)}>
     <div class="carte">
       <span class="pastille-erreurs" id="nbErreurs" hidden></span>

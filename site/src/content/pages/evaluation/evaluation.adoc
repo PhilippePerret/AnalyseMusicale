@@ -29,6 +29,9 @@ Votre niveau :
 
 // --- Test de lecture (/evaluation/lecture/) ---
 
+[#lecture-titre]
+Estimez votre vitesse de lecture
+
 [#lecture-commencer]
 Commencer le test de lecture
 
@@ -50,7 +53,7 @@ Revenir à l’évaluation
 // --- Quiz des connaissances théoriques (/evaluation/theorie/) ---
 
 [#theorie-titre]
-Estimer ses connaissances théoriques
+Estimez vos connaissances théoriques
 
 [#theorie-consigne]
 Une mauvaise réponse retire un point. Utilisez plutôt le choix « Vous ne savez pas » lorsque vous ignorez la réponse.
