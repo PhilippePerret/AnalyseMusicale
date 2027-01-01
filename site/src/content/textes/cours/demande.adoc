@@ -1,0 +1,107 @@
+// Textes de la page /cours/demande/ (formulaire de demande de cours).
+// Chaque texte est repéré par [#identifiant] : ne pas modifier les identifiants ni les clés avant « :: ».
+:titre: Demande de cours
+:titre-page: Prendre des cours d’analyse
+:description: Demande de cours d’analyse musicale avec Philippe Perret : fréquence, créneaux, connaissances.
+
+[#retour]
+→ Voir la page « Cours d’analyse »
+
+[#confirmation-ok]
+Adresse confirmée : votre demande m’a été transmise. Merci de votre intérêt.
+
+[#confirmation-invalide]
+Lien de confirmation invalide ou déjà utilisé.
+
+[#legende-identite]
+Votre identité
+
+[#nom]
+Nom complet
+
+[#email]
+Adresse e-mail
+
+[#legende-cours]
+Cours
+
+[#duree-titre]
+Durée
+
+[#duree]
+1 heure par cours
+
+[#frequence]
+Fréquence
+
+// Menu des fréquences
+[#frequences]
+semaine:: Un par semaine
+quinzaine:: Un tous les 15 jours
+mois:: Un par mois
+ponctuel:: Au coup par coup
+
+[#tranches-titre]
+Tranches horaires
+
+[#tranches-explication]
+Définissez ci-dessous *toutes* les tranches horaires qui seraient possibles pour vous pour prendre ce cours, par ordre de préférences. Bien entendu, une seule sera choisie pour placer l’heure de cours, à la fréquence que vous avez définie.
+
+[#saisie]
+le:: Le
+de:: de
+a:: à
+
+[#boutons]
+ajouter:: + Ajouter
+comme:: Comme le jour…
+choisir:: choisir…
+retirer:: Retirer cette tranche
+transmettre:: Transmettre ma demande
+
+[#legende-competences]
+Vos compétences actuelles
+
+[#competences-consigne]
+Afin de mieux vous connaître, indiquez votre niveau en théorie musicale.
+
+// Lignes du tableau des compétences
+[#connaissances]
+generales:: Connaissances théoriques générales
+gammes:: Gammes, accords et chiffrages
+harmonie:: Harmonie
+contrepoint:: Contrepoint
+analyse:: Analyse musicale
+
+// Colonnes du tableau des compétences
+[#niveaux]
+excellentes:: Excellentes
+bonnes:: Bonnes
+moyennes:: Moyennes
+aucune:: Aucune
+
+[#nb]
+NB : Votre demande ne sera transmise qu’après la validation qui vous sera envoyée par mail (vérifiez aussi vos spams).
+
+// Après l’envoi ; {adresse} : l’adresse e-mail indiquée
+[#envoyee]
+--
+*Votre demande est enregistrée.*
+
+Un mail de confirmation vient de vous être envoyé à l’adresse {adresse}. *Votre demande me sera transmise seulement après votre clic sur le lien de ce mail.*
+
+[.note]
+Pensez à regarder dans les indésirables si ce mail tarde à arriver.
+--
+
+// Messages du formulaire
+[#messages]
+envoi:: Envoi…
+fin:: La fin de la tranche doit suivre son début.
+impossible:: Envoi impossible pour le moment.
+nom:: Votre nom est à indiquer.
+email:: Adresse e-mail invalide.
+creneaux:: Ajoutez au moins une tranche horaire (bouton « + Ajouter »).
+creneau:: Tranche horaire invalide.
+niveaux:: Indiquez un niveau pour chaque connaissance.
+frequence:: Fréquence invalide.

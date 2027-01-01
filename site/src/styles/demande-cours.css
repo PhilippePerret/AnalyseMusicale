@@ -50,6 +50,7 @@
 .demande-cours .confirmation { padding: 0.7em 1em; border: 1px solid #c8c8c8; border-radius: 6px; margin-bottom: 1em; }
 .demande-cours .confirmation.erreur { border-color: #a33; color: #a33; }
 .demande-cours .envoyee { padding: 0.8em 1.2em; border: 1px solid #c8c8c8; border-radius: 6px; display: grid; gap: 0.6em; }
+.demande-cours .envoyee p { margin: 0; }
 .demande-cours .envoyee .note { font-size: 0.85em; font-style: italic; }
 
 @media (max-width: 600px) {
