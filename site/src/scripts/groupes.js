@@ -163,7 +163,9 @@ function rendreTout() {
     : 'Cliquez sur un cours pour le rejoindre. Cliquez sur un jour pour voir sa semaine.';
   // Zone des messages (confirmations, demandes…) ; aucun cours à rejoindre (effectif et niveau choisis) : invitation, centrée
   const aucun = vue !== 'liste' && !duType().some((g) => ['opened', 'preset'].includes(g.statut));
-  afficherMessage(aucun ? 'Soyez le premier à inaugurer un cours !' : '', true);
+  const genre = etat.user && etat.user.genre;
+  const premier = genre === 'F' ? 'la première' : genre === 'H' ? 'le premier' : 'la première ou le premier';
+  afficherMessage(aucun ? `Soyez ${premier} à inaugurer un cours !` : '', true);
   rendreMonNiveau();
 }
 
