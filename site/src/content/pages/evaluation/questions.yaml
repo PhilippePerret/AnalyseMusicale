@@ -14,15 +14,42 @@
     - Un
     - Trois
     - Aucun
+- question: Combien de dièses comporte l'armure de Ré mineur ?
+  bonne: Aucune
+  autres:
+    - Deux
+    - Trois
+    
+- question: Quel accident rencontre-t-on rapidement dans une tonalité de Fa dièse mineur ?
+  bonne: Un Mi dièse
+  autres:
+    - Un Fa double-dièses
+    - Un Fa naturel
+    - Un La
 
-- question: Quel est l'accord de dominante de do majeur ?
+- question: Quel est l'accord de dominante de Do majeur ?
   image:
   bonne: Sol – Si – Ré
   autres:
     - Fa – La – Do
     - Mi – Sol# – Si
     - Ré – fa – la
+
+- question: Quel est l'accord de septièmre de dominante de Do majeur ?
+  bonne: Sol – Si – Ré - Fa
+  autres:
+    - Sol - Si bémol – Ré – Fa
+    - Fa – La – Do - Mi bémol
+    - Mi – Sol# – Si
+    - Ré – fa – la
     
+- question: Quelles notes comportent un accord de Si bémol 7^e^ diminuée
+  bonne: Si bémol – Ré bémol – Fa bémol – La double-bémols
+  autres: 
+    - Si bémol – Ré bémol – Mi – Sol
+    - Si bémol - Do dièse – Mi – Sol
+    - Si bémol – Ré bémol – Fa bémol – La double-bémols
+
 - question: La note rouge est-elle ?…
   image: appoggiature
   bonne: une appoggiature
@@ -116,3 +143,11 @@
     - Rien du tout
     - Le Si bémol
     - Le Si double bémols
+
+- question: En Do dièse mineur, quelle est la nature de cette broderie ?
+  image: broderie-chromatique.png
+  note: Mettre une armure de La et faire Do# Ré Do#
+  bonne: Elle est chromatique
+  autres:
+    - Elle est diatonique
+    - Elle est naturelle
