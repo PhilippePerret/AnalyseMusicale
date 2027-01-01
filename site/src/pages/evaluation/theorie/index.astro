@@ -14,11 +14,20 @@ import '../../../styles/evaluation.css';
 const T = await textes('evaluation/evaluation');
 const DOSSIER = join(process.cwd(), 'src/content/pages/evaluation');
 const images = import.meta.glob('/src/content/pages/evaluation/images/*', { eager: true, query: '?url', import: 'default' });
-// Image : nom du fichier du dossier images/, extension facultative ; fichier absent : question sans image (signalé)
-const imageDe = (nom) => {
-  const k = Object.keys(images).find((f) => { const b = f.split('/').pop(); return b === nom || b.replace(/\.[^.]+$/, '') === nom; });
-  if (!k) console.warn(`[évaluation] Image « ${nom} » absente de src/content/pages/evaluation/images/`);
-  return k ? images[k] : null;
+// Image : nom d'un fichier du dossier images/, extension indifférente (« appoggiature », « appoggiature.png » → appoggiature.svg) ;
+// fichier absent : question sans image (signalé). SVG : affiché 2,5 fois sa taille naturelle (largeur en mm), même échelle pour tous.
+const ECHELLE = 2.5, PX_PAR_MM = 96 / 25.4;
+const sansExt = (n) => n.replace(/\.[^.]+$/, '');
+const imageDe = async (nom) => {
+  const k = Object.keys(images).find((f) => sansExt(f.split('/').pop()) === sansExt(nom));
+  if (!k) { console.warn(`[évaluation] Image « ${nom} » absente de src/content/pages/evaluation/images/`); return null; }
+  let largeur = null;
+  if (k.endsWith('.svg')) {
+    const svg = await readFile(join(process.cwd(), k.slice(1)), 'utf-8');
+    const mm = svg.match(/<svg[^>]*\swidth="([\d.]+)mm"/);
+    if (mm) largeur = Math.round(Number(mm[1]) * PX_PAR_MM * ECHELLE);
+  }
+  return { url: images[k], largeur };
 };
 // Fichier en cours d'écriture, illisible : quiz sans question, erreur affichée sur le site local
 let brut = [], erreurYaml = '';
@@ -26,7 +35,27 @@ try { brut = parse(await readFile(join(DOSSIER, 'questions.yaml'), 'utf-8')) || 
 catch (e) { erreurYaml = `questions.yaml : ${String(e.message).split('\n')[0]}`; console.warn(`[évaluation] ${erreurYaml}`); }
 const stock = (Array.isArray(brut) ? brut : [])
   .filter((q) => q && q.question && q.bonne)
-  .map((q) => ({ question: String(q.question), image: q.image ? imageDe(String(q.image)) : null, bonne: String(q.bonne), autres: (q.autres || []).map(String) }));
+  .map(async (q) => ({ question: String(q.question), image: q.image ? await imageDe(String(q.image)) : null, bonne: String(q.bonne), autres: (q.autres || []).map(String) }));
+const stockPret = await Promise.all(stock);
+// Verrou (site local) : incohérences du stock signalées en tête de page — question ou bonne réponse manquante,
+// bonne réponse aussi parmi les mauvaises, réponse en double, question en double, image absente
+const norm = (t) => String(t ?? '').replace(/<[^>]+>|\^/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const problemes = erreurYaml ? [erreurYaml] : [];
+const vues = new Map();
+(Array.isArray(brut) ? brut : []).forEach((q, k) => {
+  const ref = `Question ${k + 1}${q?.question ? ` (« ${String(q.question).slice(0, 50)} »)` : ''}`;
+  if (!q || !q.question) return problemes.push(`${ref} : texte de la question manquant`);
+  if (!q.bonne) problemes.push(`${ref} : bonne réponse manquante`);
+  const autres = (q.autres || []).map(norm);
+  if (q.bonne && autres.includes(norm(q.bonne))) problemes.push(`${ref} : la bonne réponse « ${q.bonne} » figure aussi parmi les mauvaises`);
+  const doubles = autres.filter((a, i) => autres.indexOf(a) !== i);
+  if (doubles.length) problemes.push(`${ref} : mauvaise réponse en double (« ${[...new Set(doubles)].join(' », « ')} »)`);
+  if (!autres.length) problemes.push(`${ref} : aucune mauvaise réponse`);
+  if (q.image && !Object.keys(images).some((f) => sansExt(f.split('/').pop()) === sansExt(String(q.image)))) problemes.push(`${ref} : image « ${q.image} » absente du dossier images/`);
+  const n = norm(q.question) + '|' + sansExt(String(q.image ?? ''));
+  if (vues.has(n)) problemes.push(`${ref} : même question que la question ${vues.get(n)}`); else vues.set(n, k + 1);
+});
+if (problemes.length) console.warn(`[évaluation] questions.yaml :\n  ${problemes.join('\n  ')}`);
 const reglages = {
   seuils: { avance: Number(T.attr('theorie-avance')), intermediaire: Number(T.attr('theorie-intermediaire')), debutant: Number(T.attr('theorie-debutant')) },
   question: await T.ligneBrute('theorie-question'),
@@ -39,10 +68,12 @@ if (Object.values(reglages.seuils).some(Number.isNaN)) throw new Error('Seuils d
 const titre = await T.ligneBrute('theorie-titre');
 ---
 <Base title={titre} heading={titre}>
-  <div class="row test-eval quiz-page" id="test" data-reglages={JSON.stringify(reglages)} data-stock={JSON.stringify(stock)}>
+  <div class="row test-eval quiz-page" id="test" data-reglages={JSON.stringify(reglages)} data-stock={JSON.stringify(stockPret)}>
     <div class="carte">
       <div id="depart">
-        {erreurYaml && import.meta.env.DEV && <p class="res erreur">{erreurYaml}</p>}
+        {problemes.length > 0 && import.meta.env.DEV && (
+          <div class="verrou"><p>questions.yaml :</p><ul>{problemes.map((p) => <li>{p}</li>)}</ul></div>
+        )}
         <p class="consigne" set:html={await T.ligne('theorie-consigne')}></p>
         <p class="actions"><button type="button" class="bouton plein" id="commencer" set:html={await T.ligne('theorie-commencer')}></button></p>
       </div>

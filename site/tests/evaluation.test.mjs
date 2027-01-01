@@ -48,6 +48,13 @@ test('évaluation : stock des questions (YAML) dans le dossier des textes, lisib
   const questions = parse(readFileSync(chemin, 'utf-8'));
   assert.ok(Array.isArray(questions) && questions.length > 0);
   assert.ok(questions.some((q) => q && q.question && q.bonne));
+  // Verrou : aucune contradiction (bonne réponse aussi parmi les mauvaises, réponse en double)
+  const norm = (t) => String(t ?? '').replace(/<[^>]+>|\^/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  for (const q of questions.filter((x) => x && x.question)) {
+    const autres = (q.autres || []).map(norm);
+    assert.ok(!autres.includes(norm(q.bonne)), `bonne réponse aussi parmi les mauvaises : ${q.question}`);
+    assert.equal(new Set(autres).size, autres.length, `mauvaise réponse en double : ${q.question}`);
+  }
 });
 
 test('test de lecture : nom exact des notes (clés, armures, altérations en toutes lettres)', async () => {
@@ -126,6 +133,10 @@ test('quiz : titre cohérent avec le test de lecture, consigne, réponses à cli
   const src = readFileSync(join(RACINE, 'src', 'scripts', 'theorie.js'), 'utf-8');
   assert.match(src, /<li><button type="button" data-valeur="\$\{v\}">/);
   assert.doesNotMatch(src, /valider|LETTRES/);
+  // Textes en HTML (exposants)
+  assert.match(src, /\$\('enonce'\)\.innerHTML = html\(q\.question\)/);
+  const html = new Function(`${src.match(/const html = [^\n]+/)[0]}; return html;`)();
+  assert.equal(html('V^e^ degré, 7<sup>e</sup>'), 'V<sup>e</sup> degré, 7<sup>e</sup>');
   assert.match(src, /v > 0 \? 'bon' : v < 0 \? 'faux' : 'neutre'/);
 });
 

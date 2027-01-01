@@ -44,6 +44,11 @@
 .test-eval .bouton.plein:hover, .test-eval a.bouton.plein:hover { background: var(--survol); border-color: var(--survol); color: #fff; }
 .test-eval a.bouton.plein, .test-eval a.bouton.plein:visited { color: #fff; }
 
+/* Verrou du stock des questions (site local) : incohérences */
+.test-eval .verrou { text-align: left; background: #fdecea; border: 1px solid var(--niveau-avance); border-radius: 6px; padding: 0.6em 1em; margin: 0 0 1.2em; font-size: 0.85em; color: #7a1a12; }
+.test-eval .verrou p { margin: 0; font-weight: 600; }
+.test-eval .verrou ul { margin: 0.3em 0 0; padding-left: 1.2em; }
+
 /* Annuler l'évaluation (retour à l'accueil du site) : sous la carte, discret */
 .test-eval .annuler { margin-top: 2em; }
 .test-eval .annuler a.bouton { font-size: 0.9em; padding: 0.3em 1.2em; border-color: #aaa; color: var(--texte); }

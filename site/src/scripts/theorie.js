@@ -8,7 +8,8 @@ const NB_QUESTIONS = 20, SUR = 20;
 const $ = (id) => document.getElementById(id);
 const R = JSON.parse($('test').dataset.reglages);
 const melange = (t) => { t = [...t]; for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; };
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Textes des questions (fichier de Philippe) : HTML accepté (<sup>e</sup>…), ^xxx^ → exposant (comme ailleurs sur le site)
+const html = (s) => String(s).replace(/\^([^\^\s]+)\^/g, '<sup>$1</sup>');
 
 export function niveauTheorie(points, seuils) {
   if (points >= seuils.avance) return 'avance';
@@ -36,11 +37,13 @@ function suivante() {
   const q = questions[i];
   $('numero').textContent = `${R.question} ${i + 1} / ${questions.length}`;
   $('noteCourante').textContent = `${R.note} ${noteSur20(points, questions.length)} / ${SUR}`;
-  $('enonce').textContent = q.question;
+  $('enonce').innerHTML = html(q.question);
+  // Image : { url, largeur } (largeur en pixels : SVG agrandi, même échelle pour tous)
   $('image').hidden = !q.image;
-  if (q.image) $('image').src = q.image; else $('image').removeAttribute('src');
+  if (q.image) { $('image').src = q.image.url; $('image').style.width = q.image.largeur ? `${q.image.largeur}px` : ''; }
+  else $('image').removeAttribute('src');
   const choix = [...melange([q.bonne, ...q.autres]).map((c) => [c, c === q.bonne ? 1 : -1]), [R.neSaitPas, 0]];
-  $('choix').innerHTML = choix.map(([c, v]) => `<li><button type="button" data-valeur="${v}">${esc(c)}</button></li>`).join('');
+  $('choix').innerHTML = choix.map(([c, v]) => `<li><button type="button" data-valeur="${v}">${html(c)}</button></li>`).join('');
 }
 
 $('choix').addEventListener('click', (e) => {

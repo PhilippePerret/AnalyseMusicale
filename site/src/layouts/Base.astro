@@ -181,6 +181,14 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
         fetch('/api/compte.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Cami': '1' }, body: JSON.stringify({ action: 'deconnexion' }) })
           .then(function () { location.reload(); });
       });
+      // Évaluation du niveau passée avant l'identification (ou envoi manqué) : résultats enregistrés sur le compte
+      try {
+        var evaluation = localStorage.getItem('cami-evaluation');
+        if (evaluation && evaluation !== '{}' && evaluation !== localStorage.getItem('cami-evaluation-envoye')) {
+          fetch('/api/evaluation.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Cami': '1' }, body: JSON.stringify({ resultats: JSON.parse(evaluation) }) })
+            .then(function (r) { if (r.ok) localStorage.setItem('cami-evaluation-envoye', evaluation); }).catch(function () {});
+        }
+      } catch (e) {}
       if (!d.user.admin) return;
       document.getElementById('lienAdmin').hidden = false;
       var liens = document.getElementById('liensAdmin');

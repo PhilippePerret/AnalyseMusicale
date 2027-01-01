@@ -223,6 +223,7 @@ function migrer(PDO $pdo): void {
       'notes' => "TEXT NOT NULL DEFAULT ''",   // notes de l'administrateur
       'prenom' => "TEXT NOT NULL DEFAULT ''",
       'nom' => "TEXT NOT NULL DEFAULT ''",
+      'evaluation' => "TEXT NOT NULL DEFAULT ''",   // évaluation du niveau, JSON {lecture: {niveau, secondes, points, le}, theorie: {niveau, points, sur, le}}
       'mdp_attente' => 'TEXT',   // mot de passe choisi à l'inscription d'un user ajouté par l'administrateur, actif après confirmation (issue #45)
     ],
     'cours' => ['programme' => "TEXT NOT NULL DEFAULT ''"],
