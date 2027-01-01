@@ -37,8 +37,10 @@ function suivante() {
   $('numero').textContent = `${R.question} ${i + 1} / ${questions.length}`;
   $('noteCourante').textContent = `${R.note} ${noteSur20(points, questions.length)} / ${SUR}`;
   $('enonce').textContent = q.question;
+  // Image : { url, largeur } (largeur en pixels : SVG agrandi, même échelle pour tous)
   $('image').hidden = !q.image;
-  if (q.image) $('image').src = q.image; else $('image').removeAttribute('src');
+  if (q.image) { $('image').src = q.image.url; $('image').style.width = q.image.largeur ? `${q.image.largeur}px` : ''; }
+  else $('image').removeAttribute('src');
   const choix = [...melange([q.bonne, ...q.autres]).map((c) => [c, c === q.bonne ? 1 : -1]), [R.neSaitPas, 0]];
   $('choix').innerHTML = choix.map(([c, v]) => `<li><button type="button" data-valeur="${v}">${esc(c)}</button></li>`).join('');
 }
