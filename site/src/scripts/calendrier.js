@@ -343,7 +343,8 @@ if (confirmation) {
   history.replaceState(null, '', location.pathname);
   let apres = null;
   try { apres = localStorage.getItem('cami-retour'); localStorage.removeItem('cami-retour'); } catch {}
-  if (confirmation === 'ok' && apres) location.replace(apres);
+  // Page d'origine : elle affiche la confirmation (paramètre confirmation=ok)
+  if (confirmation === 'ok' && apres) { location.replace(apres + (apres.includes('?') ? '&' : '?') + 'confirmation=ok'); }
   $('detail').innerHTML = confirmation === 'ok'
     ? '<p class="message">Inscription confirmée, bienvenue !</p>'
     : '<p class="erreur">Ce lien de confirmation n’est pas (ou plus) valide.</p>';

@@ -23,6 +23,7 @@ let refPlacee = false;   // semaine d'ouverture choisie (première semaine utile
 let bulle = null;        // { id, etape: info | confirmer | fait | quitter } ou { nouveau: 'AAAA-MM-JJ HH:MM' }
 let enAttente = [];      // œuvres choisies avant de rejoindre (ou de créer) le cours : [{compositeur, oeuvre, mouvement, reference}]
 let message = '';
+let bienvenue = false;   // inscription confirmée (retour du lien du mail) : message jusqu'au premier clic
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -139,6 +140,8 @@ async function charger() {
   $('contenu').hidden = false;
   // Lien direct (mails) : /cours/groupes/?cours=ID ouvre le cours dans le calendrier (une fois)
   const params = new URLSearchParams(location.search);
+  // Retour du lien de confirmation (mail d'inscription)
+  if (params.get('confirmation') === 'ok') { bienvenue = true; history.replaceState(null, '', location.pathname); }
   const demande = groupe(Number(params.get('cours')));
   if (demande) {
     history.replaceState(null, '', location.pathname);
@@ -168,7 +171,9 @@ function rendreTout() {
   const aucun = vue !== 'liste' && !duType().some((g) => ['opened', 'preset'].includes(g.statut));
   const genre = etat.user && etat.user.genre;
   const premier = genre === 'F' ? 'la première' : genre === 'H' ? 'le premier' : 'la première ou le premier';
-  afficherMessage(aucun ? `Soyez ${premier} à inaugurer un nouveau cours !` : '', true);
+  const invitation = aucun ? `Soyez ${premier} à inaugurer un nouveau cours !` : '';
+  if (bienvenue) afficherMessage(`Votre adresse mail est confirmée, ${genre === 'F' ? 'vous êtes inscrite' : genre === 'H' ? 'vous êtes inscrit' : 'vous êtes inscrite ou inscrit'} sur le site de la CAMI. Bienvenue !${invitation ? ' ' + invitation : ''}`);
+  else afficherMessage(invitation, true);
   rendreMonNiveau();
 }
 
@@ -560,6 +565,7 @@ async function copier(bouton) {
 }
 
 document.querySelector('.groupes-page').addEventListener('click', async (e) => {
+  if (bienvenue) { bienvenue = false; rendreTout(); }
   const b = e.target.closest('button, a');
   if (b?.closest('dialog')) return;
   // Visiteur non identifié : tout clic dans le calendrier (ou la liste) → inscription au site, puis retour ici
