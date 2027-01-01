@@ -21,6 +21,7 @@ if (Object.values(reglages.seuils).some(Number.isNaN) || Number.isNaN(reglages.a
 <Base title="Estimer sa vitesse de lecture" heading="Estimer sa vitesse de lecture">
   <div class="row test-eval" id="test" data-reglages={JSON.stringify(reglages)}>
     <div class="carte">
+      <span class="pastille-erreurs" id="nbErreurs" hidden></span>
       <!-- A2 : départ -->
       <div id="depart">
         <div id="porteeVide"></div>
@@ -49,6 +50,7 @@ if (Object.values(reglages.seuils).some(Number.isNaN) || Number.isNaN(reglages.a
         <p class="actions"><button type="button" class="bouton plein" id="recommencer" set:html={await T.ligne('lecture-recommencer')}></button></p>
       </div>
     </div>
+    <p class="annuler"><a class="bouton" href="/" set:html={await T.ligne('annuler')}></a></p>
   </div>
   <script src="../../../scripts/lecture.js"></script>
 </Base>

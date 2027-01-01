@@ -4,11 +4,12 @@
 import { tirerNote, reponses, svgPortee, duree, niveauLecture } from './portee.js';
 import { NOMS_NIVEAUX, enregistrerResultat, lienEvaluation } from './resultats.js';
 
-const NB_NOTES = 15, ERREURS_MAX = 2, PAUSE = 700;
+const NB_NOTES = 15, ERREURS_MAX = 2, PAUSE = 700, PAUSE_ERREUR = 4000;   // pauses hors du temps compté
 const $ = (id) => document.getElementById(id);
 const R = JSON.parse($('test').dataset.reglages);
 const ecrans = ['depart', 'decompte', 'question', 'victoire', 'echec'];
 const montrer = (e) => ecrans.forEach((x) => { $(x).hidden = x !== e; });
+const pastille = () => { $('nbErreurs').textContent = erreurs; $('nbErreurs').hidden = !erreurs; };
 
 let numero = 0, erreurs = 0, points = 0, note = null, bonne = '', debut = 0, cumul = 0, minuterie = null;
 
@@ -38,6 +39,7 @@ function decompte() {
 
 function commencer() {
   numero = 0; erreurs = 0; points = 0; cumul = 0;
+  pastille();
   montrer('question');
   suivante();
 }
@@ -61,13 +63,13 @@ $('choix').addEventListener('click', (e) => {
   arreter();
   $('choix').classList.add('attente');
   const juste = b.textContent === bonne;
-  if (juste) points++; else { points--; erreurs++; b.classList.add('faux'); }
+  if (juste) points++; else { points--; erreurs++; b.classList.add('faux'); pastille(); }
   [...$('choix').children].find((x) => x.textContent === bonne)?.classList.add('bon');
   setTimeout(() => {
     if (erreurs >= ERREURS_MAX) return montrer('echec');
     if (numero >= NB_NOTES) return fin();
     suivante();
-  }, PAUSE);
+  }, juste ? PAUSE : PAUSE_ERREUR);
 });
 
 function fin() {

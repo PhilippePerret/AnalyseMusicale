@@ -57,3 +57,6 @@ Vous ne savez pas.
 
 [#theorie-resultat]
 Points obtenus :
+
+[#annuler]
+Annuler l’évaluation

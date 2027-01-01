@@ -122,3 +122,13 @@ test('test de lecture : réglages lus dans le fichier des textes, police musical
   assert.ok(Number.isFinite(r.armureMax) && Number.isFinite(r.alterations));
   assert.ok(existsSync(join(DIST, 'fonts', 'Leland.otf')));
 });
+
+test('évaluation : bouton « Annuler l’évaluation » (accueil du site) sur chaque page ; pastille des erreurs, erreur affichée 4 secondes', () => {
+  for (const p of ['evaluation', 'evaluation/lecture', 'evaluation/theorie']) {
+    assert.match(page(p).replace(/ data-astro-cid-\w+/g, ''), /<p class="annuler"><a class="bouton" href="\/">Annuler l’évaluation<\/a><\/p>/, p);
+  }
+  assert.match(page('evaluation/lecture'), /id="nbErreurs" hidden/);
+  const src = readFileSync(join(RACINE, 'src', 'scripts', 'lecture.js'), 'utf-8');
+  assert.match(src, /PAUSE_ERREUR = 4000/);
+  assert.match(src, /juste \? PAUSE : PAUSE_ERREUR/);
+});

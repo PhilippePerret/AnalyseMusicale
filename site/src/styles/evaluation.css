@@ -3,9 +3,12 @@
 @font-face { font-family: Leland; src: url('/fonts/Leland.otf') format('opentype'); font-display: block; }
 
 .test-eval { max-width: 720px; margin-left: auto; margin-right: auto; padding-bottom: 3em; text-align: center; }
-.test-eval .carte { background: var(--fond); box-shadow: 0 6px 30px rgba(0, 0, 0, 0.08); border-radius: 10px; padding: 1.6em 2em 2em; }
+.test-eval .carte { position: relative; background: var(--fond); box-shadow: 0 6px 30px rgba(0, 0, 0, 0.08); border-radius: 10px; padding: 1.6em 2em 2em; }
 .test-eval [hidden] { display: none !important; }
 .test-eval .portee { display: block; margin: 0 auto; width: 100%; max-width: 340px; height: auto; }
+
+/* Nombre d'erreurs : pastille en haut à droite de la carte */
+.test-eval .pastille-erreurs { position: absolute; top: -0.7em; right: -0.7em; min-width: 1.6em; height: 1.6em; padding: 0 0.3em; box-sizing: border-box; border-radius: 0.8em; background: var(--niveau-avance); color: #fff; font-weight: 700; font-size: 0.95em; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
 
 /* Avancée du test (C1) */
 .test-eval .compteur { font-size: 0.85em; color: #777; display: flex; justify-content: space-between; margin-bottom: 0.4em; }
@@ -40,6 +43,11 @@
 .test-eval .bouton.plein { background: var(--principal); color: #fff; border-color: var(--principal); font-size: 1.1em; padding: 0.5em 1.6em; }
 .test-eval .bouton.plein:hover, .test-eval a.bouton.plein:hover { background: var(--survol); border-color: var(--survol); color: #fff; }
 .test-eval a.bouton.plein, .test-eval a.bouton.plein:visited { color: #fff; }
+
+/* Annuler l'évaluation (retour à l'accueil du site) : sous la carte, discret */
+.test-eval .annuler { margin-top: 2em; }
+.test-eval .annuler a.bouton { font-size: 0.9em; padding: 0.3em 1.2em; border-color: #aaa; color: var(--texte); }
+.test-eval .annuler a.bouton:hover { border-color: var(--survol); color: var(--survol); }
 
 /* Quiz : réponses plus longues, deux colonnes de même largeur, texte sur plusieurs lignes au besoin */
 .test-eval .choix.quiz button { flex-basis: calc((100% - 0.6em) / 2); white-space: normal; }

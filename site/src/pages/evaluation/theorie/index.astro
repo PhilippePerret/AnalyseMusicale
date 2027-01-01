@@ -46,6 +46,7 @@ if (Object.values(reglages.seuils).some(Number.isNaN)) throw new Error('Seuils d
         <p class="actions"><a class="bouton plein" id="revenir" href="/evaluation/" set:html={await T.ligne('revenir')}></a></p>
       </div>
     </div>
+    <p class="annuler"><a class="bouton" href="/" set:html={await T.ligne('annuler')}></a></p>
   </div>
   <script src="../../../scripts/theorie.js"></script>
 </Base>

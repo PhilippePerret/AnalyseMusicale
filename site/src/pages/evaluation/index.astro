@@ -18,11 +18,15 @@ const T = await textes('evaluation/evaluation');
         <li><a href="/evaluation/theorie/" data-test="theorie"><span set:html={await T.ligne('theorie')}></span><span class="resultat" hidden><span set:html={await T.ligne('resultat')}></span> <span class="niveau"></span></span></a></li>
       </ul>
     </div>
+    <p class="annuler"><a class="bouton" href="/" set:html={await T.ligne('annuler')}></a></p>
   </div>
   <script src="../../scripts/evaluation.js"></script>
 </Base>
 
 <style>
+  .evaluation-page .annuler { text-align: center; margin-top: 3em; }
+  .evaluation-page .annuler a.bouton { display: inline-block; font-size: 0.9em; padding: 0.3em 1.2em; border: 1px solid #aaa; border-radius: 3px; color: var(--texte); text-decoration: none; }
+  .evaluation-page .annuler a.bouton:hover { border-color: var(--survol); color: var(--survol); }
   .evaluation-page { padding-bottom: 4em; }
   /* Même taille et couleur que le texte des cadres, centré */
   .evaluation-page .estimez { font-size: 1.5em; color: var(--vert-lien); margin: 0 0 0.8em; text-align: center; }
