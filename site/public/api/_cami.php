@@ -286,9 +286,11 @@ function migrer(PDO $pdo): void {
       'notes' => "TEXT NOT NULL DEFAULT ''",   // notes de l'administrateur
       'prenom' => "TEXT NOT NULL DEFAULT ''",
       'nom' => "TEXT NOT NULL DEFAULT ''",
+      'niveau' => "TEXT NOT NULL DEFAULT ''",   // cours en groupe : '' (non indiqué) | debutant | intermediaire | avance
       'mdp_attente' => 'TEXT',   // mot de passe choisi à l'inscription d'un user ajouté par l'administrateur, actif après confirmation (issue #45)
     ],
     'cours' => ['programme' => "TEXT NOT NULL DEFAULT ''"],
+    'groupcursus' => ['niveau' => "TEXT NOT NULL DEFAULT 'debutant'"],   // debutant | intermediaire | avance
     'students' => ['actif' => 'INTEGER NOT NULL DEFAULT 1'],   // 0 : élève inactif, sans accès à /cours/student/ (issue #20)
     'telechargements' => [
       'version' => "TEXT NOT NULL DEFAULT ''",

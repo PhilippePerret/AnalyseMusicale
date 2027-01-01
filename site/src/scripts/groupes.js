@@ -14,6 +14,7 @@ const RESERVE = 'Ce cours est complet, mais tous ses élèves n’ont pas encore
 let etat = null;
 let vue = localStorage.getItem('cami-groupes-vue') || 'liste';
 let type = localStorage.getItem('cami-groupes-type') || 'A';
+let niveau = null;       // niveau de cours affiché (onglets « Niveau de cours ») : d'abord celui de l'élève, sinon Débutant
 let ref = new Date();
 let bulle = null;        // { id, etape: info | confirmer | fait | quitter } ou { nouveau: 'AAAA-MM-JJ HH:MM' }
 let enAttente = [];      // œuvres choisies avant de rejoindre (ou de créer) le cours : [{compositeur, oeuvre, mouvement, reference}]
@@ -60,6 +61,7 @@ const ERREURS = {
   limite: 'Vous avez atteint le nombre maximal d’annulations de cours payés. Merci d’écrire à Philippe Perret.',
   oeuvre: 'Le compositeur et l’œuvre sont nécessaires.',
   oeuvres_max: 'Deux œuvres au plus par élève.',
+  niveau_user: 'Merci d’indiquer votre niveau.',
 };
 const erreur = (r) => ERREURS[r.erreur] || 'Action impossible.';
 
@@ -89,10 +91,10 @@ function etatCours(g) {
   if (g.reserve) return 'reserve';
   return 'complet';
 }
-const duType = () => etat.groupes.filter((g) => g.type === type);
+const duType = () => etat.groupes.filter((g) => g.type === type && g.niveau === niveau);
 const duJour = (k) => duType().filter((g) => g.debut.startsWith(k));
 // Créneaux pris : cours solo/binôme, cours en groupe des autres types (non annulés)
-const occupesDuJour = (k) => [...etat.occupes, ...etat.groupes.filter((g) => g.type !== type && g.statut !== 'cancelled')].filter((o) => o.debut.startsWith(k));
+const occupesDuJour = (k) => [...etat.occupes, ...etat.groupes.filter((g) => (g.type !== type || g.niveau !== niveau) && g.statut !== 'cancelled')].filter((o) => o.debut.startsWith(k));
 
 function heureLibre(debut, duree) {
   if (t(debut) <= maintenant()) return false;
@@ -111,6 +113,7 @@ async function charger() {
   if (!r.ok) { $('chargement').hidden = false; $('chargement').textContent = 'Les cours en groupe n’ont pas pu être chargés.'; return; }
   etat = r;
   if (!infoType(type)) type = etat.types[0].type;
+  if (niveau === null || !etat.niveaux[niveau]) niveau = etat.niveau || 'debutant';
   $('contenu').hidden = false;
   // Lien direct (mails) : /cours/groupes/?cours=ID ouvre le cours dans le calendrier (une fois)
   const params = new URLSearchParams(location.search);
@@ -118,6 +121,7 @@ async function charger() {
   if (demande) {
     history.replaceState(null, '', location.pathname);
     type = demande.type;
+    niveau = demande.niveau;
     return ouvrirBulle({ id: demande.id, etape: params.get('etape') === 'confirmer' ? 'confirmer' : 'info' });
   }
   rendreTout();
@@ -168,7 +172,8 @@ function rendrePanier() {
 }
 
 function rendreOnglets() {
-  $('onglets').innerHTML = etat.types.map((x) => `<button type="button" class="onglet${x.type === type ? ' actif' : ''}" data-type="${x.type}">Cours à ${euros(x.tarif)}</button>`).join('');
+  $('onglets').innerHTML = etat.types.map((x) => `<button type="button" class="onglet${x.type === type ? ' actif' : ''}" data-type="${x.type}">Cours à ${euros(x.tarif)}</button>`).join('')
+    + `<span class="niveaux"><span class="libelle">Niveau de cours</span>${Object.entries(etat.niveaux).map(([n, nom]) => `<button type="button" class="onglet${n === niveau ? ' actif' : ''}" data-niveau="${n}">${nom}</button>`).join('')}</span>`;
 }
 
 // --- Liste ---
@@ -281,7 +286,7 @@ function bulleDuJour(k, gauche) {
     const ty = infoType(type);
     contenu = `<div class="titre">Nouveau cours (Type ${type} — ${euros(ty.tarif)})</div>
       <div>${dateLongue(k)}, ${horaire(debut, etat.duree)}</div>
-      ${listeAttente()}${lienOeuvres(null)}${ligneMessage()}
+      ${listeAttente()}${lienOeuvres(null)}${ligneNiveau()}${ligneMessage()}
       <div class="ligne-boutons"><button type="button" class="bouton annuler" data-fermer>Annuler</button><button type="button" class="bouton valider" data-creer>Créer le cours</button></div>`;
   } else {
     const g = groupe(bulle.id);
@@ -297,7 +302,7 @@ function contenuBulle(g) {
   const tete = `<div>${dateLongue(g.debut.slice(0, 10))}</div><div>${horaire(g.debut, g.duree)}</div>`;
   if (g.moi || e === 'acheve' || e === 'annule') return contenuMembre(g, tete);
   if (bulle.etape === 'confirmer') {
-    return `${tete}${e === 'reserve' ? `<p class="texte-reserve">${RESERVE}</p>` : ''}${listeAttente()}${lienOeuvres(g)}${ligneMessage()}
+    return `${tete}${e === 'reserve' ? `<p class="texte-reserve">${RESERVE}</p>` : ''}${listeAttente()}${lienOeuvres(g)}${ligneNiveau()}${ligneMessage()}
       <div class="ligne-boutons"><button type="button" class="bouton annuler" data-fermer>Annuler</button><button type="button" class="bouton valider" data-confirmer="${g.id}">Confirmer</button></div>`;
   }
   return `${tete}<div>${places(g.places)}</div>${ligneMessage()}${boutonRejoindre(g, e)}`;
@@ -342,9 +347,19 @@ async function envoyerAttente(id) {
   enAttente = [];
 }
 
+// Élève sans niveau : menu « Votre niveau » dans la bulle (niveau de l'onglet proposé)
+function ligneNiveau() {
+  if (!connecte() || etat.niveau) return '';
+  return `<label class="niveau-user">Votre niveau <select name="niveau_user">${Object.entries(etat.niveaux).map(([n, nom]) => `<option value="${n}"${n === niveau ? ' selected' : ''}>${nom}</option>`).join('')}</select></label>`;
+}
+function niveauUser() {
+  const v = document.querySelector('.bulle select[name=niveau_user]')?.value;
+  return v ? { niveau_user: v } : {};
+}
+
 async function confirmer(id) {
   if (!connecte()) return versInscription();
-  const r = await api({ action: 'rejoindre', id });
+  const r = await api({ action: 'rejoindre', id, ...niveauUser() });
   if (!r.ok) { message = erreur(r); await charger(); return; }
   await envoyerAttente(id);
   bulle = { id, etape: 'fait' };
@@ -353,7 +368,7 @@ async function confirmer(id) {
 
 async function creer() {
   if (!connecte()) return versInscription();
-  const r = await api({ action: 'creer', type, debut: bulle.nouveau });
+  const r = await api({ action: 'creer', type, niveau, debut: bulle.nouveau, ...niveauUser() });
   if (!r.ok) { message = erreur(r); rendreTout(); return; }
   await envoyerAttente(r.id);
   bulle = { id: r.id, etape: 'fait' };
@@ -488,6 +503,7 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   const b = e.target.closest('button, a');
   if (b?.closest('dialog')) return;
   if (b?.dataset.copier) return copier(b);
+  if (b?.dataset.niveau) { niveau = b.dataset.niveau; bulle = null; enAttente = []; return rendreTout(); }
   if (b?.dataset.type) { type = b.dataset.type; localStorage.setItem('cami-groupes-type', type); bulle = null; enAttente = []; return rendreTout(); }
   if (b?.dataset.vue) { vue = b.dataset.vue; localStorage.setItem('cami-groupes-vue', vue); bulle = null; return rendreTout(); }
   if (b?.dataset.pas !== undefined) {

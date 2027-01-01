@@ -113,7 +113,7 @@ form.edition button.annuler { font-size: 0.75em; }
 .fenetre label.genre select { font: inherit; padding: 0.1em 0.3em; border: 1px solid #aaa; border-radius: 3px; }
 .fenetre .cases label { grid-template-columns: none; display: inline-flex; gap: 0.4em; align-items: baseline; }
 .fenetre .cases { display: grid; gap: var(--ecart-cases); }
-.fenetre .cases label[hidden] { display: none; }
+.fenetre .cases label[hidden], .fenetre label[hidden] { display: none; }
 .fenetre label.cgu { grid-template-columns: none; display: inline-flex; gap: 0.4em; align-items: baseline; }
 .fenetre .boutons { display: flex; justify-content: space-between; align-items: center; margin-top: 0.4em; }
 .fenetre .bascule { font-size: 0.85em; }

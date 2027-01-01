@@ -311,7 +311,7 @@ async function sInscrire(form) {
   const f = Object.fromEntries(new FormData(form));
   const r = await api('compte.php', {
     action: 'inscription', email: f.email, mdp: f.mdp, pseudo: f.pseudo, genre: f.genre,
-    avertir: !!f.avertir, auditeur: !!f.auditeur, cgu: !!f.cgu, site_web: f.site_web, jour: enAttente,
+    avertir: !!f.avertir, auditeur: !!f.auditeur, cgu: !!f.cgu, niveau: f.niveau || '', site_web: f.site_web, jour: enAttente,
   });
   if (!r.ok) return messageFenetre(form, ERREURS_COMPTE[r.erreur] || 'Inscription impossible.');
   const presence = enAttente ? ` et votre présence au ${dateLongue(enAttente).toLowerCase()}` : '';
@@ -381,6 +381,10 @@ const retourDemande = params.get('retour');
 let retour = retourDemande && /^\/(?!\/)/.test(retourDemande) ? retourDemande : null;
 // Cases des Jeudis de l’analyse (avertissement, auditeur libre) : seulement pour un visiteur venu des Jeudis de l’analyse
 document.querySelectorAll('#formInscription label.jeudis').forEach((l) => { l.hidden = !!retour && !retour.startsWith('/jeudis-analyse'); });
+// Niveau (cours en groupe) : seulement pour un visiteur venu des cours en groupe, alors obligatoire
+const depuisGroupes = !!retour && retour.startsWith('/cours/groupes');
+document.querySelector('#formInscription label.niveau').hidden = !depuisGroupes;
+document.querySelector('#formInscription select[name=niveau]').required = depuisGroupes;
 if (compte === 'connexion' || compte === 'inscription') {
   history.replaceState(null, '', location.pathname);
   ouvrir(compte);

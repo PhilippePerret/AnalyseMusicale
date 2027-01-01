@@ -3,7 +3,7 @@
 // GET : cours à venir de tous les types, cours de l'user, disponibilités, créneaux occupés, catalogue des œuvres,
 //       cours à payer ; administrateur : paiements en attente (avec les adresses).
 // GET ?iban : IBAN de Philippe (fichier iban.pdf du dossier des données), user identifié seulement.
-// POST JSON {action, …} : rejoindre, creer, quitter, oeuvre_proposer, suite (cours annulé payé : credit | remboursement) ;
+// POST JSON {action, …} : rejoindre, creer (niveau du cours), niveau (niveau_user : niveau de l'user, aussi accepté avec rejoindre/creer), quitter, oeuvre_proposer, suite (cours annulé payé : credit | remboursement) ;
 //       administrateur : paiements_valider {codes}.
 require __DIR__ . '/_groupes.php';
 
@@ -30,7 +30,7 @@ function groupe_public(array $g, ?array $user, bool $admin): array {
   $statut = statut_groupe($g);
   $type = TYPES_GROUPE[$g['type']];
   $r = [
-    'id' => (int) $g['id'], 'type' => $g['type'], 'tarif' => $type['tarif'], 'debut' => $g['datetime'], 'duree' => (int) $g['duration'],
+    'id' => (int) $g['id'], 'type' => $g['type'], 'niveau' => $g['niveau'], 'tarif' => $type['tarif'], 'debut' => $g['datetime'], 'duree' => (int) $g['duration'],
     'statut' => $statut, 'places' => places_libres($g, $membres),
     'reserve' => $g['status'] === 'preset',   // complet mais pas payé par tous : liste de réserve ouverte
   ];
@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
   foreach (TYPES_GROUPE as $t => $v) $types[] = ['type' => $t] + $v;
   $reponse = [
     'ok' => true, 'maintenant' => date('Y-m-d H:i', maintenant_cours()), 'user' => user_public($user),
-    'types' => $types, 'groupes' => $groupes, 'occupes' => $occupes, 'dispos' => $dispos, 'duree' => DUREE_GROUPE,
+    'types' => $types, 'niveaux' => NIVEAUX_GROUPE, 'niveau' => $user ? niveau_user($user) : '', 'groupes' => $groupes, 'occupes' => $occupes, 'dispos' => $dispos, 'duree' => DUREE_GROUPE,
     'oeuvres_max' => OEUVRES_PAR_ELEVE,
   ];
   if ($user) {
@@ -117,8 +117,12 @@ if (!$user) erreur('connexion', 403);
 
 $resultat = function ($r) { if (is_string($r)) erreur($r); repondre(['ok' => true] + $r); };
 
+// Rejoindre ou créer : niveau de l'user obligatoire (donné avec la demande s'il n'est pas encore connu)
+if (in_array($action, ['rejoindre', 'creer', 'niveau'], true) && isset($e['niveau_user']) && !fixer_niveau($user, (string) $e['niveau_user'])) erreur('niveau_user');
+if ($action === 'niveau') repondre(['ok' => true, 'niveau' => niveau_user($user)]);
+if (in_array($action, ['rejoindre', 'creer'], true) && niveau_user($user) === '') erreur('niveau_user');
 if ($action === 'rejoindre') $resultat(rejoindre_groupe($user, entier($e['id'] ?? 0)));
-if ($action === 'creer') $resultat(creer_groupe($user, (string) ($e['type'] ?? ''), $e['debut'] ?? null));
+if ($action === 'creer') $resultat(creer_groupe($user, (string) ($e['type'] ?? ''), $e['debut'] ?? null, (string) ($e['niveau'] ?? 'debutant')));
 if ($action === 'quitter') $resultat(quitter_groupe($user, entier($e['id'] ?? 0), (string) ($e['choix'] ?? '')));
 if ($action === 'oeuvre_proposer') $resultat(proposer_oeuvre($user, entier($e['id'] ?? 0), $e));
 if ($action === 'suite') $resultat(choisir_suite($user, entier($e['id'] ?? 0), (string) ($e['choix'] ?? '')));

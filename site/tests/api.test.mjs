@@ -1214,15 +1214,17 @@ test('cours en groupe : création, rejoindre, liste de réserve, paiements, œuv
   assert.equal((await visiteur.post('groupes.php', { action: 'creer', type: 'B', debut: `${J} 10:30` })).erreur, 'connexion');
 
   const eleves = [];
-  for (let i = 1; i <= 6; i++) { const c = client(); await inscrireEtConfirmer(c, `groupe${i}@example.com`, { pseudo: `G${i}` }); eleves.push(c); }
+  for (let i = 1; i <= 6; i++) { const c = client(); await inscrireEtConfirmer(c, `groupe${i}@example.com`, { pseudo: `G${i}`, niveau: 'intermediaire' }); eleves.push(c); }
   const [e1, e2, e3, e4, e5, e6] = eleves;
+  assert.equal((await groupes(e1)).niveau, 'intermediaire');   // niveau donné à l'inscription
 
   // Création : hors disponibilités refusée ; créneau pris d'office, nom tiré au hasard, Philippe prévenu
   assert.equal((await e1.post('groupes.php', { action: 'creer', type: 'B', debut: `${J} 18:00` })).erreur, 'indisponible');
   let avant = readFileSync(mailFile, 'utf-8').length;
-  let r = await e1.post('groupes.php', { action: 'creer', type: 'B', debut: `${J} 10:30` });
+  let r = await e1.post('groupes.php', { action: 'creer', type: 'B', niveau: 'intermediaire', debut: `${J} 10:30` });
   assert.equal(r.ok, true);
   const gid = r.id;
+  assert.equal((await groupes(e1)).groupes.find((x) => x.id === gid).niveau, 'intermediaire');
   assert.match(r.code, /^[A-Z]{2}\d{2}$/);
   assert.ok(mails(avant).some((m) => m.startsWith('To: philippe.perret@analyse-musicale.fr') && /a créé un cours en groupe/.test(m)));
   assert.equal((await e2.post('groupes.php', { action: 'creer', type: 'A', debut: `${J} 11:00` })).erreur, 'occupe');
@@ -1322,4 +1324,26 @@ test('simulation locale : adresse du site (CAMI_SITE) dans les liens, SMS envoy�
   const mail = readFileSync(mails, 'utf-8');
   assert.match(mail, /To: sms-33612345678@simulation\.local/);
   assert.match(mail, /Essai/);
+});
+
+test('cours en groupe : niveau de l’élève obligatoire pour rejoindre ou créer, niveau du cours', { skip }, async () => {
+  const admin = await adminConnecte();
+  const groupes = async (c) => (await c.get('/api/groupes.php')).json();
+  const d = new Date(); d.setDate(d.getDate() + 45);
+  const J = d.toLocaleDateString('sv');
+  await admin.post('cours.php', { action: 'dispos_enregistrer', semaine: '', creneaux: [1, 2, 3, 4, 5, 6, 7].map((jour) => ({ jour, debut: '09:00', fin: '18:00' })) });
+  const sans = client();
+  await inscrireEtConfirmer(sans, 'niveau-absent@example.com');
+  const e = await groupes(sans);
+  assert.equal(e.niveau, '');
+  assert.deepEqual(Object.keys(e.niveaux), ['debutant', 'intermediaire', 'avance']);
+  assert.equal((await sans.post('groupes.php', { action: 'creer', type: 'A', niveau: 'avance', debut: `${J} 09:00` })).erreur, 'niveau_user');
+  assert.equal((await sans.post('groupes.php', { action: 'creer', type: 'A', niveau: 'avance', debut: `${J} 09:00`, niveau_user: 'x' })).erreur, 'niveau_user');
+  assert.equal((await sans.post('groupes.php', { action: 'creer', type: 'A', niveau: 'x', debut: `${J} 09:00`, niveau_user: 'debutant' })).erreur, 'niveau');
+  // Niveau de l'élève (débutant) fixé avec la demande ; cours créé à un autre niveau (avancé) : permis
+  const r = await sans.post('groupes.php', { action: 'creer', type: 'A', niveau: 'avance', debut: `${J} 09:00`, niveau_user: 'debutant' });
+  assert.equal(r.ok, true);
+  const apres = await groupes(sans);
+  assert.equal(apres.niveau, 'debutant');
+  assert.equal(apres.groupes.find((g) => g.id === r.id).niveau, 'avance');
 });

@@ -15,6 +15,7 @@ const TYPES_GROUPE = [
 const NOMS_GROUPES = ['Anacrouse', 'Après-midi', 'Bach', 'Batave', 'Beethoven', 'Broderie', 'Cadence', 'Chiffrage', 'Clair de Lune', 'Debussy',
   'Désinence', 'Dominante', 'Fauré', 'Faune', 'Harmonie', 'Italienne', 'Médiante', 'Mendelssohn', 'Modulation', 'Octave', 'Ravel', 'Scarlatti',
   'Schubert', 'Schumann', 'Sixte', 'Solfège', 'Sous-dominante', 'Stravinski', 'Syncope', 'Tacet', 'Tonique', 'Traviata', 'Verdi', 'Vivaldi'];
+const NIVEAUX_GROUPE = ['debutant' => 'Débutant', 'intermediaire' => 'Intermédiaire', 'avance' => 'Avancé'];
 const DUREE_GROUPE = 60;
 const OEUVRES_PAR_ELEVE = 2;
 const LIMITE_ANNULATIONS = 3;         // annulations de cours payés, par élève
@@ -163,16 +164,26 @@ function rejoindre_groupe(array $user, int $gid) {
   return ['state' => $state, 'code' => $code, 'paid' => (bool) $paye];
 }
 
+// Niveau de l'user (cours en groupe) : indiqué par lui, obligatoire pour rejoindre ou créer un cours
+function niveau_user(array $user): string { return (string) ($user['niveau'] ?? ''); }
+function fixer_niveau(array &$user, string $niveau): bool {
+  if (!isset(NIVEAUX_GROUPE[$niveau])) return false;
+  db()->prepare('UPDATE users SET niveau = ? WHERE id = ?')->execute([$niveau, $user['id']]);
+  $user['niveau'] = $niveau;
+  return true;
+}
+
 // Création d'un cours par un user : créneau dans les disponibilités, hors cours solo/binôme et autres groupes
-function creer_groupe(array $user, string $type, $debut) {
+function creer_groupe(array $user, string $type, $debut, string $niveau = 'debutant') {
   if (!isset(TYPES_GROUPE[$type])) return 'type';
+  if (!isset(NIVEAUX_GROUPE[$niveau])) return 'niveau';
   if (!debut_valide($debut)) return 'debut';
   if (strtotime($debut) <= maintenant_cours()) return 'passe';
   if (!dans_dispos($debut, DUREE_GROUPE)) return 'indisponible';
   if (!creneau_libre($debut, DUREE_GROUPE) || !creneau_libre_groupes($debut, DUREE_GROUPE)) return 'occupe';
   $nom = nom_libre();
-  db()->prepare('INSERT INTO groupcursus (type, name, status, duration, datetime, created_by, created_at) VALUES (?, ?, \'opened\', ?, ?, ?, ?)')
-    ->execute([$type, $nom, DUREE_GROUPE, $debut, $user['id'], date('Y-m-d H:i:s')]);
+  db()->prepare('INSERT INTO groupcursus (type, niveau, name, status, duration, datetime, created_by, created_at) VALUES (?, ?, ?, \'opened\', ?, ?, ?, ?)')
+    ->execute([$type, $niveau, $nom, DUREE_GROUPE, $debut, $user['id'], date('Y-m-d H:i:s')]);
   $gid = (int) db()->lastInsertId();
   $r = rejoindre_groupe($user, $gid);
   $g = groupcursus($gid);

@@ -44,18 +44,21 @@ if ($action === 'inscription') {
   $genre = $e['genre'];
   $prefs = (!empty($e['avertir']) ? PREF_AVERTIR : 0) | (!empty($e['auditeur']) ? PREF_AUDITEUR : 0);
   $pseudo = texte($e['pseudo'] ?? '', 60);
+  $niveau = in_array($e['niveau'] ?? '', ['debutant', 'intermediaire', 'avance'], true) ? $e['niveau'] : '';   // cours en groupe
   $jeton = bin2hex(random_bytes(16));
   $champs = [$pseudo, password_hash($mdp, PASSWORD_DEFAULT), $genre, $prefs, $jeton, $jour, date('Y-m-d H:i:s')];
 
   if ($existant && $existant['confirme']) {   // déjà confirmé (ajouté) : mot de passe actif seulement après confirmation de l'adresse
     db()->prepare('UPDATE users SET pseudo = ?, mdp_attente = ?, genre = ?, prefs = ?, jeton = ?, presence_attente = ?, cgu_le = ? WHERE id = ?')
       ->execute(array_merge([$pseudo !== '' ? $pseudo : (string) $existant['pseudo']], array_slice($champs, 1), [$existant['id']]));
+    if ($niveau !== '') db()->prepare('UPDATE users SET niveau = ? WHERE id = ?')->execute([$niveau, $existant['id']]);
   } elseif ($existant) {   // inscription non confirmée : mise à jour et nouvel envoi
     db()->prepare('UPDATE users SET pseudo = ?, mdp = ?, genre = ?, prefs = ?, jeton = ?, presence_attente = ?, cgu_le = ? WHERE id = ?')
       ->execute(array_merge($champs, [$existant['id']]));
+    if ($niveau !== '') db()->prepare('UPDATE users SET niveau = ? WHERE id = ?')->execute([$niveau, $existant['id']]);
   } else {
-    db()->prepare('INSERT INTO users (pseudo, mdp, genre, prefs, jeton, presence_attente, cgu_le, email, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      ->execute(array_merge($champs, [$email, date('Y-m-d H:i:s')]));
+    db()->prepare('INSERT INTO users (pseudo, mdp, genre, prefs, jeton, presence_attente, cgu_le, email, cree_le, niveau) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      ->execute(array_merge($champs, [$email, date('Y-m-d H:i:s'), $niveau]));
   }
 
   $lien = SITE . '/api/confirmer.php?jeton=' . $jeton;
