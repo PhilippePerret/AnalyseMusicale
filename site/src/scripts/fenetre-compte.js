@@ -51,6 +51,8 @@ export function ouvrirCompte(quoi, intro = '') {
   introCourante = intro;
   $('fConnexion').hidden = quoi !== 'connexion';
   $('fInscription').hidden = quoi !== 'inscription';
+  const bouton = $('formInscription').querySelector('button.bouton');
+  bouton.hidden = false; bouton.disabled = false;
   $('introInscription').textContent = intro;
   $('introInscription').hidden = !intro;
   document.querySelectorAll('.fenetre .message').forEach((m) => { m.hidden = true; });
@@ -73,14 +75,16 @@ async function seConnecter(form) {
 
 async function sInscrire(form) {
   const f = Object.fromEntries(new FormData(form));
+  const bouton = form.querySelector('button.bouton');
+  bouton.disabled = true;   // un seul envoi à la fois
   const r = await api({
     action: 'inscription', email: f.email, mdp: f.mdp, pseudo: f.pseudo, genre: f.genre,
     avertir: !!f.avertir, auditeur: !!f.auditeur, cgu: !!f.cgu, niveau: f.niveau || '', site_web: f.site_web,
     ...(opts.extra?.() || {}),
   });
-  if (!r.ok) return messageFenetre(form, ERREURS_COMPTE[r.erreur] || 'Inscription impossible.');
+  if (!r.ok) { bouton.disabled = false; return messageFenetre(form, ERREURS_COMPTE[r.erreur] || 'Inscription impossible.'); }
   messageFenetre(form, `Un mail vient de vous être envoyé à <strong>${esc(f.email)}</strong>. Cliquez sur le lien qu’il contient pour confirmer votre inscription${opts.suffixeMail?.() || ''}.`, true);
-  form.querySelector('button.bouton').disabled = true;
+  bouton.hidden = true;   // inscription envoyée : plus de bouton
   // Page où revenir après le clic sur le lien de confirmation (ouvert depuis le mail)
   try { if (opts.retour) localStorage.setItem('cami-retour', opts.retour); } catch {}
 }

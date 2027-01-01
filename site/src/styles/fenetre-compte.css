@@ -22,3 +22,4 @@
 .fenetre .piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .fenetre .intro { margin: 0 0 0.6em; font-size: 0.9em; }
 .fenetre .intro[hidden] { display: none; }
+.fenetre .bouton[hidden] { display: none; }
