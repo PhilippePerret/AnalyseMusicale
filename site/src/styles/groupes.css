@@ -1,7 +1,7 @@
 /* Cours en groupe (/cours/groupes/) — couleurs : 1) on peut rejoindre (vert fort) ; 2) liste de réserve ; 3) le reste, discret */
 .groupes-page { --g-fort: #3f8f4f; --g-moyen: #b9dcc0; --g-texte: #2a6a37; --discret: #f0f2f4; --discret-texte: #8a96a0; }
 /* Tarifs et niveaux : boutons poussoirs exclusifs (comme Liste | Semaine | Mois) */
-.groupes-page .onglets-types { display: flex; align-items: center; gap: 1em; margin-bottom: 1.2em; }
+.groupes-page .onglets-types { display: flex; align-items: center; gap: 1em; margin-bottom: 2.4em; }   /* bande Effectif / Niveau détachée du reste */
 .groupes-page .onglets-types .tarifs, .groupes-page .onglets-types .niveaux { display: inline-flex; align-items: center; }
 .groupes-page .onglets-types .niveaux { margin-left: auto; }
 .groupes-page .onglets-types .onglet { font: inherit; padding: 0.15em 0.8em; white-space: nowrap; border: 1px solid #aaa; border-left: none; background: var(--fond); color: var(--texte); cursor: pointer; }
@@ -94,7 +94,7 @@
 .groupes-page .barre .mon-niveau { margin-left: auto; font-size: 0.9em; }
 .groupes-page .barre .mon-niveau select { font: inherit; padding: 0.1em 0.3em; border: 1px solid #aaa; border-radius: 3px; }
 .groupes-page .semaine .col-jour.passe .dispo { cursor: not-allowed; }
-.groupes-page .barre { margin-bottom: 1.2em; }
+.groupes-page .barre { margin-bottom: 0.3em; }   /* Semaine | Mois | Liste : juste au-dessus du calendrier (messages entre Effectif/Niveau et cette barre) */
 /* Zone des messages : place réservée (la page ne bouge pas), fond coloré */
 .groupes-page .zone-messages { min-height: 2.6em; margin: 0 0 1.2em; padding: 0.6em 1em; background: #fff8e6; border-radius: 4px; display: flex; align-items: center; }
 .groupes-page .zone-messages.vide { background: none; }
