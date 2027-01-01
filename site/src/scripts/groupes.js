@@ -139,8 +139,11 @@ function rendreTout() {
   else if (vue === 'semaine') rendreSemaine();
   else rendreMois();
   $('legende').innerHTML = vue === 'liste' ? '' : vue === 'semaine'
-    ? 'Zones blanches : heures où Philippe Perret est disponible. Cliquer sur un cours pour le rejoindre, sur une heure libre pour créer un cours.'
-    : 'Cliquer sur un cours pour le rejoindre, sur un jour pour voir sa semaine.';
+    ? 'Cliquez sur un cours pour le rejoindre. Cliquez sur un créneau libre pour inaugurer un cours.'
+    : 'Cliquez sur un cours pour le rejoindre. Cliquez sur un jour pour voir sa semaine.';
+  // Aucun cours à rejoindre (tarif et niveau choisis) : invitation à en créer un
+  $('premier').hidden = vue === 'liste' || duType().some((g) => ['opened', 'preset'].includes(g.statut));
+  rendreMonNiveau();
 }
 
 // --- Cours à payer (tous types confondus) ---
@@ -169,6 +172,17 @@ function rendrePanier() {
   }
   $('panier').innerHTML = html;
   $('panier').hidden = !html;
+}
+
+// Élève identifié sans niveau : lien « Définissez votre niveau » (menu + Enregistrer à sa place)
+let choixNiveau = false;
+function rendreMonNiveau() {
+  const el = $('monNiveau');
+  el.hidden = !connecte() || !!etat.niveau;
+  if (el.hidden) return;
+  el.innerHTML = choixNiveau
+    ? `<select id="niveauChoisi">${Object.entries(etat.niveaux).map(([n, nom]) => `<option value="${n}"${n === niveau ? ' selected' : ''}>${nom}</option>`).join('')}</select> <button type="button" class="bouton" data-niveau-ok>Enregistrer</button>`
+    : '<a href="#" data-definir-niveau>Définissez votre niveau</a>';
 }
 
 function rendreOnglets() {
@@ -503,6 +517,12 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   const b = e.target.closest('button, a');
   if (b?.closest('dialog')) return;
   if (b?.dataset.copier) return copier(b);
+  if (b?.hasAttribute('data-definir-niveau')) { e.preventDefault(); choixNiveau = true; return rendreMonNiveau(); }
+  if (b?.hasAttribute('data-niveau-ok')) {
+    const r = await api({ action: 'niveau', niveau_user: $('niveauChoisi').value });
+    if (r.ok) { choixNiveau = false; niveau = r.niveau; await charger(); }
+    return;
+  }
   if (b?.dataset.niveau) { niveau = b.dataset.niveau; bulle = null; enAttente = []; return rendreTout(); }
   if (b?.dataset.type) { type = b.dataset.type; localStorage.setItem('cami-groupes-type', type); bulle = null; enAttente = []; return rendreTout(); }
   if (b?.dataset.vue) { vue = b.dataset.vue; localStorage.setItem('cami-groupes-affichage', vue); bulle = null; return rendreTout(); }

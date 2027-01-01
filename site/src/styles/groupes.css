@@ -39,6 +39,7 @@
 .groupes-page .semaine .bloc.occupe { cursor: default; }
 .groupes-page .semaine .bloc.nouveau { background: #fff; color: var(--survol); border: 2px dashed var(--survol); }
 .groupes-page .semaine .bloc.choisi { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--survol); }
+.groupes-page .semaine .col-jour { cursor: not-allowed; }   /* hors disponibilités */
 .groupes-page .semaine .col-jour .dispo { cursor: pointer; }
 .groupes-page table.mois .puce { white-space: normal; }
 /* Bulle (cours choisi, confirmation, création) */
@@ -88,3 +89,9 @@
 .paiements-groupes .boutons { display: flex; justify-content: space-between; }
 .paiements-groupes .message.ok { color: #2a6a37; margin: 0; }
 .groupes-page #contenu { margin-top: 1.2em; }
+
+.groupes-page .bulle { cursor: default; }
+.groupes-page .barre .mon-niveau { margin-left: auto; font-size: 0.9em; }
+.groupes-page .barre .mon-niveau select { font: inherit; padding: 0.1em 0.3em; border: 1px solid #aaa; border-radius: 3px; }
+.groupes-page .premier { font-weight: 600; color: var(--principal); margin: 0.3em 0 0.5em; }
+.groupes-page .semaine .col-jour.passe .dispo { cursor: not-allowed; }

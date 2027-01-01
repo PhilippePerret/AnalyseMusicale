@@ -15,7 +15,8 @@
   --colonne: 840px;
   --marge: clamp(1rem, 4vw, 2em);
   /* Formulaires (charte) : écart entre les champs, écart entre les cases à cocher (toutes au même écart, groupées),
-     libellés d'une seule ligne (jamais coupés) */
+     libellés d'une seule ligne (jamais coupés).
+     Textes d'action : TOUJOURS à l'impératif (« Cliquez… »), JAMAIS à l'infinitif (« Cliquer… ») */
   --ecart-champs: 0.4em;
   --ecart-cases: 0.2em;
 }
