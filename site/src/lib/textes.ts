@@ -3,7 +3,7 @@
 // ou une liste « clé:: libellé » (menus, messages). Attributs d'en-tête (:titre:…) : textes courts.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { load } from '@asciidoctor/core';
+import { load, convert } from '@asciidoctor/core';
 import { marqueCami } from './site';
 
 // HTML → texte brut (menus, messages affichés par le script de la page)
@@ -21,6 +21,8 @@ export async function textes(nom: string) {
   const t = {
     // Attribut d'en-tête (texte brut)
     attr: (nom: string) => String(doc.getAttribute(nom) ?? ''),
+    // Attribut mis en forme (gras, italique, retour à la ligne : ligne terminée par « + \ »)
+    attrHtml: async (nom: string) => marqueCami(String(await convert(String(doc.getAttribute(nom) ?? ''), { doctype: 'inline' }))),
     // Paragraphe : HTML en ligne (gras, italique, liens)
     ligne: async (id: string) => marqueCami(String(await (await bloc(id)).getContent())),
     // Bloc -- … -- : HTML complet (paragraphes)

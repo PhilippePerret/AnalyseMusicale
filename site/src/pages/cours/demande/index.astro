@@ -21,7 +21,7 @@ const FREQUENCES = await T.listeBrute('frequences');
 const CONNAISSANCES = await T.listeBrute('connaissances');
 const NIVEAUX = await T.listeBrute('niveaux');
 ---
-<Base title={T.attr('titre')} heading={T.attr('titre-page')} objetContact="cours" description={T.attr('description')}>
+<Base title={T.attr('titre')} heading={T.attr('titre-page')} headingHtml={await T.attrHtml('titre-page')} objetContact="cours" description={T.attr('description')}>
   <div class="row demande-cours">
     <p class="retour-cours"><a href="/cours/" set:html={await T.ligne('retour')}></a></p>
 
