@@ -14,6 +14,10 @@
   --fond: #ffffff;
   --colonne: 840px;
   --marge: clamp(1rem, 4vw, 2em);
+  /* Formulaires (charte) : écart entre les champs, écart entre les cases à cocher (toutes au même écart, groupées),
+     libellés d'une seule ligne (jamais coupés) */
+  --ecart-champs: 0.4em;
+  --ecart-cases: 0.2em;
 }
 
 * { box-sizing: border-box; }
