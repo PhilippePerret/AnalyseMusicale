@@ -118,7 +118,7 @@ h1.titre-page {
   line-height: 1.15;
   margin-bottom: 0;
 }
-h1.row.titre-page { margin-top: 0.3em; }
+h1.row.titre-page { margin-top: 1em; }
 
 /* Bande grise d'introduction */
 .bande-grise {

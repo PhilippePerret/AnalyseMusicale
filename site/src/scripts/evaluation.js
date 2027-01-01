@@ -1,0 +1,15 @@
+// Page /evaluation/ : résultat de chaque test (enregistré à la fin du test) affiché dans son cadre.
+// localStorage « cami-evaluation » : { lecture: { niveau }, theorie: { niveau } } ; niveau : debutant | intermediaire | avance.
+// Paramètre ?retour=/chemin/ transmis aux tests (retour à la page d'origine une fois l'évaluation passée).
+const NOMS = { debutant: 'Débutant', intermediaire: 'Intermédiaire', avance: 'Avancé' };
+let resultats = {};
+try { resultats = JSON.parse(localStorage.getItem('cami-evaluation') || '{}'); } catch {}
+const retour = new URLSearchParams(location.search).get('retour');
+document.querySelectorAll('.evaluation-page a[data-test]').forEach((a) => {
+  if (retour && /^\/(?!\/)/.test(retour)) a.href += '?retour=' + encodeURIComponent(retour);
+  const r = resultats[a.dataset.test];
+  if (!r || !NOMS[r.niveau]) return;
+  const bloc = a.querySelector('.resultat');
+  bloc.querySelector('strong').textContent = NOMS[r.niveau];
+  bloc.hidden = false;
+});

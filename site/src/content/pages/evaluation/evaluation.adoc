@@ -1,0 +1,14 @@
+// Textes de la page /evaluation/ (évaluation du niveau d'analyse).
+// Chaque texte est repéré par [#identifiant] : ne pas modifier les identifiants.
+:textes-page:
+:titre: Évaluez votre niveau d’analyste !
+:description: Évaluation du niveau d’analyse musicale : lecture d’une partition et connaissances théoriques.
+
+[#lecture]
+Estimer son niveau de lecture
+
+[#theorie]
+Connaissances théoriques
+
+[#resultat]
+Votre niveau :
