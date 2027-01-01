@@ -59,3 +59,60 @@
     - Tonalité de Do majeur
     - Tonalité de Do mineur
     - Tonalité de Si mineur
+
+- question: Comment s'appelle cet effet en Do mineur ?
+  image: napolitaine-en-do-mineur.png
+  bonne: Une napolitaine
+  autres: 
+    - Une sixte augmentée
+    - Une substitution
+    - Une diminution
+
+- question: Ces deux notes, par enharmonie produise-t-elle le même son ?
+  image: enharmonie-same.png
+  bonne: Oui
+  autres:
+    - Non
+
+- question: Qu'est-ce que la tierce picarde ?
+  bonne: La fin majeure d'une pièce en mineur
+  autres:
+    - La tierce majorisée d'un accord mineur
+    - L'intervalle de tierce augmentée
+    - L'intervalle de tierce diminuée
+
+- question: Quelle durée a un temps dans cette métrique ?
+  image: metrique-six-huit.png
+  bonne: Une noire pointée
+  autres:
+    - Un temps fait toujours une noire
+    - Une noire
+    - Une croche
+  
+- question: Combien de temps possède cette mesure ?
+  image: metrique-neuf-huit.png
+  bonne: 3
+  autres:
+    - 9
+    - 8
+
+- question: Cette métrique est-elle ternaire ou binaire ?
+  image: metrique-trois-quatre.png
+  bonne: Binaire
+  autres:
+    - Ternaire
+    - Ni l'une ni l'autre
+    
+- question: En notation batave, que veux dire le signe « S »
+  bonne: Rien du tout
+  autres:
+    - Le signe bémol
+    - Le signe dièze
+    - La fin du morceau
+    
+- question: En notation batave, que veux dire le signe « H »
+  bonne: Le Si bécarre
+  autres:
+    - Rien du tout
+    - Le Si bémol
+    - Le Si double bémols

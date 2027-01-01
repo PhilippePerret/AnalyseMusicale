@@ -49,7 +49,7 @@
 .test-eval .annuler a.bouton { font-size: 0.9em; padding: 0.3em 1.2em; border-color: #aaa; color: var(--texte); }
 .test-eval .annuler a.bouton:hover { border-color: var(--survol); color: var(--survol); }
 
-/* Quiz : consigne, jauge (un segment par question), réponses une par ligne avec lettre à cocher */
+/* Quiz : consigne, jauge (un segment par question), réponses une par ligne, à cliquer */
 .test-eval .consigne { font-size: 0.95em; margin: 0.4em 0 0; }
 .test-eval .jauge { display: flex; gap: 3px; height: 6px; margin: 0 0 1.2em; }
 .test-eval .jauge i { flex: 1; background: #eee; border-radius: 3px; }
@@ -59,15 +59,8 @@
 .test-eval .question { font-size: 1.2em; margin: 0.6em 0 0; }
 .test-eval .question-image { display: block; max-width: 100%; height: auto; margin: 1em auto 0; }
 .test-eval ol.reponses { list-style: none; margin: 1.4em auto 0; padding: 0; max-width: 30em; text-align: left; display: grid; gap: 0.5em; }
-.test-eval ol.reponses label { display: flex; align-items: center; gap: 0.8em; padding: 0.45em 0.7em; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; }
-.test-eval ol.reponses label:hover { border-color: var(--survol); }
-.test-eval ol.reponses input { position: absolute; opacity: 0; pointer-events: none; }
-.test-eval ol.reponses .lettre { flex: 0 0 auto; width: 1.9em; height: 1.9em; display: flex; align-items: center; justify-content: center; border: 1px solid #aaa; border-radius: 4px; font-weight: 600; color: var(--principal); }
-.test-eval ol.reponses input:checked + .lettre { background: var(--principal); border-color: var(--principal); color: #fff; }
-.test-eval ol.reponses label:has(input:checked) { border-color: var(--principal); }
-.test-eval ol.reponses input:focus-visible + .lettre { outline: 2px solid var(--survol); outline-offset: 2px; }
-.test-eval .bouton.plein:disabled { opacity: 0.4; cursor: default; }
-.test-eval .bouton.plein:disabled:hover { background: var(--principal); border-color: var(--principal); }
+.test-eval ol.reponses button { display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; font-size: 1.05em; padding: 0.55em 0.9em; border: 1px solid #ddd; border-radius: 6px; background: var(--fond); color: var(--texte); cursor: pointer; }
+.test-eval ol.reponses button:hover { border-color: var(--survol); color: var(--survol); }
 
 @media (max-width: 520px) {
   .test-eval .carte { padding: 1.2em 0.9em 1.4em; }

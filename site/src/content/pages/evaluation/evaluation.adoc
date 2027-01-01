@@ -61,9 +61,6 @@ Attention ! Une mauvaise réponse retire un point. Utilisez plutôt le choix «
 [#theorie-commencer]
 Commencer le quiz
 
-[#theorie-valider]
-Valider
-
 [#theorie-note]
 Note :
 

@@ -126,14 +126,15 @@ test('test de lecture : réglages lus dans le fichier des textes, police musical
   assert.ok(existsSync(join(DIST, 'fonts', 'Leland.otf')));
 });
 
-test('quiz : titre cohérent avec le test de lecture, consigne, lettres à cocher, jauge', () => {
+test('quiz : titre cohérent avec le test de lecture, consigne, réponses à cliquer (sans validation), jauge', () => {
   const h = page('evaluation/theorie').replace(/ data-astro-cid-\w+/g, '');
   assert.match(h, /<h1 class="row titre-page">Estimez vos connaissances théoriques<\/h1>/);
   assert.match(page('evaluation/lecture'), /<h1 class="row titre-page">Estimez votre vitesse de lecture<\/h1>/);
   assert.match(h, /class="consigne"/);
   assert.match(h, /id="jauge"/);
   const src = readFileSync(join(RACINE, 'src', 'scripts', 'theorie.js'), 'utf-8');
-  assert.match(src, /<span class="lettre">\$\{LETTRES\[k\]\}<\/span>/);
+  assert.match(src, /<li><button type="button" data-valeur="\$\{v\}">/);
+  assert.doesNotMatch(src, /valider|LETTRES/);
   assert.match(src, /v > 0 \? 'bon' : v < 0 \? 'faux' : 'neutre'/);
 });
 

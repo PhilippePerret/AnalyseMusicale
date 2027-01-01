@@ -1,11 +1,10 @@
 // Quiz des connaissances théoriques (/evaluation/theorie/) : 20 questions du stock au hasard (toutes s'il y en a moins),
-// réponses mélangées, une par ligne, lettre à cocher (A, B, C…), « Vous ne savez pas » en dernier, puis « Valider ».
+// réponses mélangées, une par ligne, « Vous ne savez pas » en dernier ; un clic sur une réponse y répond.
 // Bonne réponse +1, mauvaise −1, « Vous ne savez pas » 0. Jauge : segment vert (bonne), rouge (mauvaise), gris (ne sait pas) ;
 // note sur 20 (arrondie) au fur et à mesure.
 import { NOMS_NIVEAUX, enregistrerResultat, lienEvaluation } from './resultats.js';
 
 const NB_QUESTIONS = 20, SUR = 20;
-const LETTRES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const $ = (id) => document.getElementById(id);
 const R = JSON.parse($('test').dataset.reglages);
 const melange = (t) => { t = [...t]; for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; };
@@ -41,16 +40,13 @@ function suivante() {
   $('image').hidden = !q.image;
   if (q.image) $('image').src = q.image; else $('image').removeAttribute('src');
   const choix = [...melange([q.bonne, ...q.autres]).map((c) => [c, c === q.bonne ? 1 : -1]), [R.neSaitPas, 0]];
-  $('choix').innerHTML = choix.map(([c, v], k) =>
-    `<li><label><input type="radio" name="reponse" value="${v}"><span class="lettre">${LETTRES[k]}</span><span class="texte">${esc(c)}</span></label></li>`).join('');
-  $('valider').disabled = true;
+  $('choix').innerHTML = choix.map(([c, v]) => `<li><button type="button" data-valeur="${v}">${esc(c)}</button></li>`).join('');
 }
 
-$('choix').addEventListener('change', () => { $('valider').disabled = false; });
-$('valider').addEventListener('click', () => {
-  const coche = $('choix').querySelector('input:checked');
-  if (!coche) return;
-  const v = Number(coche.value);
+$('choix').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const v = Number(b.dataset.valeur);
   points += v;
   $('jauge').children[i].className = v > 0 ? 'bon' : v < 0 ? 'faux' : 'neutre';
   suivante();

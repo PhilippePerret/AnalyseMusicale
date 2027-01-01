@@ -1,6 +1,6 @@
 ---
 // Évaluation du niveau : Estimez vos connaissances théoriques. 20 questions tirées du stock (questions.yaml, dossier des textes).
-// Départ : consigne + « Commencer le quiz ». Chaque question : réponses au hasard, une par ligne, lettre (A, B, C…) à cocher,
+// Départ : consigne + « Commencer le quiz ». Chaque question : réponses au hasard, une par ligne, clic = réponse,
 // « Vous ne savez pas » en dernier (0 point) ; bonne réponse +1, mauvaise −1. Jauge : un segment par question (vert : bonne,
 // rouge : mauvaise), note sur 20 au fur et à mesure. Niveau selon les points (seuils dans evaluation.adoc), enregistré,
 // puis retour à /evaluation/. Script : src/scripts/theorie.js.
@@ -52,7 +52,6 @@ const titre = await T.ligneBrute('theorie-titre');
         <p class="question" id="enonce"></p>
         <img class="question-image" id="image" alt="" hidden>
         <ol class="reponses" id="choix"></ol>
-        <p class="actions"><button type="button" class="bouton plein" id="valider" disabled set:html={await T.ligne('theorie-valider')}></button></p>
       </div>
       <div id="victoire" hidden>
         <p class="res" id="points"></p>
