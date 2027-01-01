@@ -59,7 +59,7 @@ const vues = new Map();
 if (problemes.length) console.warn(`[évaluation] questions.yaml :\n  ${problemes.join('\n  ')}`);
 const reglages = {
   seuils: { avance: Number(T.attr('theorie-avance')), intermediaire: Number(T.attr('theorie-intermediaire')), debutant: Number(T.attr('theorie-debutant')) },
-  duree: Number(T.attr('theorie-duree')) || 8,
+  duree: Number(T.attr('theorie-duree')) || 10,
   temps: await T.ligneBrute('theorie-temps'),
   question: await T.ligneBrute('theorie-question'),
   note: await T.ligneBrute('theorie-note'),
