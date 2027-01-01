@@ -599,3 +599,23 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
 });
 
 charger();
+
+// Survol d'une heure libre (semaine) : rectangle « de 9:30 à 10:30 » à l'endroit du futur cours
+const survol = document.createElement('div');
+survol.className = 'bloc survol-heure';
+document.querySelector('.groupes-page').addEventListener('mousemove', (e) => {
+  const col = e.target.closest('.col-jour');
+  if (!col || !e.target.closest('.dispo') || e.target.closest('.bloc:not(.survol-heure), .bulle') || bulle?.nouveau) { survol.remove(); return; }
+  const r = col.getBoundingClientRect();
+  const sem = col.closest('.semaine');
+  const h0 = Number(sem.style.getPropertyValue('--h0'));
+  const parMinute = r.height / (Number(sem.style.getPropertyValue('--h1')) - h0);
+  const m = h0 + Math.floor((e.clientY - r.top) / parMinute / PAS_CLIC) * PAS_CLIC;
+  const debut = `${col.dataset.k} ${deux(Math.floor(m / 60))}:${deux(m % 60)}`;
+  if (!heureLibre(debut, etat.duree)) { survol.remove(); return; }
+  survol.style.setProperty('--debut', m);
+  survol.style.setProperty('--duree', etat.duree);
+  survol.textContent = horaire(debut, etat.duree);
+  if (survol.parentNode !== col) col.append(survol);
+});
+document.querySelector('.groupes-page').addEventListener('mouseleave', () => survol.remove());

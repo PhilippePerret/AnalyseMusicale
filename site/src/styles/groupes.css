@@ -100,3 +100,5 @@
 .groupes-page .zone-messages.vide { background: none; }
 .groupes-page .zone-messages.centre { justify-content: center; text-align: center; font-weight: 600; color: var(--principal); }
 .groupes-page .semaine .mois-coin { align-self: end; font-size: 0.95em; font-weight: 700; color: var(--principal); text-transform: capitalize; line-height: 1.1; padding-bottom: 0.2em; }
+/* Survol d'une heure libre : rectangle discret de l'heure du futur cours */
+.groupes-page .semaine .bloc.survol-heure { pointer-events: none; background: rgba(61, 106, 150, 0.08); border: 1px dashed var(--survol); color: var(--survol); border-radius: 3px; font-size: 0.75em; padding: 0.1em 0.3em; white-space: nowrap; overflow: hidden; }
