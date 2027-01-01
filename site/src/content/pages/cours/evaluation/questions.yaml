@@ -1,0 +1,24 @@
+# Stock des questions du quiz « Connaissances théoriques » (/cours/evaluation/)
+# 20 questions tirées au hasard à chaque quiz.
+# Réponses affichées dans un ordre au hasard, suivies de « Vous ne savez pas. » (ajoutée d'office).
+#
+# Chaque question :
+#   question : le texte de la question
+#   image    : (facultatif) nom d'un fichier du dossier images/ voisin (extrait de partition…)
+#   bonne    : la bonne réponse
+#   autres   : les mauvaises réponses
+
+- question: Combien de dièses porte l'armure de ré majeur ?
+  bonne: Deux
+  autres:
+    - Un
+    - Trois
+    - Aucun
+
+- question: Quel est l'accord de dominante de do majeur ?
+  image:
+  bonne: Sol – si – ré
+  autres:
+    - Fa – la – do
+    - Mi – sol – si
+    - Ré – fa – la
