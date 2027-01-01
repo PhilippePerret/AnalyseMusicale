@@ -165,7 +165,7 @@ function rendreTout() {
   const aucun = vue !== 'liste' && !duType().some((g) => ['opened', 'preset'].includes(g.statut));
   const genre = etat.user && etat.user.genre;
   const premier = genre === 'F' ? 'la première' : genre === 'H' ? 'le premier' : 'la première ou le premier';
-  afficherMessage(aucun ? `Soyez ${premier} à inaugurer un cours !` : '', true);
+  afficherMessage(aucun ? `Soyez ${premier} à inaugurer un nouveau cours !` : '', true);
   rendreMonNiveau();
 }
 
