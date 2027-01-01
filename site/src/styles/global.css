@@ -4,6 +4,11 @@
   --principal: #3e4a54;   /* ardoise : titres, liens, bordures */
   --survol: #3d6a96;      /* bleu : survol */
   --courant: #48a45c;     /* vert : séance du jour uniquement */
+  /* Couleurs des niveaux (A1 ; rouge B3) : cours en groupe, évaluation */
+  --niveau-padawan: #9b7bb8;   /* G4 : sous 6 points aux tests d'évaluation */
+  --niveau-debutant: #e0a23a;
+  --niveau-intermediaire: #d9731f;
+  --niveau-avance: #e0241b;
   --vert-titre: var(--principal);
   --vert-lien: #d18700;
   --vert-survol: var(--survol);
@@ -14,6 +19,11 @@
   --fond: #ffffff;
   --colonne: 840px;
   --marge: clamp(1rem, 4vw, 2em);
+  /* Formulaires (charte) : écart entre les champs, écart entre les cases à cocher (toutes au même écart, groupées),
+     libellés d'une seule ligne (jamais coupés).
+     Textes d'action : TOUJOURS à l'impératif (« Cliquez… »), JAMAIS à l'infinitif (« Cliquer… ») */
+  --ecart-champs: 0.4em;
+  --ecart-cases: 0.2em;
 }
 
 * { box-sizing: border-box; }
@@ -78,7 +88,7 @@ header.site .logo {
   gap: 0;
 }
 header.site .logo .marque { display: inline-flex; align-items: center; gap: 0.4em; }
-header.site .logo .accueil { font-size: 0.55em; letter-spacing: 0.15em; color: var(--gris-logo); padding-left: 0.3em; }
+header.site .logo .accueil { font-size: 0.55em; letter-spacing: 0.15em; color: var(--gris-logo); padding: 0 0 0 0.3em; }
 header.site .logo:hover .accueil { color: var(--survol); }
 header.site .logo img { width: 80px; }
 header.site .logo .marque span {
@@ -113,6 +123,7 @@ h1.titre-page {
   line-height: 1.15;
   margin-bottom: 0;
 }
+h1.row.titre-page { margin-top: 1em; }
 
 /* Bande grise d'introduction */
 .bande-grise {

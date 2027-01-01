@@ -1,0 +1,77 @@
+// Textes de la page /evaluation/ (évaluation du niveau d'analyse).
+// Chaque texte est repéré par [#identifiant] : ne pas modifier les identifiants.
+:textes-page:
+:titre: Évaluez votre niveau d’analyste !
+:description: Évaluation du niveau d’analyse musicale : lecture d’une partition et connaissances théoriques.
+// Test de lecture — temps maximal (en secondes, pour les 15 notes) de chaque niveau ; au-delà du temps « débutant » : padawan.
+:lecture-avance: 50
+:lecture-intermediaire: 100
+:lecture-debutant: 200
+// Armure : jusqu'à ce nombre de dièses ou de bémols ; altérations accidentelles : pourcentage des notes
+:lecture-armure-max: 4
+:lecture-alterations: 25
+// Quiz — points minimaux de chaque niveau ; en dessous du minimum « débutant » : padawan.
+:theorie-avance: 18
+:theorie-intermediaire: 14
+:theorie-debutant: 6
+
+[#estimez]
+Estimez…
+
+[#lecture]
+Votre vitesse de lecture
+
+[#theorie]
+Vos connaissances théoriques
+
+[#resultat]
+Votre niveau :
+
+// --- Test de lecture (/evaluation/lecture/) ---
+
+[#lecture-titre]
+Estimez votre vitesse de lecture
+
+[#lecture-commencer]
+Commencer le test de lecture
+
+[#lecture-note]
+Note
+
+[#lecture-resultat]
+15 notes lues en
+
+[#lecture-echec]
+Trois erreurs : le test est à refaire.
+
+[#lecture-recommencer]
+Recommencer le test de lecture
+
+[#revenir]
+Revenir à l’évaluation
+
+// --- Quiz des connaissances théoriques (/evaluation/theorie/) ---
+
+[#theorie-titre]
+Estimez vos connaissances théoriques
+
+[#theorie-consigne]
+Attention ! Une mauvaise réponse retire un point. Utilisez plutôt le choix « Vous ne savez pas » lorsque vous ignorez la réponse.
+
+[#theorie-commencer]
+Commencer le quiz
+
+[#theorie-note]
+Note :
+
+[#theorie-question]
+Question
+
+[#theorie-ne-sait-pas]
+Vous ne savez pas
+
+[#theorie-resultat]
+Points obtenus :
+
+[#annuler]
+Annuler l’évaluation

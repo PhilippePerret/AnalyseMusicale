@@ -1,0 +1,153 @@
+# Stock des questions du quiz « Connaissances théoriques » (/evaluation/)
+# 20 questions tirées au hasard à chaque quiz.
+# Réponses affichées dans un ordre au hasard, suivies de « Vous ne savez pas. » (ajoutée d'office).
+#
+# Chaque question :
+#   question : le texte de la question
+#   image    : (facultatif) nom d'un fichier du dossier images/ voisin (extrait de partition…), extension facultative
+#   bonne    : la bonne réponse
+#   autres   : les mauvaises réponses
+
+- question: Combien de dièses porte l'armure de Si mineur ?
+  bonne: Deux
+  autres:
+    - Un
+    - Trois
+    - Aucun
+- question: Combien de dièses comporte l'armure de Ré mineur ?
+  bonne: Aucune
+  autres:
+    - Deux
+    - Trois
+    
+- question: Quel accident rencontre-t-on rapidement dans une tonalité de Fa dièse mineur ?
+  bonne: Un Mi dièse
+  autres:
+    - Un Fa double-dièses
+    - Un Fa naturel
+    - Un La
+
+- question: Quel est l'accord de dominante de Do majeur ?
+  image:
+  bonne: Sol – Si – Ré
+  autres:
+    - Fa – La – Do
+    - Mi – Sol# – Si
+    - Ré – fa – la
+
+- question: Quel est l'accord de septièmre de dominante de Do majeur ?
+  bonne: Sol – Si – Ré - Fa
+  autres:
+    - Sol - Si bémol – Ré – Fa
+    - Fa – La – Do - Mi bémol
+    - Mi – Sol# – Si
+    - Ré – fa – la
+    
+- question: Quelles notes comportent un accord de Si bémol 7^e^ diminuée
+  bonne: Si bémol – Ré bémol – Fa bémol – La double-bémols
+  autres: 
+    - Si bémol – Ré bémol – Mi – Sol
+    - Si bémol - Do dièse – Mi – Sol
+    - Si bémol – Ré bémol – Fa bémol – La double-bémols
+
+- question: La note rouge est-elle ?…
+  image: appoggiature
+  bonne: une appoggiature
+  autres:
+    - un retard
+    - une échappée
+    - une appoggiature chromatique
+
+- question: Cet accord est-il dans son état fondamental ?
+  image: sixte-augmentee.png
+  bonne: oui
+  autres:
+    - non
+
+- question: Comment s'appelle cette cadence ?
+  image: cadence-faureene.png
+  bonne: Cadence fauréenne
+  autres:
+    - Cadence italienne
+    - Cadence viennoise
+    - Cadence imparfaite
+    
+- question: Quel est cet accord ?
+  image: sixte-augmentee.png
+  bonne: Accord de sixte augmentée
+  autres:
+    - Accord de quinte augmentée
+    - Accord de septième diminuée
+
+- question: À quelle tonalité appartient cet accord
+  image: si-septieme-diminuee.png
+  bonne: Tonalité de Do majeur ou Do mineur
+  autres:
+    - Tonalité de Do majeur
+    - Tonalité de Do mineur
+    - Tonalité de Si mineur
+
+- question: Comment s'appelle cet effet en Do mineur ?
+  image: napolitaine-en-do-mineur.png
+  bonne: Une napolitaine
+  autres: 
+    - Une sixte augmentée
+    - Une substitution
+    - Une diminution
+
+- question: Ces deux notes, par enharmonie produise-t-elle le même son ?
+  image: enharmonie-same.png
+  bonne: Oui
+  autres:
+    - Non
+
+- question: Qu'est-ce que la tierce picarde ?
+  bonne: La fin majeure d'une pièce en mineur
+  autres:
+    - La tierce majorisée d'un accord mineur
+    - L'intervalle de tierce augmentée
+    - L'intervalle de tierce diminuée
+
+- question: Quelle durée a un temps dans cette métrique ?
+  image: metrique-six-huit.png
+  bonne: Une noire pointée
+  autres:
+    - Un temps fait toujours une noire
+    - Une noire
+    - Une croche
+  
+- question: Combien de temps possède cette mesure ?
+  image: metrique-neuf-huit.png
+  bonne: 3
+  autres:
+    - 9
+    - 8
+
+- question: Cette métrique est-elle ternaire ou binaire ?
+  image: metrique-trois-quatre.png
+  bonne: Binaire
+  autres:
+    - Ternaire
+    - Ni l'une ni l'autre
+    
+- question: En notation batave, que veux dire le signe « S »
+  bonne: Rien du tout
+  autres:
+    - Le signe bémol
+    - Le signe dièze
+    - La fin du morceau
+    
+- question: En notation batave, que veux dire le signe « H »
+  bonne: Le Si bécarre
+  autres:
+    - Rien du tout
+    - Le Si bémol
+    - Le Si double bémols
+
+- question: En Do dièse mineur, quelle est la nature de cette broderie ?
+  image: broderie-chromatique.png
+  note: Mettre une armure de La et faire Do# Ré Do#
+  bonne: Elle est chromatique
+  autres:
+    - Elle est diatonique
+    - Elle est naturelle

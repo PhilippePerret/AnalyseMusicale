@@ -1,0 +1,42 @@
+---
+// Évaluation du niveau d'analyse : partie à part, réutilisable (cours en groupe et autres usages).
+// Lien : /evaluation/?retour=/chemin/ (page où revenir une fois l'évaluation passée).
+// Deux cadres (comme l'accueil) : A. lecture (/evaluation/lecture/), B. connaissances théoriques (/evaluation/theorie/).
+// Test fini → retour ici, résultat affiché dans le cadre (src/scripts/evaluation.js).
+// Textes : src/content/pages/evaluation/evaluation.adoc.
+import Base from '../../layouts/Base.astro';
+import { textes } from '../../lib/textes';
+
+const T = await textes('evaluation/evaluation');
+---
+<Base title={T.attr('titre')} heading={T.attr('titre')} description={T.attr('description')}>
+  <div class="row adoc evaluation-page">
+    <p class="estimez" set:html={await T.ligne('estimez')}></p>
+    <div class="ulist blocs">
+      <ul>
+        <li><a href="/evaluation/lecture/" data-test="lecture"><span set:html={await T.ligne('lecture')}></span><span class="resultat" hidden><span set:html={await T.ligne('resultat')}></span> <span class="niveau"></span></span></a></li>
+        <li><a href="/evaluation/theorie/" data-test="theorie"><span set:html={await T.ligne('theorie')}></span><span class="resultat" hidden><span set:html={await T.ligne('resultat')}></span> <span class="niveau"></span></span></a></li>
+      </ul>
+    </div>
+    <p class="annuler"><a class="bouton" href="/" set:html={await T.ligne('annuler')}></a></p>
+  </div>
+  <script src="../../scripts/evaluation.js"></script>
+</Base>
+
+<style>
+  .evaluation-page .annuler { text-align: center; margin-top: 3em; }
+  .evaluation-page .annuler a.bouton { display: inline-block; font-size: 0.9em; padding: 0.3em 1.2em; border: 1px solid #aaa; border-radius: 3px; color: var(--texte); text-decoration: none; }
+  .evaluation-page .annuler a.bouton:hover { border-color: var(--survol); color: var(--survol); }
+  .evaluation-page { padding-bottom: 4em; }
+  /* Même taille et couleur que le texte des cadres, centré */
+  .evaluation-page .estimez { font-size: 1.5em; color: var(--vert-lien); margin: 0 0 0.8em; text-align: center; }
+  /* Niveau obtenu (A5) : bande au bas du cadre, couleur du niveau */
+  .evaluation-page .blocs a { position: relative; }
+  .evaluation-page .blocs a.avec-resultat { padding-bottom: 3.2em; }
+  .evaluation-page .resultat { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.45em 0; font-size: 0.6em; font-weight: 600; color: #fff; }
+  .evaluation-page .resultat[data-niveau=padawan] { background: var(--niveau-padawan); }
+  .evaluation-page .resultat[data-niveau=debutant] { background: var(--niveau-debutant); }
+  .evaluation-page .resultat[data-niveau=intermediaire] { background: var(--niveau-intermediaire); }
+  .evaluation-page .resultat[data-niveau=avance] { background: var(--niveau-avance); }
+  .evaluation-page .resultat[hidden] { display: none; }
+</style>
