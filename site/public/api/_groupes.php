@@ -16,6 +16,7 @@ const NOMS_GROUPES = ['Anacrouse', 'Après-midi', 'Bach', 'Batave', 'Beethoven',
   'Désinence', 'Dominante', 'Fauré', 'Faune', 'Harmonie', 'Italienne', 'Médiante', 'Mendelssohn', 'Modulation', 'Octave', 'Ravel', 'Scarlatti',
   'Schubert', 'Schumann', 'Sixte', 'Solfège', 'Sous-dominante', 'Stravinski', 'Syncope', 'Tacet', 'Tonique', 'Traviata', 'Verdi', 'Vivaldi'];
 const NIVEAUX_GROUPE = ['debutant' => 'Débutant', 'intermediaire' => 'Intermédiaire', 'avance' => 'Avancé'];
+const DELAI_CREATION_JOURS = 5;   // un cours se crée au moins 5 jours à l'avance
 const DUREE_GROUPE = 60;
 const OEUVRES_PAR_ELEVE = 2;
 const LIMITE_ANNULATIONS = 3;         // annulations de cours payés, par élève
@@ -179,6 +180,7 @@ function creer_groupe(array $user, string $type, $debut, string $niveau = 'debut
   if (!isset(NIVEAUX_GROUPE[$niveau])) return 'niveau';
   if (!debut_valide($debut)) return 'debut';
   if (strtotime($debut) <= maintenant_cours()) return 'passe';
+  if (strtotime($debut) < maintenant_cours() + DELAI_CREATION_JOURS * 86400) return 'delai';
   if (!dans_dispos($debut, DUREE_GROUPE)) return 'indisponible';
   if (!creneau_libre($debut, DUREE_GROUPE) || !creneau_libre_groupes($debut, DUREE_GROUPE)) return 'occupe';
   $nom = nom_libre();

@@ -8,6 +8,7 @@ const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août'
 const MOIS_COURTS = ['jan.','fév.','mars','avr.','mai','juin','juil.','aout','sept.','oct.','nov.','déc.'];
 const JOURS = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
 const HAUTEUR_HEURE = 2.4;
+const DELAI_CREATION = 5 * 86400000;   // un cours se crée au moins 5 jours à l'avance
 const PAS_CLIC = 30;   // minutes : heure de début d'un nouveau cours, arrondie à la demi-heure
 const RESERVE = 'Ce cours est complet, mais tous ses élèves n’ont pas encore payé. Vous serez sur la liste de réserve : si une place se libère, vous serez prévenu par mail et pourrez la prendre en payant le cours.';
 
@@ -62,6 +63,7 @@ const ERREURS = {
   oeuvre: 'Le compositeur et l’œuvre sont nécessaires.',
   oeuvres_max: 'Deux œuvres au plus par élève.',
   niveau_user: 'Merci d’indiquer votre niveau.',
+  delai: 'Un cours se crée au moins 5 jours à l’avance.',
 };
 const erreur = (r) => ERREURS[r.erreur] || 'Action impossible.';
 
@@ -97,7 +99,7 @@ const duJour = (k) => duType().filter((g) => g.debut.startsWith(k));
 const occupesDuJour = (k) => [...etat.occupes, ...etat.groupes.filter((g) => (g.type !== type || g.niveau !== niveau) && g.statut !== 'cancelled')].filter((o) => o.debut.startsWith(k));
 
 function heureLibre(debut, duree) {
-  if (t(debut) <= maintenant()) return false;
+  if (t(debut) < maintenant() + DELAI_CREATION) return false;
   const s = minutes(debut.slice(11)), e = s + duree;
   if (!dispos(debut.slice(0, 10)).some(([a, b]) => a <= s && e <= b)) return false;
   const t0 = t(debut), t1 = t0 + duree * 60000;
@@ -247,7 +249,10 @@ function rendreSemaine() {
   const heures = Array.from({ length: (h1 - h0) / 60 }, (_, i) => `<div class="heure">${(h0 / 60) + i}:00</div>`).join('');
   const colonnes = jours.map((d, i) => {
     const k = cle(d);
-    const zones = dispos(k).map(([a, b]) => `<div class="dispo" style="--debut:${a};--duree:${b - a}"></div>`).join('');
+    // Disponibilités ; avant le délai de création (5 jours) : grisées, inaccessibles
+    const lim = Math.ceil((maintenant() + DELAI_CREATION - t(`${k} 00:00`)) / 60000 / PAS_CLIC) * PAS_CLIC;
+    const zone = (a, b, tot) => b > a ? `<div class="dispo${tot ? ' trop-tot' : ''}" style="--debut:${a};--duree:${b - a}"></div>` : '';
+    const zones = dispos(k).map(([a, b]) => lim >= b ? zone(a, b, true) : lim <= a ? zone(a, b, false) : zone(a, lim, true) + zone(lim, b, false)).join('');
     const occ = occupesDuJour(k).map((o) => `<div class="bloc occupe" style="--debut:${minutes(o.debut.slice(11))};--duree:${o.duree}">occupé</div>`).join('');
     const blocs = duJour(k).map((g) => {
       const e = etatCours(g);
@@ -582,7 +587,7 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
     return ouvrirBulle({ id: g.id, etape: 'info' });
   }
   const col = e.target.closest('.col-jour');
-  if (col && e.target.closest('.dispo')) {
+  if (col && e.target.closest('.dispo:not(.trop-tot)')) {
     const r = col.getBoundingClientRect();
     const sem = col.closest('.semaine');
     const h0 = Number(sem.style.getPropertyValue('--h0'));
@@ -605,7 +610,7 @@ const survol = document.createElement('div');
 survol.className = 'bloc survol-heure';
 document.querySelector('.groupes-page').addEventListener('mousemove', (e) => {
   const col = e.target.closest('.col-jour');
-  if (!col || !e.target.closest('.dispo') || e.target.closest('.bloc:not(.survol-heure), .bulle') || bulle?.nouveau) { survol.remove(); return; }
+  if (!col || !e.target.closest('.dispo:not(.trop-tot)') || e.target.closest('.bloc:not(.survol-heure), .bulle') || bulle?.nouveau) { survol.remove(); return; }
   const r = col.getBoundingClientRect();
   const sem = col.closest('.semaine');
   const h0 = Number(sem.style.getPropertyValue('--h0'));

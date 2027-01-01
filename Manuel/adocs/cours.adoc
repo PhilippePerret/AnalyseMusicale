@@ -234,6 +234,8 @@ Tous les mails des cours en groupe sont des modèles modifiables (site/src/conte
 * IBAN : fichier `iban.pdf` déposé dans le dossier des données du serveur (à côté de la base).
 * Paiements : section « Paiements des cours en groupe » de /cours/admin/ (code, élève, mail, cours, groupe, tarif, crédit) ; cases à cocher et « Valider les paiements cochés ».
 
+* Création d'un cours : au moins 5 jours avant sa date. Dans le calendrier, les disponibilités trop proches sont grisées (gris uni), curseur d'interdiction.
+
 [[cours-niveaux]]
 ==== Niveaux ====
 

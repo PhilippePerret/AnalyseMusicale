@@ -1340,6 +1340,9 @@ test('cours en groupe : niveau de l’élève obligatoire pour rejoindre ou cré
   assert.equal((await sans.post('groupes.php', { action: 'creer', type: 'A', niveau: 'avance', debut: `${J} 09:00` })).erreur, 'niveau_user');
   assert.equal((await sans.post('groupes.php', { action: 'creer', type: 'A', niveau: 'avance', debut: `${J} 09:00`, niveau_user: 'x' })).erreur, 'niveau_user');
   assert.equal((await sans.post('groupes.php', { action: 'creer', type: 'A', niveau: 'x', debut: `${J} 09:00`, niveau_user: 'debutant' })).erreur, 'niveau');
+  // Création au moins 5 jours à l'avance
+  const proche = new Date(); proche.setDate(proche.getDate() + 3);
+  assert.equal((await sans.post('groupes.php', { action: 'creer', type: 'A', niveau: 'avance', debut: `${proche.toLocaleDateString('sv')} 10:00`, niveau_user: 'debutant' })).erreur, 'delai');
   // Niveau de l'élève (débutant) fixé avec la demande ; cours créé à un autre niveau (avancé) : permis
   const r = await sans.post('groupes.php', { action: 'creer', type: 'A', niveau: 'avance', debut: `${J} 09:00`, niveau_user: 'debutant' });
   assert.equal(r.ok, true);
