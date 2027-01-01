@@ -4,6 +4,10 @@
   --principal: #3e4a54;   /* ardoise : titres, liens, bordures */
   --survol: #3d6a96;      /* bleu : survol */
   --courant: #48a45c;     /* vert : séance du jour uniquement */
+  /* Couleurs des niveaux (A1 ; rouge B3) : cours en groupe, évaluation */
+  --niveau-debutant: #e0a23a;
+  --niveau-intermediaire: #d9731f;
+  --niveau-avance: #e0241b;
   --vert-titre: var(--principal);
   --vert-lien: #d18700;
   --vert-survol: var(--survol);

@@ -26,8 +26,8 @@ test('évaluation : « Estimez… » au-dessus des deux cadres, liens vers les t
 test('évaluation : résultat de chaque test affiché dans son cadre, retour transmis aux tests', () => {
   const src = readFileSync(join(RACINE, 'src', 'scripts', 'evaluation.js'), 'utf-8');
   const liens = ['lecture', 'theorie'].map((t) => {
-    const bloc = { hidden: true, strong: { textContent: '' }, querySelector: () => bloc.strong };
-    return { dataset: { test: t }, href: `/evaluation/${t}/`, bloc, querySelector: () => bloc };
+    const bloc = { hidden: true, dataset: {}, niveau: { textContent: '' }, querySelector: () => bloc.niveau };
+    return { dataset: { test: t }, href: `/evaluation/${t}/`, bloc, querySelector: () => bloc, classList: { add: (c) => { bloc.classe = c; } } };
   });
   const stockage = { 'cami-evaluation': JSON.stringify({ theorie: { niveau: 'intermediaire' } }) };
   new Function('localStorage', 'location', 'document', src)(
@@ -37,7 +37,9 @@ test('évaluation : résultat de chaque test affiché dans son cadre, retour tra
   );
   assert.equal(liens[0].bloc.hidden, true);
   assert.equal(liens[1].bloc.hidden, false);
-  assert.equal(liens[1].bloc.strong.textContent, 'Intermédiaire');
+  assert.equal(liens[1].bloc.niveau.textContent, 'intermédiaire');
+  assert.equal(liens[1].bloc.dataset.niveau, 'intermediaire');
+  assert.equal(liens[1].bloc.classe, 'avec-resultat');
   assert.equal(liens[0].href, '/evaluation/lecture/?retour=%2Fcours%2Fgroupes%2F');
 });
 
