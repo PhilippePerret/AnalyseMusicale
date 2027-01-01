@@ -26,6 +26,8 @@ export function asciidocLoader({ base }: { base: string }): Loader {
 
         const doc = await load(source, { safe: 'safe', attributes: { showtitle: false } });
         const attrs = doc.getAttributes() as Record<string, string>;
+        // :textes-page: : textes d'une page .astro (lib/textes.ts), pas une page à part
+        if (attrs['textes-page'] !== undefined) { context.store.delete(id); return; }
         const data = await context.parseData({
           id,
           filePath: relative(root, path),

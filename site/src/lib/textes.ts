@@ -1,4 +1,4 @@
-// Textes modifiables des pages .astro : src/content/textes/<nom>.adoc (AsciiDoc).
+// Textes modifiables des pages .astro : src/content/pages/<nom>.adoc (avec l'attribut :textes-page:) (AsciiDoc).
 // Chaque texte porte un identifiant : [#id] avant un paragraphe (texte d'une ligne) ou un bloc -- … -- (plusieurs paragraphes),
 // ou une liste « clé:: libellé » (menus, messages). Attributs d'en-tête (:titre:…) : textes courts.
 import { readFile } from 'node:fs/promises';
@@ -11,11 +11,11 @@ const brut = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&#(\d+);/g,
   .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 
 export async function textes(nom: string) {
-  const source = await readFile(join(process.cwd(), 'src/content/textes', `${nom}.adoc`), 'utf-8');
+  const source = await readFile(join(process.cwd(), 'src/content/pages', `${nom}.adoc`), 'utf-8');
   const doc = await load(source, { safe: 'safe' });
   const bloc = async (id: string) => {
     const b = (await doc.findBy({ id }))[0];
-    if (!b) throw new Error(`Texte « ${id} » absent de src/content/textes/${nom}.adoc`);
+    if (!b) throw new Error(`Texte « ${id} » absent de src/content/pages/${nom}.adoc`);
     return b;
   };
   const t = {

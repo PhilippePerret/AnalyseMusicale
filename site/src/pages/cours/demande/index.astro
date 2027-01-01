@@ -5,7 +5,7 @@ import Base from '../../../layouts/Base.astro';
 import '../../../styles/demande-cours.css';
 import { textes } from '../../../lib/textes';
 
-// Textes modifiables : src/content/textes/cours/demande.adoc
+// Textes modifiables : src/content/pages/cours/demande.adoc
 const T = await textes('cours/demande');
 const L = async (id: string) => Object.fromEntries(await T.listeBrute(id));
 const SAISIE = await L('saisie');

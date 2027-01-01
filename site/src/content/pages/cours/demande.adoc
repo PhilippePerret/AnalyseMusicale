@@ -1,5 +1,6 @@
 // Textes de la page /cours/demande/ (formulaire de demande de cours).
 // Chaque texte est repéré par [#identifiant] : ne pas modifier les identifiants ni les clés avant « :: ».
+:textes-page:
 :titre: Demande de cours
 :titre-page: Prendre des cours d’analyse
 :description: Demande de cours d’analyse musicale avec Philippe Perret : fréquence, créneaux, connaissances.

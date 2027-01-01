@@ -11,6 +11,21 @@ link:/pedagogue/[Philippe Perret] donne des cours d'analyse musicale pour tout n
 
 **Notez bien que ces cours n'ont rien à voir avec les sessions des link:/jeudis-analyse/[Jeudis de l'analyse]**. Alors que vous restez spectateur ou spectatrice pendant les __Jeudis de l'analyse__, ici au contraire, dans ces cours, c'est vous qui agissez, c'est vous qui accomplissez de A à Z l'analyse musicale de l'œuvre que vous choisissez (ou pas), accompagné avec patience et bienveillance par Philippe Perret.
 
+*DURÉE, FRÉQUENCE & TARIF*
+
+[.clear.text-center]
+--
+
+[cols="3,1,2", options="header"]
+|====
+| Désignation                     | durée     | Tarif horaire
+| Cours collectif (3 à 6 élèves)  | 1 heure   | de 8 € à 18 €
+| Cours en binôme                 | 1 heure   | 25 €
+| Cours particuliers              | 1 heure   | 40 €
+|====
+
+--
+
 La CLASSE D’ANALYSE MUSICALE de Philippe Perret, c’est…
 
 [square]
@@ -21,16 +36,6 @@ La CLASSE D’ANALYSE MUSICALE de Philippe Perret, c’est…
 * Un apprentissage qui s'adapte et part de votre niveau musical actuel, quel qu'il soit, aussi basique soit-il (on peut ne partir de rien, même d'une capacité de lecteur ou de lectrice faible).
 * Un apprentissage stimulant, bienveillant et sans pression, qui s'adapte à votre rythme.
 
-[.clear.text-center]
---
-*DURÉE, FRÉQUENCE & TARIF*
-
-[cols="2,1,2", options="header"]
-|====
-| Désignation         | durée   | Tarif horaire
-| Cours particuliers  | 1 heure | 40 €
-| Cours en binôme     | 1 heure | 25 €
-|====
 
 [.lien-demande-cours]
 link:/cours/demande/[→ Je veux prendre des cours d’analyse musicale]
@@ -38,4 +43,3 @@ link:/cours/demande/[→ Je veux prendre des cours d’analyse musicale]
 
 La fréquence des cours est à la convenance de chacun +
 (1 cours par semaine, 1 à 2 cours par mois, 1 cours toutes les 6 semaines, séance définissable la semaine précédente, etc.)
---
