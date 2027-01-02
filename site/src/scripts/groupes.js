@@ -191,6 +191,7 @@ const aPayer = (g) => g.moi && !g.moi.paye && ['preset', 'set'].includes(g.statu
   && (g.moi.state === 1 || t(g.debut) - maintenant() <= 5 * 86400000);
 
 function rendrePanier() {
+  $('lienAPayer').hidden = !connecte() || !etat.groupes.some(aPayer);
   if (!connecte()) { $('panier').hidden = true; return; }
   const annules = etat.groupes.filter((g) => g.moi?.paye && g.statut === 'cancelled' && !g.moi.choix);
   let html = '';
@@ -619,6 +620,7 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   if (b?.hasAttribute('data-fermer')) { bulle = null; enAttente = []; return rendreTout(); }
   if (b?.hasAttribute('data-proposer')) return ouvrirFenetre();
   if (b?.dataset.inviter) return ouvrirInvitation(Number(b.dataset.inviter));
+  if (b?.id === 'lienAPayer') { e.preventDefault(); return ouvrirPaiement(); }
   if (b?.dataset.quitter) { bulle = { id: Number(b.dataset.quitter), etape: 'quitter' }; return rendreTout(); }
   if (b?.dataset.quitterOk) return quitter(Number(b.dataset.quitterOk));
   if (b?.dataset.suite) {
@@ -653,6 +655,24 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   const td = e.target.closest('table.mois td[data-k]');
   if (td) { ref = dateDe(td.dataset.k); vue = 'semaine'; localStorage.setItem('cami-groupes-affichage', vue); bulle = null; return rendreTout(); }
 });
+
+// --- Panneau « Vos cours à payer » (D3) : un code par cours ; plusieurs cours : total et code unique (lot) ---
+
+async function ouvrirPaiement() {
+  const dus = etat.groupes.filter(aPayer).sort((a, b) => a.debut.localeCompare(b.debut));
+  const copier = (c, cls) => `<span class="${cls}">${c}</span><button type="button" class="copier" data-copier="${c}">Copier</button>`;
+  let h = dus.map((g) => `<tr><td>${dateLongue(g.debut.slice(0, 10)).replace(/^./, (c) => c.toUpperCase())}, ${horaire(g.debut, g.duree)}<br>
+    <span class="gris">Cours à ${effectif(infoType(g.type))} — Niveau ${esc(etat.niveaux[g.niveau] ?? g.niveau).toLowerCase()}</span></td>
+    <td class="nb">${copier(g.moi.code, dus.length > 1 ? 'codep' : 'code')}</td><td class="nb">${euros(g.tarif)}</td></tr>`).join('');
+  if (dus.length > 1) {
+    const r = await api({ action: 'lot', codes: dus.map((g) => g.moi.code) });
+    const total = dus.reduce((s, g) => s + Number(g.tarif), 0);
+    if (r.ok) h += `<tr class="total"><td>Payer tous ces cours</td><td class="nb">${copier(r.code, 'code')}</td><td class="nb">${euros(total)}</td></tr>`;
+  }
+  $('tablePaiement').innerHTML = h;
+  $('fenetrePaiement').showModal();
+}
+$('fenetrePaiement').addEventListener('click', (e) => { const b = e.target.closest('button.copier'); if (b) { e.preventDefault(); copier(b); } });
 
 // --- Fenêtre « Inviter… » : adresses (une par ligne), jamais mémorisées ; invitation aux cours en groupe depuis ce cours ---
 

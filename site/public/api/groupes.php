@@ -140,6 +140,7 @@ if ($action === 'inviter') {
   foreach ($adresses as $a) envoyer_mail($a, $objet, $corps, null, (string) $user['email']);
   repondre(['ok' => true, 'envoyees' => count($adresses)]);
 }
+if ($action === 'lot') $resultat(lot_paiement($user, (array) ($e['codes'] ?? [])));
 if ($action === 'suite') $resultat(choisir_suite($user, entier($e['id'] ?? 0), (string) ($e['choix'] ?? '')));
 
 if ($action === 'paiements_valider') {

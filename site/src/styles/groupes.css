@@ -122,5 +122,18 @@
 .groupes-page .onglets-types .onglet.actif[data-niveau=debutant] { background: var(--niveau-debutant); border-color: var(--niveau-debutant); }
 .groupes-page .onglets-types .onglet.actif[data-niveau=intermediaire] { background: var(--niveau-intermediaire); border-color: var(--niveau-intermediaire); }
 .groupes-page .onglets-types .onglet.actif[data-niveau=avance] { background: var(--niveau-avance); border-color: var(--niveau-avance); }
-/* Lien « → Comment ça marche ? » : sous le titre, à droite */
-.groupes-page .comment-ca-marche { text-align: right; margin: 0 0 0.6em; }
+/* Lien « → Comment ça marche ? » : sous le titre, à droite ; « Vous avez des cours à payer » (rouge) à gauche */
+.groupes-page .comment-ca-marche { display: flex; justify-content: flex-end; margin: 0 0 0.6em; }
+.groupes-page .comment-ca-marche .a-payer-lien { margin-right: auto; color: var(--rouge-exergue); font-weight: 600; }
+.groupes-page .comment-ca-marche .a-payer-lien[hidden] { display: none; }
+/* Panneau « Vos cours à payer » (D3) */
+.groupes-page dialog.paiement { width: 34em; }
+.groupes-page table.paiement-cours { border-collapse: collapse; width: 100%; }
+.groupes-page table.paiement-cours td { padding: 0.35em 0.8em 0.35em 0; vertical-align: top; }
+.groupes-page table.paiement-cours td:last-child { padding-right: 0; }
+.groupes-page table.paiement-cours .nb { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.groupes-page table.paiement-cours .gris { color: #777; font-size: 0.85em; }
+.groupes-page table.paiement-cours .codep { font-size: 0.85em; color: #777; letter-spacing: 0.04em; }
+.groupes-page table.paiement-cours .code { font-weight: 700; letter-spacing: 0.05em; }
+.groupes-page table.paiement-cours tr.total td { border-top: 1px solid var(--principal); padding-top: 0.5em; font-weight: 700; color: var(--principal); }
+.groupes-page dialog.paiement .petit { font-size: 0.85em; color: #555; }

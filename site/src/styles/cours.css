@@ -17,7 +17,7 @@
 .cours-page .barre-compte { text-align: right; font-size: 0.85em; min-height: 1.5em; margin-bottom: 0.3em; }
 
 /* Panneaux (identification, choix du mot de passe, formulaires de /cours/admin/) */
-.cours-page .panneau { display: grid; gap: 0.6em; max-width: 34em; padding: 0.9em 1.2em; border-top: 4px solid var(--principal); background: #f7f7f7; }
+.cours-page .panneau { display: grid; gap: 0.6em; max-width: 34em; padding: 0.9em 1.2em; background: #f7f7f7; }
 .cours-page .panneau h3 { margin: 0; color: var(--principal); font-size: 1.05em; }
 .cours-page .panneau label.en-regard { display: grid; grid-template-columns: 9em 1fr; align-items: center; gap: 0.8em; }
 .cours-page .panneau label.en-regard > input { max-width: 20em; }
@@ -181,7 +181,7 @@ table.mois a.puce.demande { background: #eaf1f8; color: #2c5178; border: 1px das
 .cours-page .barre-eleves input.filtre { width: 22em; }
 .cours-page #actionEleves { width: 8.2em; }   /* largeur fixe, quel que soit l'item choisi */
 /* Fenêtre « Faire un groupe d'élèves » / « Modifier le groupe » (issue #22), sur le modèle de la fenêtre « Inviter » de /admin/ */
-.cours-page dialog.groupe { width: 44em; max-width: calc(100vw - 2em); border: none; margin: auto; padding: 0.9em 1.2em; border-top: 4px solid var(--principal); background: #f7f7f7; box-shadow: 0 6px 30px rgba(0,0,0,0.25); }
+.cours-page dialog.groupe { width: 44em; max-width: calc(100vw - 2em); border: none; margin: auto; padding: 0.9em 1.2em; background: #f7f7f7; box-shadow: 0 6px 30px rgba(0,0,0,0.25); }
 .cours-page dialog.groupe:not([open]) { display: none; }
 .cours-page dialog.groupe::backdrop { background: rgba(0,0,0,0.35); }
 .cours-page dialog.groupe form { display: grid; gap: 0.7em; }

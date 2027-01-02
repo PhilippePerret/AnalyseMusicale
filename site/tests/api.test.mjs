@@ -1462,6 +1462,26 @@ test('cours en groupe : invitation envoyée aux adresses données (jamais mémor
   assert.equal((await (await admin.get('/api/personnes.php')).json()).personnes.some((p) => p.email === 'ami1@example.com'), false);
 });
 
+test('cours en groupe : un code pour payer plusieurs cours d’un seul virement (lot)', { skip }, async () => {
+  const admin = await adminConnecte();
+  assert.equal((await admin.post('cours.php', { action: 'dispos_enregistrer', semaine: '', creneaux: [1, 2, 3, 4, 5, 6, 7].map((jour) => ({ jour, debut: '09:00', fin: '18:00' })) })).ok, true);
+  const c = client();
+  await inscrireEtConfirmer(c, 'lot@example.com', { pseudo: 'Lot', niveau: 'debutant' });
+  const jour = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv'); };
+  const a = await c.post('groupes.php', { action: 'creer', type: 'A', niveau: 'debutant', debut: `${jour(60)} 15:00` });
+  const b = await c.post('groupes.php', { action: 'creer', type: 'A', niveau: 'debutant', debut: `${jour(61)} 15:00` });
+  const mes = (await (await c.get('/api/groupes.php')).json()).groupes.filter((g) => [a.id, b.id].includes(g.id));
+  const codes = mes.map((g) => g.moi.code);
+  assert.equal((await c.post('groupes.php', { action: 'lot', codes: [codes[0]] })).erreur, 'lot');
+  assert.equal((await client().post('groupes.php', { action: 'lot', codes })).erreur, 'connexion');
+  const lot = await c.post('groupes.php', { action: 'lot', codes });
+  assert.match(lot.code, /^[A-Z]{2}\d{2}$/);
+  assert.equal((await c.post('groupes.php', { action: 'lot', codes: [...codes].reverse() })).code, lot.code);   // même cours : même code
+  assert.equal((await admin.post('groupes.php', { action: 'paiements_valider', codes: [lot.code] })).valides, 2);
+  const apres = (await (await c.get('/api/groupes.php')).json()).groupes.filter((g) => [a.id, b.id].includes(g.id));
+  assert.ok(apres.every((g) => g.moi.paye));
+});
+
 test('cours en groupe : niveau de l’élève obligatoire pour rejoindre ou créer, niveau du cours', { skip }, async () => {
   const admin = await adminConnecte();
   const groupes = async (c) => (await c.get('/api/groupes.php')).json();

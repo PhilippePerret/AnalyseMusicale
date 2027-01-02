@@ -52,7 +52,7 @@ table.adresses .attente { color: #999; font-style: italic; }
 .admin button.supprimer:not(:disabled):hover { background: #a33; color: #fff; border-color: #a33; }
 
 /* Panneaux (message, suppression, ajout) */
-.admin .panneau { display: grid; gap: 0.6em; margin-top: 1em; padding: 0.9em 1.2em; border-top: 4px solid var(--principal); background: #f7f7f7; }
+.admin .panneau { display: grid; gap: 0.6em; margin-top: 1em; padding: 0.9em 1.2em; background: #f7f7f7; }
 .admin .panneau h3 { margin: 0; color: var(--principal); font-size: 1.05em; }
 .admin .panneau label.en-regard { display: grid; grid-template-columns: 9.5em 1fr; align-items: center; gap: 0.8em; }
 .admin .panneau label.en-regard.haut { align-items: start; }

@@ -70,8 +70,8 @@ function code_paiement(): string {
   $lettres = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   do {
     $code = $lettres[random_int(0, 23)] . $lettres[random_int(0, 23)] . sprintf('%02d', random_int(0, 99));
-    $st = db()->prepare('SELECT 1 FROM user_per_groupcursus WHERE code = ?');
-    $st->execute([$code]);
+    $st = db()->prepare('SELECT 1 FROM user_per_groupcursus WHERE code = ? UNION SELECT 1 FROM lots_paiement WHERE code = ?');
+    $st->execute([$code, $code]);
   } while ($st->fetchColumn());
   return $code;
 }
@@ -263,6 +263,15 @@ function annuler_groupe(array $g, string $raison): void {
 // plus aucune → lui et les autres réguliers déplacés qui n'ont pas payé perdent leur place (place-perdue)
 function valider_paiements(array $codes): int {
   $n = 0;
+  // Code d'un lot (un virement pour plusieurs cours) : codes des inscriptions du lot
+  $tous = [];
+  foreach ($codes as $c) {
+    $st = db()->prepare('SELECT codes FROM lots_paiement WHERE code = ?');
+    $st->execute([$c]);
+    $lot = $st->fetchColumn();
+    $tous = array_merge($tous, $lot ? explode(' ', $lot) : [$c]);
+  }
+  $codes = $tous;
   foreach (array_unique($codes) as $code) {
     $st = db()->prepare('SELECT * FROM user_per_groupcursus WHERE code = ? AND paid_at IS NULL');
     $st->execute([$code]);
@@ -287,6 +296,28 @@ function valider_paiements(array $codes): int {
     recalculer_groupe($gid);
   }
   return $n;
+}
+
+// Lot : un code pour payer d'un seul virement plusieurs cours de l'user (codes de ses inscriptions non payées) ;
+// même ensemble de cours : même code
+function lot_paiement(array $user, array $codes) {
+  $codes = array_values(array_unique(array_map('strval', $codes)));
+  sort($codes);
+  if (count($codes) < 2) return 'lot';
+  foreach ($codes as $c) {
+    $st = db()->prepare('SELECT 1 FROM user_per_groupcursus WHERE code = ? AND user_id = ? AND paid_at IS NULL');
+    $st->execute([$c, $user['id']]);
+    if (!$st->fetchColumn()) return 'lot';
+  }
+  $liste = implode(' ', $codes);
+  $st = db()->prepare('SELECT code FROM lots_paiement WHERE user_id = ? AND codes = ?');
+  $st->execute([$user['id'], $liste]);
+  $code = $st->fetchColumn();
+  if (!$code) {
+    $code = code_paiement();
+    db()->prepare('INSERT INTO lots_paiement (code, user_id, codes, cree_le) VALUES (?, ?, ?, ?)')->execute([$code, $user['id'], $liste, date('Y-m-d H:i:s')]);
+  }
+  return ['code' => $code];
 }
 
 // Choix de l'élève pour un cours annulé qu'il avait payé

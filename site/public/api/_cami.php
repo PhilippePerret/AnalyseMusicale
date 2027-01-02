@@ -211,6 +211,12 @@ CREATE TABLE IF NOT EXISTS user_per_groupcursus (
   joined_at TEXT NOT NULL,
   PRIMARY KEY (groupcursus_id, user_id)
 );
+CREATE TABLE IF NOT EXISTS lots_paiement (   -- cours en groupe : un virement pour plusieurs cours (un code pour tous)
+  code TEXT PRIMARY KEY,             -- même forme que les codes des inscriptions
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  codes TEXT NOT NULL,               -- codes des inscriptions réglées, séparés par une espace (triés)
+  cree_le TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS compositeurs (
   id INTEGER PRIMARY KEY,
   nom TEXT NOT NULL UNIQUE COLLATE NOCASE

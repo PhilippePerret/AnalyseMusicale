@@ -9,7 +9,7 @@ import FenetreCompte from '../../../components/FenetreCompte.astro';
 ---
 <Base title="Cours en groupe" heading="Cours en groupe" objetContact="cours">
   <div class="row cours-page groupes-page">
-    <p class="comment-ca-marche"><a href="/cours/groupes-fonctionnement/">→ Comment ça marche ?</a></p>
+    <p class="comment-ca-marche"><a href="#" class="a-payer-lien" id="lienAPayer" hidden>Vous avez des cours à payer</a><a href="/cours/groupes-fonctionnement/">→ Comment ça marche ?</a></p>
     <div id="chargement" class="vide">Chargement…</div>
     <div id="contenu" hidden>
       <div class="a-payer-bloc" id="panier" hidden></div>
@@ -43,6 +43,15 @@ import FenetreCompte from '../../../components/FenetreCompte.astro';
         <div class="boutons"><button type="button" class="bouton annuler" data-oeuvre="annuler">Annuler</button><button class="bouton">Proposer</button></div>
       </form>
     </dialog>
+    <dialog class="groupe paiement" id="fenetrePaiement">
+      <form method="dialog">
+        <h3>VOS COURS À PAYER</h3>
+        <table class="paiement-cours" id="tablePaiement"></table>
+        <div class="petit">Indiquez le code dans la description du virement. <a href="/api/groupes.php?iban" download>Télécharger l’IBAN</a></div>
+        <div class="boutons"><span></span><button class="bouton">Fermer</button></div>
+      </form>
+    </dialog>
+
     <dialog class="groupe invitation" id="fenetreInvitation">
       <form method="dialog" autocomplete="off">
         <h3>INVITER À REJOINDRE LES COURS EN GROUPE</h3>
