@@ -184,6 +184,38 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
       } catch (e) {}
       return d;
     }).catch(function () { return null; });
+    // Textes genrés des pages : [masculin|féminin] (ex. « inscrit[|e] »), selon le genre du visiteur identifié
+    // (non identifié ou « non précisé » : masculin). Genre gardé (localStorage « cami-genre ») : texte juste dès l'affichage.
+    window.camiGenrer = function (genre) {
+      var f = genre === 'F';
+      var main = document.querySelector('main');
+      if (!main) return;
+      main.querySelectorAll('span.cami-g').forEach(function (e) { e.textContent = f ? e.dataset.f : e.dataset.m; });
+      var w = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+        return /\[[^\[\]|]*\|[^\[\]|]*\]/.test(n.nodeValue) && !n.parentNode.closest('script, style, textarea, code, pre') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+      var noeuds = [];
+      while (w.nextNode()) noeuds.push(w.currentNode);
+      noeuds.forEach(function (n) {
+        var frag = document.createDocumentFragment(), re = /\[([^\[\]|]*)\|([^\[\]|]*)\]/g, t = n.nodeValue, i = 0, m;
+        while ((m = re.exec(t))) {
+          frag.append(t.slice(i, m.index));
+          var sp = document.createElement('span'); sp.className = 'cami-g'; sp.dataset.m = m[1]; sp.dataset.f = m[2]; sp.textContent = f ? m[2] : m[1];
+          frag.append(sp); i = re.lastIndex;
+        }
+        frag.append(t.slice(i));
+        n.replaceWith(frag);
+      });
+    };
+    document.addEventListener('DOMContentLoaded', function () {
+      var g = null; try { g = localStorage.getItem('cami-genre'); } catch (e) {}
+      window.camiGenrer(g);
+    });
+    window.camiEvaluationPrete.then(function (d) {
+      var g = d && d.user ? d.user.genre : '';
+      try { if (g) localStorage.setItem('cami-genre', g); else localStorage.removeItem('cami-genre'); } catch (e) {}
+      if (document.readyState !== 'loading') window.camiGenrer(g);
+      else document.addEventListener('DOMContentLoaded', function () { window.camiGenrer(g); });
+    });
     // Message général dans la bande sous l'en-tête, jusqu'au premier clic ailleurs (erreur : rouge)
     window.camiMessage = function (html, erreur) {
       var b = document.getElementById('messagesGeneraux');
