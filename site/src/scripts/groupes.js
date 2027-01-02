@@ -392,8 +392,8 @@ function bulleDuJour(k, gauche) {
     // User sans niveau : jamais de création ; panneau au créneau cliqué, niveau à choisir ou à évaluer (issue #70)
     contenu = sansNiveauUser()
       ? `<div class="erreur-niveau">${MESSAGE_SANS_NIVEAU}</div>
-      <button type="button" class="bouton evaluer" data-evaluer>Évaluez votre niveau</button>
-      ${ligneMessage()}<label class="niveau-user">Votre niveau <select name="niveau_user"><option value="" selected>Choisir…</option>${Object.entries(etat.niveaux).map(([n, nom]) => `<option value="${n}">${nom}</option>`).join('')}</select></label>`
+      <button type="button" class="bouton valider evaluer" data-evaluer>Évaluez votre niveau</button>
+      ${ligneMessage()}<div class="ligne-boutons"><button type="button" class="bouton annuler" data-fermer>Renoncer</button><select name="niveau_user"><option value="" selected>Choisir…</option>${Object.entries(etat.niveaux).map(([n, nom]) => `<option value="${n}">${nom}</option>`).join('')}</select></div>`
       : `${tete}${listeAttente()}${lienOeuvres(null)}${ligneMessage()}
       <div class="ligne-boutons"><button type="button" class="bouton annuler" data-fermer>Annuler</button><button type="button" class="bouton valider" data-creer>Créer le cours</button></div>`;
   } else {

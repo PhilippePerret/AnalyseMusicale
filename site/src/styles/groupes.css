@@ -154,5 +154,5 @@
 .groupes-page dialog.paiement .petit { font-size: 0.85em; color: #555; }
 /* Panneau « sans niveau » au créneau cliqué (issue #70) */
 .groupes-page .bulle .erreur-niveau { color: var(--rouge-exergue); }
-.groupes-page .bulle .bouton.evaluer { justify-self: start; margin: 0.2em 0 0.4em; }
-.groupes-page .bulle label.niveau-user { display: flex; gap: 0.6em; align-items: center; white-space: nowrap; }
+.groupes-page .bulle .bouton.evaluer { justify-self: center; margin: 0.2em 0 0.4em; }
+.groupes-page .bulle select[name=niveau_user] { font: inherit; padding: 0.1em 0.3em; border: 1px solid #aaa; border-radius: 3px; }
