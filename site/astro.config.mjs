@@ -53,6 +53,8 @@ const diffusionLocale = {
       injectRoute({ pattern: '/factures/maquettes', entrypoint: './src/factures/maquettes.astro', prerender: false });
       // Maquettes des cours en groupe (dev seulement)
       injectRoute({ pattern: '/groupes/maquettes', entrypoint: './src/groupes/maquettes.astro', prerender: false });
+      injectRoute({ pattern: '/maquettes/messages', entrypoint: './src/maquettes/messages.astro', prerender: false });
+      injectRoute({ pattern: '/maquettes/profil', entrypoint: './src/maquettes/profil.astro', prerender: false });
       injectRoute({ pattern: '/factures/api/[action]', entrypoint: './src/factures/api.ts', prerender: false });
     },
   },
@@ -62,5 +64,5 @@ export default defineConfig({
   site: 'https://www.analyse-musicale.fr',
   trailingSlash: 'ignore',   // adresses avec ou sans / final (serveur local compris)
   vite: { server: { proxy: { '^/api/[^?]*\\.php': `http://127.0.0.1:${PORT_PHP}` } } },
-  integrations: [diffusionLocale, simulationLocale, sitemap({ filter: (page) => !/\/contact\/(merci|erreur)\/$|\/admin\/|\/cours\/(admin|student)\//.test(page) })],
+  integrations: [diffusionLocale, simulationLocale, sitemap({ filter: (page) => !/\/contact\/(merci|erreur)\/$|\/admin\/|\/cours\/(admin|student)\/|\/profil\//.test(page) })],
 });

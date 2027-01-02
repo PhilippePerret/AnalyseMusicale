@@ -288,7 +288,8 @@ function migrer(PDO $pdo): void {
       'nom' => "TEXT NOT NULL DEFAULT ''",
       'niveau' => "TEXT NOT NULL DEFAULT ''",   // cours en groupe : '' (non indiqué) | debutant | intermediaire | avance
       'evaluation' => "TEXT NOT NULL DEFAULT ''",   // évaluation du niveau, JSON {lecture: {niveau, secondes, points, le}, theorie: {niveau, points, sur, le}}
-      'retour_confirmation' => "TEXT NOT NULL DEFAULT ''",   // page où revenir après le clic sur le lien de confirmation du mail
+      'retour_confirmation' => "TEXT NOT NULL DEFAULT ''",
+      'email_attente' => "TEXT NOT NULL DEFAULT ''",   // nouvelle adresse (profil), active au clic sur le lien du mail envoyé à cette adresse   // page où revenir après le clic sur le lien de confirmation du mail
       'mdp_attente' => 'TEXT',   // mot de passe choisi à l'inscription d'un user ajouté par l'administrateur, actif après confirmation (issue #45)
     ],
     'cours' => ['programme' => "TEXT NOT NULL DEFAULT ''"],

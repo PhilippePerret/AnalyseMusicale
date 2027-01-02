@@ -9,8 +9,6 @@
 //   apresConnexion()  identifié, sans retour : actions de la page
 //   onFermer()    fenêtre fermée
 //   onGenre(g)    genre choisi dans le formulaire d'inscription
-//   messageInscription(html)  inscription envoyée : fenêtre fermée, message « Un mail vient de vous être envoyé… » dans la page
-//                 (par défaut : bandeau en haut de la page)
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -92,20 +90,7 @@ async function sInscrire(form) {
   // Inscription envoyée : fenêtre fermée, message dans la page
   const html = `Un mail vient de vous être envoyé à <strong>${esc(f.email)}</strong>. Cliquez sur le lien qu’il contient pour confirmer votre inscription${opts.suffixeMail?.() || ''}.`;
   fermerCompte();
-  if (opts.messageInscription) opts.messageInscription(html);
-  else bandeau(html);
-}
-
-// Message en haut de la page (jusqu'au premier clic)
-function bandeau(html) {
-  document.querySelector('.bandeau-confirmation')?.remove();
-  const b = document.createElement('div');
-  b.className = 'row bandeau-confirmation';
-  b.innerHTML = html;
-  const main = document.querySelector('main') || document.body;
-  main.insertBefore(b, main.firstChild);
-  b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  setTimeout(() => document.addEventListener('click', () => b.remove(), { once: true }));
+  window.camiMessage(html);   // bande des messages généraux (Base.astro)
 }
 
 export function initFenetreCompte(options = {}) {

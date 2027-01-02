@@ -1,0 +1,33 @@
+= Fonctionnement des cours en groupe =
+:description: Fonctionnement des cours en groupe de la Classe d’Analyse Musicale : effectif, niveau, inscription, paiement.
+:objet-contact: cours
+
+== Un cours = une heure ==
+
+Chaque cours en groupe est une séance d’une heure, à une date et une heure précises. Il réunit des élèves de même niveau autour de Philippe Perret.
+
+== Effectif et tarif ==
+
+Plus le groupe compte d’élèves, moins le cours est cher. L’effectif et le tarif de chaque type de cours sont indiqués en haut du calendrier (boutons « Effectif »).
+
+== Niveau ==
+
+Chaque cours est d’un niveau précis (débutant, intermédiaire ou avancé). Indiquez le vôtre, ou estimez-le grâce à l’link:/evaluation/?retour=%2Fcours%2Fgroupes%2F[évaluation du niveau].
+
+== Rejoindre ou inaugurer un cours ==
+
+* Cliquez sur un cours du calendrier pour le rejoindre.
+* Cliquez sur une heure libre pour inaugurer un nouveau cours : les autres élèves pourront ensuite le rejoindre.
+* Vous pouvez proposer des œuvres à étudier ; Philippe Perret retient celles qui seront analysées.
+
+Une inscription au site (gratuite) est nécessaire pour rejoindre ou inaugurer un cours.
+
+== Paiement ==
+
+Dès que le cours atteint son effectif, vous êtes invité·e à le payer par virement, avec le code indiqué. Le cours a lieu quand tous ses élèves l’ont payé.
+
+Un cours complet dont tous les élèves n’ont pas encore payé accepte une liste de réserve : si une place se libère, les réservistes sont prévenus par mail.
+
+== Annulation ==
+
+Vous pouvez annuler votre participation. Un cours payé puis annulé est gardé en crédit ou remboursé, à votre choix.

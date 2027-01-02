@@ -85,10 +85,13 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
         <span class="mots"><span>s’inscrire</span><span>s’identifier</span></span>
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v16h-5"/><path d="M4 12h10"/><path d="M10 8l4 4-4 4"/></svg>
       </a>
+      <a href="/profil/" id="boutonProfil" class="profil" title="Votre profil" aria-label="Votre profil" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a>
       <button type="button" id="boutonDeconnexion" class="deconnexion" title="Se déconnecter" aria-label="Se déconnecter" hidden>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M10 12h10"/><path d="M16 8l4 4-4 4"/></svg>
       </button>
     </nav>
+    <!-- Bande des messages généraux (A4) : sous l'en-tête, dans l'espace au-dessus du titre ; window.camiMessage(html) -->
+    <div class="messages-generaux" id="messagesGeneraux" role="status" hidden></div>
   </header>
 
   <main>
@@ -129,7 +132,7 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
     var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     if (LOCAL) {
       // Menus du site distant retirés (pages publiques, compte)
-      document.querySelectorAll('header.site nav.menu > a:not(#lienAdmin):not(#boutonCompte)').forEach(function (e) { e.remove(); });
+      document.querySelectorAll('header.site nav.menu > a:not(#lienAdmin):not(#boutonCompte):not(#boutonProfil)').forEach(function (e) { e.remove(); });
       var lienLocal = document.getElementById('lienAdmin');
       lienLocal.href = '/diffusion/';
       lienLocal.textContent = 'Diffusion annonces';
@@ -181,28 +184,36 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
       } catch (e) {}
       return d;
     }).catch(function () { return null; });
-    // Retour du lien de confirmation de l'inscription (?confirmation=ok) : message sur toute page qui n'a pas le sien
-    if (new URLSearchParams(location.search).get('confirmation') === 'ok') {
-      document.addEventListener('DOMContentLoaded', function () {
-        if (window.camiConfirmationTraitee) return;
-        var p = new URLSearchParams(location.search); p.delete('confirmation');
-        history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
-        window.camiEvaluationPrete.then(function (d) {
-          var g = d && d.user ? d.user.genre : 'N';
-          var b = document.createElement('div');
-          b.className = 'row bandeau-confirmation';
-          b.textContent = 'Votre adresse mail est confirmée, ' + (g === 'F' ? 'vous êtes inscrite' : 'vous êtes inscrit') + ' sur le site de la CAMI. Bienvenue !';
-          var main = document.querySelector('main') || document.body;
-          main.insertBefore(b, main.firstChild);
-          document.addEventListener('click', function () { b.remove(); }, { once: true });
-        });
+    // Message général dans la bande sous l'en-tête, jusqu'au premier clic ailleurs (erreur : rouge)
+    window.camiMessage = function (html, erreur) {
+      var b = document.getElementById('messagesGeneraux');
+      b.innerHTML = html;
+      b.classList.toggle('erreur', !!erreur);
+      b.hidden = false;
+      setTimeout(function () {
+        document.addEventListener('click', function fermer(e) { if (b.contains(e.target)) return; b.hidden = true; document.removeEventListener('click', fermer); });
       });
+    };
+    // Retour du lien de confirmation de l'inscription (?confirmation=ok | invalide), sur toute page (sauf demande de cours : la sienne)
+    var confirmation = new URLSearchParams(location.search).get('confirmation');
+    if (confirmation && !location.pathname.startsWith('/cours/demande')) {
+      var p = new URLSearchParams(location.search); p.delete('confirmation');
+      history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
+      if (confirmation === 'ok') window.camiEvaluationPrete.then(function (d) {
+        var g = d && d.user ? d.user.genre : 'N';
+        window.camiMessage('Votre adresse mail est confirmée, ' + (g === 'F' ? 'vous êtes inscrite' : 'vous êtes inscrit') + ' sur le site de la CAMI. Bienvenue !');
+      });
+      else if (confirmation === 'adresse') window.camiMessage('Votre nouvelle adresse mail est confirmée.');
+      else window.camiMessage('Ce lien de confirmation n’est pas (ou plus) valide.', true);
     }
     window.camiEvaluationPrete.then(function (d) {
       if (!d || !d.user) return montrerBoutonCompte();
       // Visiteur identifié : bouton de déconnexion (en haut à droite, toutes les pages)
       var bouton = document.getElementById('boutonDeconnexion');
       bouton.hidden = false;
+      var profil = document.getElementById('boutonProfil');
+      profil.hidden = false;
+      profil.classList.toggle('actif', location.pathname.startsWith('/profil'));
       bouton.addEventListener('click', function () {
         fetch('/api/compte.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Cami': '1' }, body: JSON.stringify({ action: 'deconnexion' }) })
           .then(function () { location.reload(); });

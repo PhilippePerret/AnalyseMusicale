@@ -1,0 +1,75 @@
+---
+// MAQUETTES (site local seulement) : bouton « Profil » de l'en-tête (B) et page Profil (C). ?v=B1 … C3
+import Base from '../layouts/Base.astro';
+const v = Astro.url.searchParams.get('v') || 'C1';
+const C = v.startsWith('C');
+---
+<Base title="Votre profil" heading={C ? 'Votre profil' : 'Cours en groupe'}>
+  {C && (
+    <form class={`contact-form profil p${v}`} autocomplete="off">
+      <section>
+        <h3>IDENTITÉ</h3>
+        <label class="en-regard">Pseudo <input type="text" value="Phil"></label>
+        <label class="en-regard">Prénom <input type="text" value="Philippe"></label>
+        <label class="en-regard">Nom <input type="text" value="Perret"></label>
+        <label class="en-regard">Vous êtes… <select><option>un homme</option></select></label>
+      </section>
+      <section>
+        <h3>CONNEXION</h3>
+        <label class="en-regard">Adresse e-mail <input type="email" value="philippe.perret@analyse-musicale.fr"></label>
+        <label class="en-regard">Mot de passe <span class="ligne"><input type="password" value="xxxxxxxx" disabled> <a href="#">Changez votre mot de passe…</a></span></label>
+      </section>
+      <section>
+        <h3>NIVEAU D’ANALYSE</h3>
+        <label class="en-regard">Votre niveau <span class="ligne"><select><option>Intermédiaire</option></select> <a href="#">Estimez à nouveau votre niveau d’analyste</a></span></label>
+      </section>
+      <section>
+        <h3>ALERTES</h3>
+        <div class="cases">
+          <label><input type="checkbox" checked> M’avertir des prochains jeudis de l’analyse</label>
+          <label><input type="checkbox"> Je compte venir en auditeur libre</label>
+          <label><input type="checkbox" checked> Recevoir aussi les alertes par SMS</label>
+        </div>
+        <label class="en-regard">Téléphone <input type="text" value="06 12 34 56 78"></label>
+      </section>
+      <div class="boutons"><button type="button">Enregistrer</button></div>
+    </form>
+  )}
+  {!C && <p class="row" style="text-align:center">(suite de la page)</p>}
+  {!C && (
+    <script is:inline define:vars={{ v }}>
+      setTimeout(() => {
+      document.querySelector('.bandeau-cookies')?.setAttribute('hidden', '');
+      const nav = document.querySelector('header.site nav.menu');
+      document.getElementById('boutonCompte').hidden = true;
+      const sortie = document.getElementById('boutonDeconnexion'); sortie.hidden = false;
+      const icone = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+      const a = document.createElement('a'); a.href = '#'; a.className = 'profil-maquette'; a.title = 'Votre profil';
+      a.innerHTML = v === 'B1' ? icone : v === 'B2' ? 'Phil' : icone + '<span>Phil</span>';
+      nav.insertBefore(a, sortie);
+      }, 1200);
+    </script>
+  )}
+</Base>
+
+<script is:inline>setTimeout(() => document.querySelector('.bandeau-cookies')?.setAttribute('hidden', ''), 1200);</script>
+<style is:global>
+  header.site nav.menu a.profil-maquette { display: inline-flex; align-items: center; gap: 0.3em; color: var(--principal); text-transform: none; letter-spacing: 0; }
+  header.site nav.menu a.profil-maquette:hover { color: var(--survol); }
+  form.profil { max-width: 40em; margin: 2em auto 4em; display: grid; gap: 1.2em; }
+  form.profil h3 { margin: 0 0 0.5em; font-size: 0.75em; letter-spacing: 0.12em; color: var(--principal); }
+  form.profil section { display: grid; gap: var(--ecart-champs); }
+  form.profil .ligne { display: inline-flex; align-items: center; gap: 0.8em; }
+  form.profil .ligne a { font-size: 0.9em; color: var(--vert-lien); white-space: nowrap; }
+  form.profil .ligne input { width: 8em; }
+  form.profil .cases { display: grid; gap: var(--ecart-cases); font-size: 0.9em; margin-bottom: 0.3em; }
+  form.profil .cases label { display: flex; align-items: center; gap: 0.5em; }
+  form.profil .cases input[type=checkbox] { width: 1.1em; height: 1.1em; margin: 0; }
+  form.profil .boutons { display: flex; justify-content: flex-end; }
+  /* C1 : une carte, blocs empilés */
+  form.profil.pC1 { border: 1px solid #ddd; border-radius: 8px; padding: 1.4em 2em; }
+  /* C2 : un cadre par bloc */
+  form.profil.pC2 section { border: 1px solid #ddd; border-radius: 6px; padding: 0.9em 1.4em; }
+  /* C3 : blocs sans cadre, séparés par un filet */
+  form.profil.pC3 section + section { border-top: 1px solid #e3e3e3; padding-top: 1em; }
+</style>

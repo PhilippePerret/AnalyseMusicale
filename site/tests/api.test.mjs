@@ -257,6 +257,34 @@ test('confirmation de l’inscription : retour à la page d’origine donnée à
   assert.equal((await d.get(`/api/confirmer.php?jeton=${dernierLien()}`)).headers.get('location'), '/jeudis-analyse/?confirmation=ok');
 });
 
+test('profil : lecture, enregistrement, mot de passe, nouvelle adresse confirmée par le lien du mail', { skip }, async () => {
+  assert.equal((await (await client().get('/api/profil.php')).json()).erreur, 'connexion');
+  const c = client();
+  await inscrireEtConfirmer(c, 'profil@example.com');
+  let r = await (await c.get('/api/profil.php')).json();
+  assert.equal(r.profil.email, 'profil@example.com');
+  assert.equal((await c.post('profil.php', { action: 'enregistrer', genre: 'F', sms: true, phone: '' })).erreur, 'telephone');
+  r = await c.post('profil.php', { action: 'enregistrer', pseudo: 'Pro', prenom: 'Pia', nom: 'Fil', genre: 'F', niveau: 'avance', avertir: false, auditeur: true, sms: true, phone: '0612345678', email: 'profil@example.com' });
+  assert.equal(r.ok, true);
+  assert.equal(r.mail, false);
+  assert.deepEqual([r.profil.pseudo, r.profil.niveau, r.profil.avertir, r.profil.auditeur, r.profil.sms], ['Pro', 'avance', false, true, true]);
+  assert.equal((await c.post('profil.php', { action: 'mdp', actuel: 'faux', nouveau: 'autre' })).erreur, 'mdp_actuel');
+  assert.equal((await c.post('profil.php', { action: 'mdp', actuel: 'motdepasse', nouveau: 'nouveau-mdp' })).ok, true);
+  assert.equal((await client().post('compte.php', { action: 'connexion', email: 'profil@example.com', mdp: 'nouveau-mdp' })).ok, true);
+  // Nouvelle adresse : active seulement au clic sur le lien envoyé à cette adresse
+  r = await c.post('profil.php', { action: 'enregistrer', genre: 'F', sms: true, phone: '0612345678', email: 'nouvelle@example.com' });
+  assert.equal(r.mail, true);
+  assert.equal(r.profil.email, 'profil@example.com');
+  assert.equal(r.profil.email_attente, 'nouvelle@example.com');
+  assert.match(readFileSync(mailFile, 'utf-8'), /To: nouvelle@example\.com/);
+  const rep = await c.get(`/api/confirmer.php?jeton=${dernierLien()}`);
+  assert.equal(rep.headers.get('location'), '/profil/?confirmation=adresse');
+  r = await (await c.get('/api/profil.php')).json();
+  assert.equal(r.profil.email, 'nouvelle@example.com');
+  assert.equal(r.profil.email_attente, '');  // Alertes par SMS retirées (les autres tests comptent les SMS envoyés)
+  assert.equal((await c.post('profil.php', { action: 'enregistrer', genre: 'F', sms: false, phone: '', email: 'nouvelle@example.com' })).ok, true);
+});
+
 test('moi.php : identifiant du compte (propriétaire des résultats d’évaluation du navigateur)', { skip }, async () => {
   const admin = await adminConnecte();
   const moi = await (await admin.get('/api/moi.php')).json();

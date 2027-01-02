@@ -101,6 +101,15 @@ header.site nav.menu { align-self: flex-start; padding-top: 0.2em; display: flex
 header.site nav.menu a[hidden], header.site nav.menu button[hidden] { display: none; }
 header.site nav.menu button.deconnexion { border: none; background: none; padding: 0; margin: 0; color: var(--gris-logo); cursor: pointer; line-height: 0; align-self: center; }
 header.site nav.menu button.deconnexion:hover { color: var(--survol); }
+/* Bouton « Votre profil » (B1) : icône seule, rapprochée de la déconnexion */
+header.site nav.menu a.profil { color: var(--gris-logo); line-height: 0; align-self: center; margin-right: -0.9em; }
+header.site nav.menu a.profil:hover, header.site nav.menu a.profil.actif { color: var(--survol); }
+/* Bande des messages généraux (A4, sans filet) : sous l'en-tête, dans l'espace au-dessus du titre (aucun espace ajouté) */
+header.site { position: relative; }
+.messages-generaux { position: absolute; z-index: 5; top: calc(100% + 1.2em); left: calc(50% - 50vw); right: calc(50% - 50vw); padding: 0.3em 1em; text-align: center; font-size: 0.78em; line-height: 1.4; background: #eef6ee; color: #2f6b2f; }
+.messages-generaux.erreur { background: #fbeaea; color: var(--rouge-exergue); }
+.messages-generaux[hidden] { display: none; }
+html { overflow-x: clip; }
 /* Bouton « s'inscrire / s'identifier » (issue #43) : visiteur non identifié */
 header.site nav.menu a.compte { font-size: 0.6em; letter-spacing: 0; text-transform: none; display: inline-flex; align-items: center; gap: 0.15em; color: var(--gris-logo); text-decoration: none; align-self: center; line-height: 0; }
 header.site nav.menu a.compte[hidden] { display: none; }
@@ -407,5 +416,3 @@ form.contact-form .ligne-envoi p.message { color: inherit; font-size: 0.85em; }
 /* Page /cours/ : lien vers le formulaire de demande de cours, sous les tarifs */
 .lien-demande-cours { margin: 1em 0; font-size: 1.1em; }
 
-/* Confirmation de l'inscription (retour du lien du mail) : même style que la zone des messages des Cours en groupe */
-.bandeau-confirmation { margin-top: 1em; margin-bottom: 1em; padding: 0.6em 1em; background: #fff8e6; border-radius: 4px; text-align: center; font-weight: 600; color: var(--principal); }

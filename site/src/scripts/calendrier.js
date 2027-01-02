@@ -331,21 +331,10 @@ initFenetreCompte({
   apresConnexion: async () => { if (enAttente) choisi = enAttente; await charger(); },
   onFermer: () => { enAttente = null; },
   onGenre: (x) => { genre = x; appliquerGenre(); },
-  messageInscription: (html) => { $('detail').innerHTML = `<p class="message">${html}</p>`; },
 });
 if (compte === 'connexion' || compte === 'inscription') {
   history.replaceState(null, '', location.pathname);
   ouvrirCompte(compte);
-}
-
-// Retour du lien de confirmation
-const confirmation = new URLSearchParams(location.search).get('confirmation');
-if (confirmation) {
-  window.camiConfirmationTraitee = true;   // message propre à la page (pas celui de Base.astro)
-  history.replaceState(null, '', location.pathname);
-  $('detail').innerHTML = confirmation === 'ok'
-    ? '<p class="message">Inscription confirmée, bienvenue !</p>'
-    : '<p class="erreur">Ce lien de confirmation n’est pas (ou plus) valide.</p>';
 }
 
 // Retour d'un lien de refus des alertes (mail d'alerte des directs)

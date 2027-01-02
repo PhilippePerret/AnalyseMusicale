@@ -1,0 +1,14 @@
+// Profil — confirmation de la nouvelle adresse mail (changement fait au clic sur le lien)
+// Variables : {pseudo} (peut être vide), {lien} (lien de confirmation), {email} (nouvelle adresse)
+// Bouton {lien} : Je confirme ma nouvelle adresse mail
+Objet : CAMI • Confirmez votre nouvelle adresse mail
+Bonjour{if pseudo} {pseudo}{/if pseudo},
+
+Pour confirmer votre nouvelle adresse mail ({email}), cliquez sur ce lien :
+
+{lien}
+
+Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message.
+
+Philippe Perret
+Classe d’Analyse Musicale — {site}

@@ -1,0 +1,46 @@
+---
+// MAQUETTES (site local seulement) : bande des messages généraux, sous l'en-tête, sans espace ajouté avant le titre.
+// /maquettes/messages : les variantes ; ?v=N : une variante seule (page réelle).
+import Base from '../layouts/Base.astro';
+const v = Astro.url.searchParams.get('v');
+const MESSAGE = 'Un mail vient de vous être envoyé à <strong>deuxieme@chez.lui</strong>. Cliquez sur le lien qu’il contient pour confirmer votre inscription.';
+const VARIANTES = [
+  ['A1', 'toute la largeur, fond jaune pâle, texte ardoise'],
+  ['A2', 'largeur du texte, fond jaune pâle, coins arrondis'],
+  ['A3', 'toute la largeur, fond ardoise, texte blanc'],
+  ['A4', 'toute la largeur, fond vert pâle (message de réussite), filet vert dessous'],
+];
+---
+{v ? (
+  <Base title="Cours en groupe" heading="Cours en groupe">
+    <div class={`bande-messages m${v}`} set:html={MESSAGE}></div>
+    <p class="row" style="text-align:center">(suite de la page)</p>
+    <script is:inline>document.querySelector('header.site').append(document.querySelector('.bande-messages'));</script>
+  </Base>
+) : (
+  <html lang="fr"><head><meta charset="utf-8"><title>Maquettes — bande des messages</title>
+  <style>
+    body { font-family: Quicksand, sans-serif; margin: 2em; background: #f4f5f6; }
+    h2 { margin: 1.6em 0 0.4em; font-weight: 600; color: #3e4a54; }
+    h2 span { font-weight: normal; font-size: 0.8em; color: #666; }
+    iframe { width: 100%; height: 430px; border: 1px solid #bbb; background: #fff; }
+  </style></head>
+  <body>
+    <h1>Bande des messages généraux (sous l’en-tête)</h1>
+    <h2>A0 <span>— actuel, sans bande (position du titre de référence)</span></h2>
+    <iframe src="/maquettes/messages?v=0"></iframe>
+    {VARIANTES.map(([id, desc], i) => <><h2>{id} <span>— {desc}</span></h2><iframe src={`/maquettes/messages?v=${i + 1}`}></iframe></>)}
+  </body></html>
+)}
+
+<style is:global>
+  /* Bande placée dans la marge au-dessus du titre : le titre ne bouge pas */
+  html { overflow-x: clip; }
+  header.site { position: relative; }
+  .bande-messages { position: absolute; top: calc(100% + 1.2em); left: calc(50% - 50vw); right: calc(50% - 50vw); padding: 0.3em 1em; text-align: center; font-size: 0.78em; line-height: 1.4; }
+  .bande-messages.m0 { display: none; }
+  .bande-messages.m1 { background: #fff8e6; color: var(--principal); }
+  .bande-messages.m2 { background: #fff8e6; color: var(--principal); left: 0; right: 0; border-radius: 4px; box-sizing: border-box; }
+  .bande-messages.m3 { background: #3e4a54; color: #fff; }
+  .bande-messages.m4 { background: #eef6ee; color: #2f6b2f; border-bottom: 1px solid #7fb27f; }
+</style>

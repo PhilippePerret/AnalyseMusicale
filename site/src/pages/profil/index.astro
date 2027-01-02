@@ -1,0 +1,70 @@
+---
+// Profil du visiteur identifié (maquette C3 : blocs sans cadre, séparés par un filet). API : /api/profil.php ; script : src/scripts/profil.js.
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Votre profil" heading="Votre profil">
+  <div class="row profil-page">
+    <p id="chargement" class="vide">Chargement…</p>
+    <form class="contact-form profil" id="formProfil" autocomplete="off" hidden>
+      <section>
+        <h3>IDENTITÉ</h3>
+        <label class="en-regard">Pseudo <input type="text" name="pseudo" maxlength="60"></label>
+        <label class="en-regard">Prénom <input type="text" name="prenom" maxlength="60"></label>
+        <label class="en-regard">Nom <input type="text" name="nom" maxlength="60"></label>
+        <label class="en-regard">Messages pour… <select name="genre">
+          <option value="F">une femme</option>
+          <option value="H">un homme</option>
+          <option value="N">non précisé (un homme)</option>
+        </select></label>
+      </section>
+      <section>
+        <h3>CONNEXION</h3>
+        <label class="en-regard">Adresse e-mail <input type="email" name="email" maxlength="200"></label>
+        <p class="attente" id="emailAttente" hidden></p>
+        <div class="en-regard ligne-mdp"><span>Mot de passe</span><span class="ligne"><input type="password" value="xxxxxxxx" disabled> <a href="#" id="changerMdp">Changez votre mot de passe…</a></span></div>
+        <div id="blocMdp" hidden>
+          <label class="en-regard">Mot de passe actuel <input type="password" name="actuel" autocomplete="current-password"></label>
+          <label class="en-regard">Nouveau mot de passe <input type="password" name="nouveau" autocomplete="new-password"></label>
+        </div>
+      </section>
+      <section>
+        <h3>NIVEAU D’ANALYSE</h3>
+        <div class="en-regard"><span>Votre niveau</span><span class="ligne"><select name="niveau" id="niveau"></select> <a href="/evaluation/?retour=%2Fprofil%2F">Estimez à nouveau votre niveau d’analyste</a></span></div>
+      </section>
+      <section>
+        <h3>ALERTES</h3>
+        <div class="cases">
+          <label><input type="checkbox" name="avertir"> <span>M’avertir des prochains jeudis de l’analyse</span></label>
+          <label><input type="checkbox" name="auditeur"> <span id="auditeur">Je compte venir en auditeur libre</span></label>
+          <label><input type="checkbox" name="sms"> <span>Recevoir aussi les alertes par SMS</span></label>
+        </div>
+        <label class="en-regard">Téléphone <input type="tel" name="phone" maxlength="30" class="telephone"></label>
+      </section>
+      <p class="message" hidden></p>
+      <div class="boutons"><button class="bouton">Enregistrer</button></div>
+    </form>
+  </div>
+  <script src="../../scripts/profil.js"></script>
+</Base>
+
+<style>
+  .profil-page form.profil { max-width: 40em; margin: 2em auto 4em; display: grid; gap: 1.2em; }
+  .profil-page form.profil[hidden] { display: none; }
+  .profil-page h3 { margin: 0 0 0.5em; font-size: 0.75em; letter-spacing: 0.12em; color: var(--principal); }
+  .profil-page section { display: grid; gap: var(--ecart-champs); }
+  .profil-page section + section { border-top: 1px solid #e3e3e3; padding-top: 1em; }
+  .profil-page div.en-regard { display: grid; grid-template-columns: 10.5em 1fr; align-items: center; gap: 0.8em; font-size: 0.9em; white-space: nowrap; }
+  .profil-page #blocMdp { display: grid; gap: var(--ecart-champs); }
+  .profil-page #blocMdp[hidden] { display: none; }
+  .profil-page .ligne { display: inline-flex; align-items: center; gap: 0.8em; }
+  .profil-page .ligne a { color: var(--vert-lien); white-space: nowrap; }
+  .profil-page .ligne input { width: 8em; }
+  .profil-page .cases { display: grid; gap: var(--ecart-cases); font-size: 0.9em; margin-bottom: 0.3em; }
+  .profil-page .cases label { display: flex; align-items: center; gap: 0.5em; }
+  .profil-page .cases input[type=checkbox] { width: 1.1em; height: 1.1em; margin: 0; }
+  .profil-page .attente { margin: 0 0 0 11.3em; font-size: 0.8em; color: #2f6b2f; }
+  .profil-page .attente[hidden], .profil-page .message[hidden] { display: none; }
+  .profil-page .message { margin: 0; font-size: 0.9em; color: var(--rouge-exergue); text-align: right; }
+  .profil-page input.telephone { width: 10em; }
+  .profil-page .boutons { display: flex; justify-content: flex-end; }
+</style>

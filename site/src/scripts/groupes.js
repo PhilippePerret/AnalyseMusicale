@@ -23,8 +23,6 @@ let refPlacee = false;   // semaine d'ouverture choisie (première semaine utile
 let bulle = null;        // { id, etape: info | confirmer | fait | quitter } ou { nouveau: 'AAAA-MM-JJ HH:MM' }
 let enAttente = [];      // œuvres choisies avant de rejoindre (ou de créer) le cours : [{compositeur, oeuvre, mouvement, reference}]
 let message = '';
-let bienvenue = false;   // inscription confirmée (retour du lien du mail) : message jusqu'au premier clic
-let annonceInscription = '';   // inscription envoyée (« Un mail vient de vous être envoyé… ») : message jusqu'au premier clic
 let niveauAffiche = false; // niveau des cours choisi par le bouton « Niveau » (quel que soit celui de l'user)
 // Évaluation du niveau (partie à part) : ouverte aussitôt choisie, retour ici ensuite
 const EVALUATION = '/evaluation/?retour=' + encodeURIComponent('/cours/groupes/');
@@ -32,7 +30,6 @@ const OPTION_EVALUATION = '<option value="evaluation">Passer l’évaluation</op
 const DEMANDE_NIVEAU = `Merci de <a href="#" data-definir-niveau>définir votre niveau</a> ou de <a href="${EVALUATION}">passer l’évaluation</a>.`;
 
 const $ = (id) => document.getElementById(id);
-if (new URLSearchParams(location.search).get('confirmation')) window.camiConfirmationTraitee = true;   // message propre à la page (pas celui de Base.astro)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const deux = (n) => String(n).padStart(2, '0');
 const cle = (d) => `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
@@ -147,8 +144,6 @@ async function charger() {
   $('contenu').hidden = false;
   // Lien direct (mails) : /cours/groupes/?cours=ID ouvre le cours dans le calendrier (une fois)
   const params = new URLSearchParams(location.search);
-  // Retour du lien de confirmation (mail d'inscription)
-  if (params.get('confirmation') === 'ok') { bienvenue = true; history.replaceState(null, '', location.pathname); }
   const demande = groupe(Number(params.get('cours')));
   if (demande) {
     history.replaceState(null, '', location.pathname);
@@ -182,9 +177,7 @@ function rendreTout() {
   const sansNiveau = connecte() && !etat.niveau && !niveauAffiche;
   const invitation = sansNiveau ? DEMANDE_NIVEAU
     : aucun ? `Soyez ${premier} à inaugurer un nouveau cours de niveau ${etat.niveaux[niveau].toLowerCase()}` : '';
-  if (annonceInscription) afficherMessage(annonceInscription);
-  else if (bienvenue) afficherMessage(`Votre adresse mail est confirmée, ${genre === 'F' ? 'vous êtes inscrite' : genre === 'H' ? 'vous êtes inscrit' : 'vous êtes inscrite ou inscrit'} sur le site de la CAMI. Bienvenue !${invitation ? ' ' + invitation : ''}`);
-  else afficherMessage(invitation, true);
+  afficherMessage(invitation, true);
   rendreMonNiveau();
 }
 
@@ -583,7 +576,6 @@ document.querySelector('.groupes-page').addEventListener('change', (e) => {
   if (e.target.matches('#niveauChoisi, select[name=niveau_user]') && e.target.value === 'evaluation') location.href = EVALUATION;
 });
 document.querySelector('.groupes-page').addEventListener('click', async (e) => {
-  if (bienvenue || annonceInscription) { bienvenue = false; annonceInscription = ''; rendreTout(); }
   const b = e.target.closest('button, a');
   if (b?.closest('dialog')) return;
   // Visiteur non identifié : tout clic dans le calendrier (ou la liste) → inscription au site, puis retour ici
@@ -661,8 +653,7 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   if (td) { ref = dateDe(td.dataset.k); vue = 'semaine'; localStorage.setItem('cami-groupes-affichage', vue); bulle = null; return rendreTout(); }
 });
 
-initFenetreCompte({ retour: '/cours/groupes/', niveau: true, apresConnexion: () => charger(),
-  messageInscription: (html) => { annonceInscription = html; rendreTout(); $('messages').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+initFenetreCompte({ retour: '/cours/groupes/', niveau: true, apresConnexion: () => charger() });
 charger();
 
 // Survol d'une heure libre (semaine) : rectangle « de 9:30 à 10:30 » à l'endroit du futur cours
