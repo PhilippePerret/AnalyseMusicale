@@ -152,7 +152,7 @@ Au niveau du programme, il faut bien surveiller pour ne pas avoir trop de paieme
 
 | Programmé 
 | set
-| Tous les élèves ont payé, les cours peut avoir lieu.
+| L'effectif minimum a payé, le cours peut avoir lieu.
 | Plus aucune inscription n'est possible
 | Mais si quelqu'un se propose, on l'invite à rejoindre un autre groupe ou à le créer.
 
@@ -181,7 +181,7 @@ Dans les cours du groupe D, on peut s'inscrire jusqu'au dernier moment même lor
 
 * **5 jours avant le cours** : les réservistes sont avertis qu'ils peuvent payer ; les réguliers qui n'ont pas payé reçoivent un mail les prévenant qu'ils risquent de perdre leur place.
 * **3 jours avant le cours** : un groupe qui n'a pas atteint son quota est annulé.
-* **2 jours avant le cours** : si tous les élèves n'ont pas payé, le cours est annulé.
+* **2 jours avant le cours** : si l'effectif minimum n'a pas payé, le cours est annulé. Le cours a lieu dès que l'effectif minimum a payé ; Philippe contrôle ensuite que chaque élève présent a payé.
 * Cours annulé : élèves et administrateur prévenus. Les élèves qui ont payé choisissent entre un crédit pour un autre cours et un remboursement (fait à la main par l'administrateur). L'élève peut reporter son inscription dans un groupe identique existant ou créer un nouveau cours sur un créneau qui lui convient.
 
 [[cours-groupe-creation]]

@@ -17,6 +17,8 @@ const NOMS_GROUPES = ['Anacrouse', 'Après-midi', 'Bach', 'Batave', 'Beethoven',
   'Schubert', 'Schumann', 'Sixte', 'Solfège', 'Sous-dominante', 'Stravinski', 'Syncope', 'Tacet', 'Tonique', 'Traviata', 'Verdi', 'Vivaldi'];
 const NIVEAUX_GROUPE = ['debutant' => 'Débutant', 'intermediaire' => 'Intermédiaire', 'avance' => 'Avancé'];
 const INVITATIONS_JOUR = 10;      // personnes invitées par un même user, par jour
+const INVITATIONS_ABUS = 5;       // au-delà, chaque jour pendant ABUS_JOURS jours : abus signalé à Philippe
+const ABUS_JOURS = 3;
 const CREATIONS_MAX = 4;          // cours à venir créés par un même user, à la fois (issue : relecture du code)
 const DELAI_CREATION_JOURS = 5;   // un cours se crée au moins 5 jours à l'avance
 const HORIZON_CREATION_MOIS = 3;   // … et au plus 3 mois à l'avance
@@ -123,8 +125,9 @@ function recalculer_groupe(int $gid): void {
   $reg = reguliers($membres);
   $type = TYPES_GROUPE[$g['type']];
   $payes = array_filter($reg, function ($m) { return $m['paid_at']; });
-  if (count($reg) < $type['min']) $nouveau = 'opened';
-  elseif (count($payes) === count($reg)) $nouveau = 'set';
+  // Le cours a lieu (programmé) dès que l'effectif minimum a payé ; l'effectif atteint sans ce paiement : préprogrammé
+  if (count($payes) >= $type['min']) $nouveau = 'set';
+  elseif (count($reg) < $type['min']) $nouveau = 'opened';
   else $nouveau = 'preset';
   if ($nouveau === $g['status']) return;
   db()->prepare('UPDATE groupcursus SET status = ? WHERE id = ?')->execute([$nouveau, $gid]);
@@ -200,6 +203,26 @@ function compter_invitations(int $uid, int $n): void {
   $jour = date('Y-m-d', maintenant_cours());
   db()->prepare('INSERT OR IGNORE INTO invitations_envois (user_id, jour, nombre) VALUES (?, ?, 0)')->execute([$uid, $jour]);
   db()->prepare('UPDATE invitations_envois SET nombre = nombre + ? WHERE user_id = ? AND jour = ?')->execute([$n, $uid, $jour]);
+  signaler_abus_invitations($uid);
+}
+// Abus : plus de INVITATIONS_ABUS personnes invitées par jour, ABUS_JOURS jours de suite (aujourd'hui compris) → Philippe prévenu une fois
+function signaler_abus_invitations(int $uid): void {
+  $jours = [];
+  for ($k = ABUS_JOURS - 1; $k >= 0; $k--) $jours[] = date('Y-m-d', strtotime("-$k day", maintenant_cours()));
+  $st = db()->prepare('SELECT jour, nombre, signale FROM invitations_envois WHERE user_id = ? AND jour >= ? ORDER BY jour');
+  $st->execute([$uid, $jours[0]]);
+  $lignes = array_column($st->fetchAll(), null, 'jour');
+  foreach ($jours as $j) if ((int) ($lignes[$j]['nombre'] ?? 0) <= INVITATIONS_ABUS) return;
+  foreach ($jours as $j) if ((int) $lignes[$j]['signale']) return;   // série déjà signalée
+  db()->prepare('UPDATE invitations_envois SET signale = 1 WHERE user_id = ? AND jour = ?')->execute([$uid, end($jours)]);
+  $u = db()->prepare('SELECT pseudo, email FROM users WHERE id = ?');
+  $u->execute([$uid]);
+  $u = $u->fetch();
+  $mois = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
+  $detail = implode(', ', array_map(function ($j) use ($lignes, $mois) {
+    return (int) substr($j, 8, 2) . ' ' . $mois[(int) substr($j, 5, 2) - 1] . ' : ' . (int) $lignes[$j]['nombre'];
+  }, $jours));
+  mail_prof('prof/invitations-abus', ['nom' => $u['pseudo'] ?: $u['email'], 'email' => $u['email'], 'jours' => $detail], $u['email']);
 }
 
 // Cours créés par l'user encore à venir et non annulés (au plus CREATIONS_MAX à la fois)
@@ -492,9 +515,9 @@ function traiter_echeances_groupes(): int {
       $n++;
       continue;
     }
-    // J-2 : pas payé par tous → annulé
+    // J-2 : effectif minimum pas encore payé → annulé
     if ($reste <= 2 * 86400 && $g['status'] === 'preset' && !echeance_traitee($gid, 'j2')) {
-      annuler_groupe($g, 'tous les élèves n’ont pas payé le cours');
+      annuler_groupe($g, 'le nombre minimum d’élèves n’a pas payé le cours');
       $n++;
       continue;
     }

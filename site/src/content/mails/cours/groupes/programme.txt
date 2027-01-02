@@ -1,9 +1,9 @@
-// Cours collectif — tous les élèves ont payé : le cours est programmé
+// Cours collectif — l'effectif minimum a payé : le cours est programmé
 // Variables : {pseudo}, {quand}, {nom} (nom du groupe), {visio} (lien de la visio)
 Objet : 🎼 CAMI • Cours collectif du {quand} : programmé
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
-Tous les élèves du groupe {nom} ont payé : le cours du {quand} aura bien lieu.
+L’effectif minimum du groupe {nom} a payé : le cours du {quand} aura bien lieu.
 
 Lien de la visio : {visio}
 

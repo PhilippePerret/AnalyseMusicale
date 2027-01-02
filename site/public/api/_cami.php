@@ -263,6 +263,7 @@ CREATE TABLE IF NOT EXISTS invitations_envois (   -- cours collectifs : personne
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   jour TEXT NOT NULL,                -- AAAA-MM-JJ
   nombre INTEGER NOT NULL DEFAULT 0,
+  signale INTEGER NOT NULL DEFAULT 0,   -- 1 : série abusive signalée à Philippe
   PRIMARY KEY (user_id, jour)
 );
 CREATE TABLE IF NOT EXISTS groupes_echeances (   -- échéance traitée pour un cours collectif (j5, j3, j2, rappels r1440, r60)
@@ -314,7 +315,8 @@ function migrer(PDO $pdo): void {
       'mdp_attente' => 'TEXT',   // mot de passe choisi à l'inscription d'un user ajouté par l'administrateur, actif après confirmation (issue #45)
     ],
     'cours' => ['programme' => "TEXT NOT NULL DEFAULT ''"],
-    'user_per_groupcursus' => ['deplace_le' => 'TEXT'],   // régulier passé sur la liste de réserve (un réserviste a payé avant lui)
+    'user_per_groupcursus' => ['deplace_le' => 'TEXT'],
+    'invitations_envois' => ['signale' => 'INTEGER NOT NULL DEFAULT 0'],   // régulier passé sur la liste de réserve (un réserviste a payé avant lui)
     'groupcursus' => ['niveau' => "TEXT NOT NULL DEFAULT 'debutant'"],   // debutant | intermediaire | avance
     'students' => ['actif' => 'INTEGER NOT NULL DEFAULT 1'],   // 0 : élève inactif, sans accès à /cours/student/ (issue #20)
     'telechargements' => [

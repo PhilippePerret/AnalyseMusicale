@@ -1,4 +1,4 @@
-// Cours collectif — cours annulé (groupe incomplet 3 jours avant, ou pas payé par tous 2 jours avant)
+// Cours collectif — cours annulé (groupe incomplet 3 jours avant, ou effectif minimum pas payé 2 jours avant)
 // Variables : {pseudo}, {quand}, {raison}, {paye} (non vide : l'élève avait payé)
 Objet : 🎼 CAMI • Cours collectif du {quand} : annulé
 Bonjour{if pseudo} {pseudo}{/if pseudo},

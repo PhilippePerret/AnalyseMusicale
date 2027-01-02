@@ -1443,7 +1443,7 @@ test('cours collectif : création, rejoindre, liste de réserve, paiements, œuv
   g = (await groupes(e1)).groupes.find((x) => x.id === gid);
   assert.equal(g.statut, 'set');
   assert.ok(g.visio);
-  assert.equal(mails(avant).filter((m) => /ont payé : le cours du .* aura bien lieu/.test(m)).length, 4);
+  assert.equal(mails(avant).filter((m) => /le cours du .* aura bien lieu/.test(m)).length, 4);
   assert.equal((await e6.post('groupes.php', { action: 'rejoindre', id: gid })).erreur, 'complet');
 
   // Désistement d'un élève qui a payé : crédit ; la place revient au réserviste

@@ -1,0 +1,4 @@
+// Cours collectif — avis à Philippe : un élève a invité plus de 5 personnes par jour, 3 jours de suite
+// Variables : {nom} (élève), {email}, {jours} (nombre de personnes invitées chaque jour, ex. « 31 déc : 8, 1 janv : 10, 2 janv : 7 »)
+Objet : 🎼 CAMI • Invitations abusives ? ({nom})
+{nom} ({email}) a invité plus de 5 personnes par jour, trois jours de suite : {jours}.
