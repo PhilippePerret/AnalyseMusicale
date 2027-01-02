@@ -43,6 +43,15 @@ import FenetreCompte from '../../../components/FenetreCompte.astro';
         <div class="boutons"><button type="button" class="bouton annuler" data-oeuvre="annuler">Annuler</button><button class="bouton">Proposer</button></div>
       </form>
     </dialog>
+    <dialog class="groupe invitation" id="fenetreInvitation">
+      <form method="dialog" autocomplete="off">
+        <h3>INVITER À REJOINDRE LES COURS EN GROUPE</h3>
+        <label class="adresses">Adresses mail (une par ligne)
+          <textarea name="adresses" rows="5" required></textarea></label>
+        <p class="message" hidden></p>
+        <div class="boutons"><button type="button" class="bouton annuler" data-invitation="renoncer">Renoncer</button><button class="bouton">Inviter</button></div>
+      </form>
+    </dialog>
   </div>
 
   <FenetreCompte />

@@ -398,7 +398,7 @@ function contenuMembre(g, tete) {
         <label><input type="radio" name="choix" value="remboursement"> Être remboursé</label></div>` : '';
       h += `<div class="ligne-boutons"><button type="button" class="bouton annuler" data-voir="${g.id}">Retour</button><button type="button" class="bouton supprimer" data-quitter-ok="${g.id}">Confirmer l’annulation</button></div>`;
     } else {
-      h += `<div class="ligne-boutons"><span></span><button type="button" class="discret" data-quitter="${g.id}">Annuler la participation…</button></div>`;
+      h += `<div class="ligne-boutons"><button type="button" class="bouton" data-inviter="${g.id}">Inviter…</button><button type="button" class="discret" data-quitter="${g.id}">Annuler la participation…</button></div>`;
     }
   }
   return h;
@@ -618,6 +618,7 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   if (b?.hasAttribute('data-creer')) return creer();
   if (b?.hasAttribute('data-fermer')) { bulle = null; enAttente = []; return rendreTout(); }
   if (b?.hasAttribute('data-proposer')) return ouvrirFenetre();
+  if (b?.dataset.inviter) return ouvrirInvitation(Number(b.dataset.inviter));
   if (b?.dataset.quitter) { bulle = { id: Number(b.dataset.quitter), etape: 'quitter' }; return rendreTout(); }
   if (b?.dataset.quitterOk) return quitter(Number(b.dataset.quitterOk));
   if (b?.dataset.suite) {
@@ -651,6 +652,32 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   }
   const td = e.target.closest('table.mois td[data-k]');
   if (td) { ref = dateDe(td.dataset.k); vue = 'semaine'; localStorage.setItem('cami-groupes-affichage', vue); bulle = null; return rendreTout(); }
+});
+
+// --- Fenêtre « Inviter… » : adresses (une par ligne), jamais mémorisées ; invitation aux cours en groupe depuis ce cours ---
+
+const invitation = $('fenetreInvitation');
+let coursInvitation = null;
+function ouvrirInvitation(id) {
+  coursInvitation = id;
+  invitation.querySelector('form').reset();
+  invitation.querySelector('.message').hidden = true;
+  invitation.showModal();
+  invitation.querySelector('textarea').focus();
+}
+invitation.querySelector('[data-invitation=renoncer]').addEventListener('click', () => invitation.close());
+invitation.querySelector('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const adresses = invitation.querySelector('textarea').value.split(/[\s,;]+/).map((a) => a.trim()).filter(Boolean);
+  const m = invitation.querySelector('.message');
+  const r = await api({ action: 'inviter', id: coursInvitation, adresses });
+  if (!r.ok) {
+    m.textContent = r.erreur === 'adresse' ? `Adresse invalide : ${r.adresse}` : r.erreur === 'trop' ? 'Vingt adresses au plus.' : 'Merci d’indiquer au moins une adresse.';
+    m.hidden = false;
+    return;
+  }
+  invitation.close();
+  window.camiMessage(r.envoyees > 1 ? `${r.envoyees} invitations envoyées.` : 'Invitation envoyée.');
 });
 
 initFenetreCompte({ retour: '/cours/groupes/', niveau: true, apresConnexion: () => charger() });

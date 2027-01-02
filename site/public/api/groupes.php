@@ -125,6 +125,21 @@ if ($action === 'rejoindre') $resultat(rejoindre_groupe($user, entier($e['id'] ?
 if ($action === 'creer') $resultat(creer_groupe($user, (string) ($e['type'] ?? ''), $e['debut'] ?? null, (string) ($e['niveau'] ?? 'debutant')));
 if ($action === 'quitter') $resultat(quitter_groupe($user, entier($e['id'] ?? 0), (string) ($e['choix'] ?? '')));
 if ($action === 'oeuvre_proposer') $resultat(proposer_oeuvre($user, entier($e['id'] ?? 0), $e));
+// Inviter : invitation aux cours en groupe (depuis ce cours) envoyée à des adresses jamais mémorisées
+if ($action === 'inviter') {
+  $g = groupcursus(entier($e['id'] ?? 0));
+  if (!$g) erreur('cours');
+  $adresses = array_values(array_unique(array_filter(array_map(function ($a) { return strtolower(trim((string) $a)); }, (array) ($e['adresses'] ?? [])), 'strlen')));
+  if (!$adresses) erreur('adresses');
+  if (count($adresses) > 20) erreur('trop');
+  foreach ($adresses as $a) if (!filter_var($a, FILTER_VALIDATE_EMAIL)) repondre(['ok' => false, 'erreur' => 'adresse', 'adresse' => $a], 422);
+  [$objet, $corps] = mail_modele('groupe-invitation', [
+    'invitant' => (string) $user['pseudo'], 'quand' => quand_groupe($g), 'niveau' => mb_strtolower(NIVEAUX_GROUPE[$g['niveau']] ?? $g['niveau']),
+    'lien' => SITE . '/cours/groupes/?cours=' . $g['id'], 'lien-groupes' => SITE . '/cours/groupes/',
+  ], 'N');
+  foreach ($adresses as $a) envoyer_mail($a, $objet, $corps, null, (string) $user['email']);
+  repondre(['ok' => true, 'envoyees' => count($adresses)]);
+}
 if ($action === 'suite') $resultat(choisir_suite($user, entier($e['id'] ?? 0), (string) ($e['choix'] ?? '')));
 
 if ($action === 'paiements_valider') {

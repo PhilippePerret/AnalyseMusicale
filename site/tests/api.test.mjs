@@ -1387,6 +1387,26 @@ test('simulation locale : adresse du site (CAMI_SITE) dans les liens, SMS envoy�
   assert.match(mail, /Essai/);
 });
 
+test('cours en groupe : invitation envoyée aux adresses données (jamais mémorisées)', { skip }, async () => {
+  const admin = await adminConnecte();
+  assert.equal((await admin.post('cours.php', { action: 'dispos_enregistrer', semaine: '', creneaux: [1, 2, 3, 4, 5, 6, 7].map((jour) => ({ jour, debut: '09:00', fin: '18:00' })) })).ok, true);
+  const c = client();
+  await inscrireEtConfirmer(c, 'invitant@example.com', { pseudo: 'Invitant', niveau: 'debutant' });
+  const d = new Date(); d.setDate(d.getDate() + 50);
+  const r = await c.post('groupes.php', { action: 'creer', type: 'A', niveau: 'debutant', debut: `${d.toLocaleDateString('sv')} 09:00` });
+  assert.equal(r.ok, true);
+  assert.equal((await c.post('groupes.php', { action: 'inviter', id: r.id, adresses: [] })).erreur, 'adresses');
+  assert.equal((await c.post('groupes.php', { action: 'inviter', id: r.id, adresses: ['pas-une-adresse'] })).erreur, 'adresse');
+  const avant = readFileSync(mailFile, 'utf-8').length;
+  const i = await c.post('groupes.php', { action: 'inviter', id: r.id, adresses: ['ami1@example.com', 'AMI2@example.com', 'ami1@example.com'] });
+  assert.equal(i.envoyees, 2);
+  const mails = readFileSync(mailFile, 'utf-8').slice(avant);
+  assert.match(mails, /To: ami1@example\.com/);
+  assert.match(mails, /To: ami2@example\.com/);
+  assert.match(mails, new RegExp(`cours/groupes/\\?cours=${r.id}`));
+  assert.equal((await (await admin.get('/api/personnes.php')).json()).personnes.some((p) => p.email === 'ami1@example.com'), false);
+});
+
 test('cours en groupe : niveau de l’élève obligatoire pour rejoindre ou créer, niveau du cours', { skip }, async () => {
   const admin = await adminConnecte();
   const groupes = async (c) => (await c.get('/api/groupes.php')).json();

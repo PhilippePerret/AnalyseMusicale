@@ -82,6 +82,10 @@
 .groupes-page dialog.oeuvre { width: 36em; }
 .groupes-page dialog.oeuvre .en-regard { grid-template-columns: 10em 1fr; }
 .groupes-page dialog.oeuvre input:not([type=checkbox]) { width: 100%; box-sizing: border-box; }
+/* Fenêtre « Inviter… » */
+.groupes-page dialog.invitation { width: 30em; }
+.groupes-page dialog.invitation label.adresses { display: grid; gap: 0.3em; font-size: 0.9em; }
+.groupes-page dialog.invitation textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 0.2em 0.4em; border: 1px solid #aaa; border-radius: 3px; resize: vertical; }
 .groupes-page .combo { position: relative; }
 .groupes-page .liste-combo { position: absolute; z-index: 5; top: calc(100% + 2px); left: 0; right: 0; margin: 0; padding: 0.2em 0; list-style: none; background: #fff; border: 1px solid #bbb; border-radius: 3px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); max-height: 14em; overflow-y: auto; }

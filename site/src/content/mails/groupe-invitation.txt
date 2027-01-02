@@ -1,0 +1,20 @@
+// Cours en groupe — invitation envoyée par un élève (bouton « Inviter… » d'un cours) à rejoindre les cours en groupe de la CAMI
+// (le cours d'où vient l'invitation ou tout autre). Adresses jamais mémorisées.
+// Variables : {invitant} (pseudo de l'élève, peut être vide), {quand} (cours d'où vient l'invitation),
+//   {niveau} (niveau de ce cours), {lien} (ce cours dans le calendrier), {lien-groupes} (calendrier des cours en groupe)
+// Bouton {lien} : Voir ce cours
+// Bouton {lien-groupes} : Voir les cours en groupe
+// TEXTE À ÉTABLIR PAR PHILIPPE
+Objet : CAMI • Invitation aux cours en groupe d’analyse musicale
+Bonjour,
+
+{if invitant}{invitant} vous invite{/if invitant}{if !invitant}Vous êtes invité·e{/if !invitant} à rejoindre les cours en groupe d’analyse musicale de la CAMI, par exemple le cours du {quand} (niveau {niveau}) :
+
+{lien}
+
+Tous les cours en groupe :
+
+{lien-groupes}
+
+Philippe Perret
+Classe d’Analyse Musicale — {site}
