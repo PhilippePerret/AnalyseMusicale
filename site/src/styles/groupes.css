@@ -152,5 +152,6 @@
 .groupes-page table.paiement-cours .code { font-weight: 700; letter-spacing: 0.05em; }
 .groupes-page table.paiement-cours tr.total td { border-top: 1px solid var(--principal); padding-top: 0.5em; font-weight: 700; color: var(--principal); }
 .groupes-page dialog.paiement .petit { font-size: 0.85em; color: #555; }
-/* User sans niveau : aucun cours à inaugurer (issue #70) */
-.groupes-page #cal.sans-niveau .col-jour .dispo { cursor: not-allowed; }
+/* Panneau « sans niveau » au créneau cliqué (issue #70) */
+.groupes-page .bulle .erreur-niveau { color: #b3261e; }
+.groupes-page .bulle label.niveau-user { display: flex; gap: 0.6em; align-items: center; white-space: nowrap; }

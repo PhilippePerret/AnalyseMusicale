@@ -74,9 +74,9 @@ test('niveau : choix « Passer l’évaluation » dans les menus, menant à /eva
 
 test('cours en groupe : user sans niveau, jamais de cadre « Nouveau cours » (issue #70)', () => {
   const groupes = readFileSync(join(RACINE, 'src', 'scripts', 'groupes.js'), 'utf-8');
-  assert.match(groupes, /if \(sansNiveauUser\(\)\) \{ bulle = null; niveauDemande = true; signalerSansNiveau\(\); return rendreTout\(\); \}/);
   assert.match(groupes, /'Vous devez définir votre niveau pour pouvoir inaugurer un nouveau cours\.'/);
-  assert.match(groupes, /camiMessage\?\.\(MESSAGE_SANS_NIVEAU, true, \d+\)/);
+  assert.match(groupes, /contenu = sansNiveauUser\(\)\n\s+\? `<div class=\"erreur-niveau\">\$\{MESSAGE_SANS_NIVEAU\}/);
+  assert.match(groupes, /data-evaluer>Évaluez votre niveau<\/button>/);
   assert.doesNotMatch(groupes, /data-niveau-bulle/);
 });
 
