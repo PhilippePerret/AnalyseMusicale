@@ -31,11 +31,12 @@ test('évaluation : résultat de chaque test affiché dans son cadre, retour tra
   });
   const stockage = { 'cami-evaluation': JSON.stringify({ theorie: { niveau: 'intermediaire' } }) };
   const annuler = { hidden: true };
+  const lienRetour = { hidden: true, a: { href: '/' }, querySelector: () => lienRetour.a };
   const AsyncFunction = (async () => {}).constructor;
   await new AsyncFunction('localStorage', 'location', 'document', 'window', src)(
     { getItem: (k) => stockage[k] ?? null },
     { search: '?retour=%2Fcours%2Fgroupes%2F' },
-    { querySelectorAll: () => liens, querySelector: (sel) => sel.includes('avec-resultat') ? (liens.some((l) => l.bloc.classe) ? {} : null) : annuler },
+    { querySelectorAll: () => liens, querySelector: (sel) => sel.includes('avec-resultat') ? (liens.some((l) => l.bloc.classe) ? {} : null) : sel.includes('retour-origine') ? lienRetour : annuler },
     { camiEvaluationPrete: Promise.resolve() },
   );
   assert.equal(annuler.hidden, false);   // un test passé : « Annuler l'évaluation » affiché
@@ -45,6 +46,7 @@ test('évaluation : résultat de chaque test affiché dans son cadre, retour tra
   assert.equal(liens[1].bloc.dataset.niveau, 'intermediaire');
   assert.equal(liens[1].bloc.classe, 'avec-resultat');
   assert.equal(liens[0].href, '/evaluation/lecture/?retour=%2Fcours%2Fgroupes%2F');
+  assert.deepEqual([lienRetour.hidden, lienRetour.a.href], [false, '/cours/groupes/']);   // « < Retour » dès l'arrivée (issue #66)
 });
 
 test('évaluation : stock des questions (YAML) dans le dossier des textes, lisible', () => {
@@ -67,7 +69,14 @@ test('niveau : choix « Passer l’évaluation » dans les menus, menant à /eva
   assert.match(fenetre, /<option value="evaluation">Passer l’évaluation<\/option>/);
   const groupes = readFileSync(join(RACINE, 'src', 'scripts', 'groupes.js'), 'utf-8');
   assert.match(groupes, /const EVALUATION = '\/evaluation\/\?retour='/);
-  assert.equal((groupes.match(/\$\{OPTION_EVALUATION\}/g) || []).length, 2);
+  assert.equal((groupes.match(/\$\{OPTION_EVALUATION\}/g) || []).length, 1);
+});
+
+test('cours en groupe : user sans niveau, jamais de cadre « Nouveau cours » (issue #70)', () => {
+  const groupes = readFileSync(join(RACINE, 'src', 'scripts', 'groupes.js'), 'utf-8');
+  assert.match(groupes, /if \(sansNiveauUser\(\)\) \{ bulle = null; niveauDemande = true; return rendreTout\(\); \}/);
+  assert.match(groupes, /if \(sansNiveauUser\(\)\) niveauDemande = true;\n\s+else if \(heureLibre\(nouveau/);
+  assert.doesNotMatch(groupes, /data-niveau-bulle/);
 });
 
 test('test de lecture : nom exact des notes (clés, armures, altérations en toutes lettres)', async () => {
@@ -161,4 +170,24 @@ test('évaluation : bouton « Arrêter l’évaluation » (accueil du site) sur 
   const src = readFileSync(join(RACINE, 'src', 'scripts', 'lecture.js'), 'utf-8');
   assert.match(src, /PAUSE_ERREUR = 4000/);
   assert.match(src, /juste \? PAUSE : PAUSE_ERREUR/);
+});
+
+test('fin d’un test (issue #67) : l’autre test s’il reste à passer, sinon retour à la page d’origine', async () => {
+  const { suiteEvaluation } = await import(join(RACINE, 'src', 'scripts', 'resultats.js'));
+  const T = { evaluerLecture: 'L', evaluerTheorie: 'T', coursCollectif: 'CC', coursCollectifs: 'CCs', profil: 'P', origine: 'O' };
+  const nouveau = '/cours/groupes/?nouveau=2027-02-01 10:00';
+  // Quiz fini, lecture pas passée : « Évaluez votre vitesse de lecture », retour transmis
+  assert.deepEqual(suiteEvaluation('theorie', { theorie: {} }, nouveau, T), { href: '/evaluation/lecture/?retour=' + encodeURIComponent(nouveau), texte: 'L' });
+  // Lecture finie, quiz pas passé : « Évaluez vos connaissances théoriques »
+  assert.deepEqual(suiteEvaluation('lecture', { lecture: {} }, null, T), { href: '/evaluation/theorie/', texte: 'T' });
+  // Les deux passés : retour au cours (à inaugurer ou à rejoindre), aux cours collectifs, au profil, ailleurs
+  assert.deepEqual(suiteEvaluation('lecture', { lecture: {}, theorie: {} }, nouveau, T), { href: nouveau, texte: 'CC' });
+  assert.equal(suiteEvaluation('lecture', { lecture: {}, theorie: {} }, '/cours/groupes/?cours=5&etape=confirmer', T).texte, 'CC');
+  assert.equal(suiteEvaluation('theorie', { lecture: {}, theorie: {} }, '/cours/groupes/', T).texte, 'CCs');
+  assert.equal(suiteEvaluation('theorie', { lecture: {}, theorie: {} }, '/profil/', T).texte, 'P');
+  assert.equal(suiteEvaluation('theorie', { lecture: {}, theorie: {} }, '/jeudis-analyse/', T).texte, 'O');
+  // Sans retour : aucun bouton de plus ; retour hors site refusé
+  assert.equal(suiteEvaluation('theorie', { lecture: {}, theorie: {} }, null, T), null);
+  assert.equal(suiteEvaluation('theorie', { lecture: {}, theorie: {} }, '//mechant.example', T), null);
+  assert.equal(suiteEvaluation('theorie', { theorie: {} }, 'https://mechant.example', T).href, '/evaluation/lecture/');
 });

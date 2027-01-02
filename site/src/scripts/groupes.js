@@ -13,6 +13,7 @@ const HAUTEUR_HEURE = 2.4;
 const DELAI_CREATION = 5 * 86400000;   // un cours se crée au moins 5 jours à l'avance
 const HORIZON_CREATION_MOIS = 3;        // … et au plus 3 mois à l'avance
 const horizon = () => { const d = new Date(maintenant()); d.setMonth(d.getMonth() + HORIZON_CREATION_MOIS); return d.getTime(); };
+const INTERVALLE = 30;   // minutes : intervalle minimal entre deux cours, tous types (issue #57)
 const PAS_CLIC = 30;   // minutes : heure de début d'un nouveau cours, arrondie à la demi-heure
 const RESERVE = 'Ce cours est complet, mais tous ses élèves n’ont pas encore payé. Vous serez sur la liste de réserve : si une place se libère, vous serez prévenu par mail et pourrez la prendre en payant le cours.';
 
@@ -25,9 +26,14 @@ let refPlacee = false;   // semaine d'ouverture choisie (première semaine utile
 let bulle = null;        // { id, etape: info | confirmer | fait | quitter } ou { nouveau: 'AAAA-MM-JJ HH:MM' }
 let enAttente = [];      // œuvres choisies avant de rejoindre (ou de créer) le cours : [{compositeur, oeuvre, mouvement, reference}]
 let message = '';
+let niveauDemande = false; // user sans niveau qui a cliqué un créneau libre : demande du niveau affichée (issue #70)
+const sansNiveauUser = () => connecte() && !etat.niveau;
 let niveauAffiche = false; // niveau des cours choisi par le bouton « Niveau » (quel que soit celui de l'user)
 // Évaluation du niveau (partie à part) : ouverte aussitôt choisie, retour ici ensuite
 const EVALUATION = '/evaluation/?retour=' + encodeURIComponent('/cours/groupes/');
+// Évaluation depuis une bulle (issue #67) : retour au cours à inaugurer (?nouveau=…) ou à rejoindre (?cours=…&etape=confirmer)
+const evaluationDepuis = () => '/evaluation/?retour=' + encodeURIComponent(bulle?.nouveau ? `/cours/groupes/?nouveau=${bulle.nouveau}`
+  : bulle?.id ? `/cours/groupes/?cours=${bulle.id}&etape=confirmer` : '/cours/groupes/');
 const OPTION_EVALUATION = '<option value="evaluation">Passer l’évaluation</option>';
 const DEMANDE_NIVEAU = `Merci de <a href="#" data-definir-niveau>définir votre niveau</a> ou de <a href="${EVALUATION}">passer l’évaluation</a>.`;
 
@@ -65,14 +71,16 @@ const ERREURS = {
   passe: 'Cette heure est déjà passée.',
   indisponible: 'Cette heure sort des disponibilités de Philippe Perret.',
   trop_loin: 'Un cours se crée au plus trois mois à l’avance.',
-  occupe: 'Cette heure chevauche un autre cours.',
+  occupe: 'Cette heure chevauche un autre cours ou en est trop proche (une demi-heure au moins entre deux cours).',
   complet: 'Ce cours est complet.',
   deja: 'Vous participez déjà à ce cours.',
   statut: 'Action impossible pour ce cours.',
   choix: 'Merci de choisir entre le crédit et le remboursement.',
   limite: 'Vous avez atteint le nombre maximal d’annulations de cours payés. Merci d’écrire à Philippe Perret.',
   oeuvre: 'Le compositeur et l’œuvre sont nécessaires.',
-  oeuvres_max: 'Deux œuvres au plus par élève.',
+  oeuvres_max: 'Trois œuvres au plus par élève.',
+  deja_pousse: 'Vous avez déjà poussé cette œuvre.',
+  propre: 'Vous ne pouvez pas pousser votre propre proposition.',
   niveau_user: 'Merci d’indiquer votre niveau.',
   delai: 'Un cours se crée au moins 5 jours à l’avance.',
 };
@@ -109,6 +117,9 @@ const duType = () => etat.groupes.filter((g) => g.type === type && g.niveau === 
 const duJour = (k) => duType().filter((g) => g.debut.startsWith(k));
 // Créneaux pris : cours solo/binôme, cours en groupe des autres types (non annulés)
 const occupesDuJour = (k) => [...etat.occupes, ...etat.groupes.filter((g) => (g.type !== type || g.niveau !== niveau) && g.statut !== 'cancelled')].filter((o) => o.debut.startsWith(k));
+// Étiquette de ces cours (issue #55) : solo/binôme « Cours d'analyse musicale • Complet » ; autre groupe : niveau • état
+const ETATS_AUTRE = { opened: 'Incomplet', preset: 'Complet', set: 'Programmé', running: 'En cours', complete: 'Achevé' };
+const libelleAutre = (o) => o.niveau ? `${esc(etat.niveaux[o.niveau] ?? o.niveau)} • ${ETATS_AUTRE[o.statut] ?? 'Complet'}` : 'Cours d’analyse musicale • Complet';
 
 function heureLibre(debut, duree) {
   if (t(debut) < maintenant() + DELAI_CREATION || t(debut) > horizon()) return false;
@@ -116,7 +127,7 @@ function heureLibre(debut, duree) {
   if (!dispos(debut.slice(0, 10)).some(([a, b]) => a <= s && e <= b)) return false;
   const t0 = t(debut), t1 = t0 + duree * 60000;
   const pris = [...etat.occupes, ...etat.groupes.filter((g) => g.statut !== 'cancelled')];
-  return !pris.some((c) => { const a = t(c.debut); return a < t1 && t0 < a + c.duree * 60000; });
+  return !pris.some((c) => { const a = t(c.debut); return a - INTERVALLE * 60000 < t1 && t0 < a + (c.duree + INTERVALLE) * 60000; });
 }
 
 // --- Chargement ---
@@ -154,6 +165,23 @@ async function charger() {
     niveau = demande.niveau;
     return ouvrirBulle({ id: demande.id, etape: params.get('etape') === 'confirmer' ? 'confirmer' : 'info' });
   }
+  // Lien « → Voir vos cours » (profil, issue #60) : /cours/groupes/?niveau=…&type=… règle le calendrier (une fois)
+  if (params.get('niveau') && etat.niveaux[params.get('niveau')]) {
+    history.replaceState(null, '', location.pathname);
+    niveau = params.get('niveau');
+    niveauAffiche = true;
+    if (infoType(params.get('type'))) type = params.get('type');
+  }
+  // Retour de l'évaluation (issue #67) : /cours/groupes/?nouveau=AAAA-MM-JJ HH:MM rouvre la bulle « Nouveau cours » à cette heure
+  const nouveau = params.get('nouveau');
+  if (nouveau && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(nouveau)) {
+    history.replaceState(null, '', location.pathname);
+    ref = dateDe(nouveau.slice(0, 10)); refPlacee = true;
+    vue = 'semaine';
+    if (sansNiveauUser()) niveauDemande = true;
+    else if (heureLibre(nouveau, etat.duree)) bulle = { nouveau };
+    else window.camiMessage?.('Cette heure n’est plus libre : merci d’en choisir une autre.', true);
+  }
   if (!refPlacee) { ref = premiereDateUtile(); refPlacee = true; }
   rendreTout();
 }
@@ -177,7 +205,9 @@ function rendreTout() {
   const aucun = vue !== 'liste' && !duType().some((g) => ['opened', 'preset'].includes(g.statut));
   const genre = etat.user && etat.user.genre;
   const premier = genre === 'F' ? 'la première' : genre === 'H' ? 'le premier' : 'la première ou le premier';
-  const sansNiveau = connecte() && !etat.niveau && !niveauAffiche;
+  if (!sansNiveauUser()) niveauDemande = false;
+  $('cal').classList.toggle('sans-niveau', sansNiveauUser());
+  const sansNiveau = sansNiveauUser() && (!niveauAffiche || niveauDemande);
   const invitation = sansNiveau ? DEMANDE_NIVEAU
     : aucun ? `Soyez ${premier} à inaugurer un nouveau cours de niveau ${etat.niveaux[niveau].toLowerCase()}` : '';
   afficherMessage(invitation, true);
@@ -212,7 +242,7 @@ function rendreMonNiveau() {
   el.hidden = !connecte() || !!etat.niveau;
   if (el.hidden) return;
   el.innerHTML = choixNiveau
-    ? `<select id="niveauChoisi">${Object.entries(etat.niveaux).map(([n, nom]) => `<option value="${n}"${n === niveau ? ' selected' : ''}>${nom}</option>`).join('')}${OPTION_EVALUATION}</select> <button type="button" class="bouton" data-niveau-ok>Enregistrer</button>`
+    ? `<select id="niveauChoisi"><option value="" selected>Choisir…</option>${Object.entries(etat.niveaux).map(([n, nom]) => `<option value="${n}">${nom}</option>`).join('')}${OPTION_EVALUATION}</select> <button type="button" class="bouton" data-niveau-ok>Enregistrer</button>`
     : '<a href="#" data-definir-niveau>Définissez votre niveau</a>';
 }
 
@@ -286,16 +316,19 @@ function rendreSemaine() {
       const x = Math.max(a, Math.min(b, lim)), y = Math.max(x, Math.min(b, fin));
       return zone(a, x, true) + zone(x, y, false) + zone(y, b, true);
     }).join('');
-    const occ = occupesDuJour(k).map((o) => `<div class="bloc occupe" style="--debut:${minutes(o.debut.slice(11))};--duree:${o.duree}">occupé</div>`).join('');
+    const occ = occupesDuJour(k).map((o) => `<div class="bloc g-complet autre" style="--debut:${minutes(o.debut.slice(11))};--duree:${o.duree}">${horaire(o.debut, o.duree)}<span class="o">${libelleAutre(o)}</span></div>`).join('');
     const blocs = duJour(k).map((g) => {
       const e = etatCours(g);
       const texte = e === 'acheve' || e === 'annule' ? `Groupe ${esc(g.nom)}<span class="o">${e === 'acheve' ? 'Achevé' : 'Annulé'}</span>`
         : `${horaire(g.debut, g.duree)}<span class="o">${e === 'moi' ? (g.moi.state === 2 ? 'en réserve' : 'inscrit') : places(g.places)}</span>`;
       return `<div class="bloc g-${e}${bulle?.id === g.id ? ' choisi' : ''}" data-cours="${g.id}" style="--debut:${minutes(g.debut.slice(11))};--duree:${g.duree}">${texte}</div>`;
     }).join('');
+    // Zone interdite après chaque cours (issue #57)
+    const pauses = [...duJour(k).filter((g) => g.statut !== 'cancelled'), ...occupesDuJour(k)]
+      .map((c) => `<div class="intervalle" style="--debut:${minutes(c.debut.slice(11)) + c.duree};--duree:${INTERVALLE}" title="Une demi-heure entre deux cours"></div>`).join('');
     const nouveau = bulle?.nouveau?.startsWith(k) ? `<div class="bloc nouveau" style="--debut:${minutes(bulle.nouveau.slice(11))};--duree:${etat.duree}">${horaire(bulle.nouveau, etat.duree)}</div>` : '';
     const laBulle = bulleDuJour(k, i >= 4);
-    return `<div class="col-jour${k < auj ? ' passe' : ''}" data-k="${k}">${zones}${occ}${blocs}${nouveau}${laBulle}</div>`;
+    return `<div class="col-jour${k < auj ? ' passe' : ''}" data-k="${k}">${zones}${pauses}${occ}${blocs}${nouveau}${laBulle}</div>`;
   }).join('');
   $('cal').innerHTML = `<div class="semaine" style="--h0:${h0};--h1:${h1};--hh:${HAUTEUR_HEURE}rem">
     <div class="entetes"><div class="mois-coin">${moisDeLaSemaine(jours)}</div>${entetes}</div>
@@ -321,12 +354,13 @@ function rendreMois() {
     for (let i = 0; i < 7; i++, d = ajouterJours(d, 1)) {
       const k = cle(d);
       const cls = [d.getMonth() !== m ? 'hors' : '', k === auj ? 'aujourdhui' : '', dispos(k).length ? 'dispo' : '', k < auj ? 'passe' : ''].join(' ');
+      const autres = occupesDuJour(k).map((o) => ({ debut: o.debut, html: `<span class="puce autre">${horaire(o.debut, o.duree)} · ${libelleAutre(o)}</span>` }));
       const puces = duJour(k).map((g) => {
         const e = etatCours(g);
         const texte = e === 'acheve' || e === 'annule' ? `Groupe ${esc(g.nom)} — ${e === 'acheve' ? 'Achevé' : 'Annulé'}`
           : `${horaire(g.debut, g.duree)} · ${e === 'moi' ? (g.moi.state === 2 ? 'en réserve' : 'inscrit') : places(g.places)}`;
-        return `<a href="#" class="puce g-${e}" data-cours="${g.id}">${texte}</a>`;
-      }).join('');
+        return { debut: g.debut, html: `<a href="#" class="puce g-${e}" data-cours="${g.id}" draggable="false">${texte}</a>` };
+      }).concat(autres).sort((x, y) => x.debut.localeCompare(y.debut)).map((x) => x.html).join('');
       h += `<td class="${cls}" data-k="${k}"><span class="num">${premier(d.getDate())}</span>${puces}</td>`;
     }
     h += '</tr>';
@@ -338,7 +372,9 @@ function rendreMois() {
 
 function lienOeuvres(g) {
   const n = (g?.moi?.oeuvres ?? 0) + (g?.moi ? 0 : enAttente.length);
-  return n < etat.oeuvres_max ? '<button type="button" class="discret" data-proposer>Proposez des œuvres…</button>' : '';
+  // Membre : aussi tant qu'il reste une œuvre d'un autre élève à pousser (hors limite, issue #63)
+  const aPousser = g?.moi && (g.propositions ?? []).some((p) => !p.moi && !p.pousse);
+  return n < etat.oeuvres_max || aPousser ? '<button type="button" class="discret" data-proposer>Proposez des œuvres…</button>' : '';
 }
 const listeAttente = () => enAttente.length ? `<ul class="propositions">${enAttente.map((o) => `<li>${esc(texteOeuvre(o))}</li>`).join('')}</ul>` : '';
 const texteOeuvre = (o) => `${o.compositeur}, ${o.oeuvre}${o.mouvement ? ', ' + o.mouvement : ''}${o.reference ? ` (${o.reference})` : ''}`;
@@ -354,13 +390,9 @@ function bulleDuJour(k, gauche) {
     if (!bulle.nouveau.startsWith(k)) return '';
     debut = bulle.nouveau;
     const ty = infoType(type);
-    const tete = `<div class="titre">Nouveau cours (Type ${type} — ${euros(ty.tarif)})</div>
+    const tete = `<div class="titre">Nouveau cours (type ${type}, ${effectif(ty)} pers.)</div>
       <div>${dateLongue(k)}, ${horaire(debut, etat.duree)}</div>`;
-    // User sans niveau : le définir (ou s'évaluer) avant d'inaugurer un cours
-    contenu = connecte() && !etat.niveau
-      ? `${tete}<div>Pour inaugurer un cours, définissez votre niveau ou passez l’évaluation.</div>${ligneNiveau()}${ligneMessage()}
-      <div class="ligne-boutons"><button type="button" class="bouton annuler" data-fermer>Annuler</button><button type="button" class="bouton valider" data-niveau-bulle>Enregistrer</button></div>`
-      : `${tete}${listeAttente()}${lienOeuvres(null)}${ligneMessage()}
+    contenu = `${tete}${listeAttente()}${lienOeuvres(null)}${ligneMessage()}
       <div class="ligne-boutons"><button type="button" class="bouton annuler" data-fermer>Annuler</button><button type="button" class="bouton valider" data-creer>Créer le cours</button></div>`;
   } else {
     const g = groupe(bulle.id);
@@ -376,7 +408,7 @@ function contenuBulle(g) {
   const tete = `<div>${dateLongue(g.debut.slice(0, 10))}</div><div>${horaire(g.debut, g.duree)}</div>`;
   if (g.moi || e === 'acheve' || e === 'annule') return contenuMembre(g, tete);
   if (bulle.etape === 'confirmer') {
-    return `${tete}${e === 'reserve' ? `<p class="texte-reserve">${RESERVE}</p>` : ''}${listeAttente()}${lienOeuvres(g)}${ligneNiveau()}${ligneMessage()}
+    return `${tete}${e === 'reserve' ? `<p class="texte-reserve">${RESERVE}</p>` : ''}${listeAttente()}${lienOeuvres(g)}${ligneMessage()}
       <div class="ligne-boutons"><button type="button" class="bouton annuler" data-fermer>Annuler</button><button type="button" class="bouton valider" data-confirmer="${g.id}">Confirmer</button></div>`;
   }
   return `${tete}<div>${places(g.places)}</div>${ligneMessage()}${boutonRejoindre(g, e)}`;
@@ -421,19 +453,9 @@ async function envoyerAttente(id) {
   enAttente = [];
 }
 
-// Élève sans niveau : menu « Votre niveau » dans la bulle (niveau de l'onglet proposé)
-function ligneNiveau() {
-  if (!connecte() || etat.niveau) return '';
-  return `<label class="niveau-user">Votre niveau <select name="niveau_user">${Object.entries(etat.niveaux).map(([n, nom]) => `<option value="${n}"${n === niveau ? ' selected' : ''}>${nom}</option>`).join('')}${OPTION_EVALUATION}</select></label>`;
-}
-function niveauUser() {
-  const v = document.querySelector('.bulle select[name=niveau_user]')?.value;
-  return v ? { niveau_user: v } : {};
-}
-
 async function confirmer(id) {
   if (!connecte()) return versInscription();
-  const r = await api({ action: 'rejoindre', id, ...niveauUser() });
+  const r = await api({ action: 'rejoindre', id });
   if (!r.ok) { message = erreur(r); await charger(); return; }
   await envoyerAttente(id);
   bulle = { id, etape: 'fait' };
@@ -561,6 +583,46 @@ fenetre.querySelector('form').addEventListener('submit', async (e) => {
     fenetre.close();
     rendreTout();
   }
+  // Œuvre ajoutée (issue #69) : liste des œuvres du cours (« Ajouter… », « Finir ») ; maximum atteint : retour au cours
+  if (nbMesOeuvres() < etat.oeuvres_max) ouvrirPousser();
+});
+// Œuvres de l'user pour le cours de la bulle : proposées (membre) ou en attente (avant de rejoindre ou de créer)
+const nbMesOeuvres = () => { const g = bulle?.id ? groupe(bulle.id) : null; return g?.moi ? (g.moi.oeuvres ?? 0) : enAttente.length; };
+
+// --- Fenêtre « Œuvres proposées pour ce cours » : « + » pour pousser une œuvre, « Ajouter… » (issue #63) ---
+// Aucune œuvre proposée : fenêtre « Proposer une œuvre » directement (cf. data-proposer)
+const fenetrePousser = $('fenetrePousser');
+
+// Cours de la bulle (membre : œuvres du cours ; sinon : œuvres en attente de l'user, cours à rejoindre ou à créer)
+function remplirPousser() {
+  const g = bulle?.id ? groupe(bulle.id) : null;
+  const debut = g ? g.debut : bulle.nouveau, duree = g ? g.duree : etat.duree;
+  $('pousserCours').textContent = `${g ? 'Cours' : 'Nouveau cours'} du ${dateLongue(debut.slice(0, 10))}, ${horaire(debut, duree)}`;
+  const lignes = g?.moi ? g.propositions : enAttente.map((o) => ({ texte: texteOeuvre(o), par: 'Vous', soutiens: 0, moi: true }));
+  $('pousserListe').innerHTML = lignes.map((p) => `<tr class="${p.moi || p.pousse ? 'fait' : ''}">
+    <td>${esc(p.texte)}</td><td>${esc(p.par)}</td><td class="nb">${p.soutiens}</td>
+    <td>${p.moi || p.pousse ? '✓' : `<button type="button" class="plus" data-pousser-oeuvre="${p.id}" title="Pousser cette œuvre">+</button>`}</td></tr>`).join('');
+  fenetrePousser.querySelector('[data-pousser=ajouter]').hidden = nbMesOeuvres() >= etat.oeuvres_max;
+}
+
+function ouvrirPousser() {
+  fenetrePousser.querySelector('.message').hidden = true;
+  remplirPousser();
+  if (!fenetrePousser.open) fenetrePousser.showModal();
+}
+
+fenetrePousser.addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.pousser === 'fermer') return fenetrePousser.close();
+  if (b.dataset.pousser === 'ajouter') { fenetrePousser.close(); return ouvrirFenetre(); }
+  if (b.dataset.pousserOeuvre) {
+    b.disabled = true;
+    const r = await api({ action: 'oeuvre_pousser', id: bulle.id, proposition: Number(b.dataset.pousserOeuvre) });
+    if (!r.ok) { const m = fenetrePousser.querySelector('.message'); m.textContent = erreur(r); m.hidden = false; b.disabled = false; return; }
+    await charger();
+    if (groupe(bulle.id) && fenetrePousser.open) remplirPousser();
+  }
 });
 
 // --- Événements ---
@@ -574,7 +636,7 @@ async function copier(bouton) {
 }
 
 document.querySelector('.groupes-page').addEventListener('change', (e) => {
-  if (e.target.matches('#niveauChoisi, select[name=niveau_user]') && e.target.value === 'evaluation') location.href = EVALUATION;
+  if (e.target.matches('#niveauChoisi') && e.target.value === 'evaluation') location.href = evaluationDepuis();
 });
 document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   const b = e.target.closest('button, a');
@@ -587,15 +649,10 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   if (b?.dataset.copier) return copier(b);
   if (b?.hasAttribute('data-definir-niveau')) { e.preventDefault(); choixNiveau = true; return rendreMonNiveau(); }
   if (b?.hasAttribute('data-niveau-ok')) {
+    if (!$('niveauChoisi').value) return;
     const r = await api({ action: 'niveau', niveau_user: $('niveauChoisi').value });
     if (r.ok) { choixNiveau = false; niveau = r.niveau; await charger(); }
     return;
-  }
-  if (b?.hasAttribute('data-niveau-bulle')) {
-    const r = await api({ action: 'niveau', ...niveauUser() });
-    if (!r.ok) { message = erreur(r); return rendreTout(); }
-    niveau = r.niveau;
-    return charger();
   }
   if (b?.dataset.niveau) { niveau = b.dataset.niveau; niveauAffiche = true; bulle = null; enAttente = []; ref = premiereDateUtile(); return rendreTout(); }
   if (b?.dataset.type) { type = b.dataset.type; localStorage.setItem('cami-groupes-type', type); bulle = null; enAttente = []; ref = premiereDateUtile(); return rendreTout(); }
@@ -618,7 +675,10 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
   if (b?.dataset.confirmer) return confirmer(Number(b.dataset.confirmer));
   if (b?.hasAttribute('data-creer')) return creer();
   if (b?.hasAttribute('data-fermer')) { bulle = null; enAttente = []; return rendreTout(); }
-  if (b?.hasAttribute('data-proposer')) return ouvrirFenetre();
+  if (b?.hasAttribute('data-proposer')) {
+    const g = bulle?.id ? groupe(bulle.id) : null;
+    return (g?.moi && g.propositions?.length) || (!g?.moi && enAttente.length) ? ouvrirPousser() : ouvrirFenetre();
+  }
   if (b?.dataset.inviter) return ouvrirInvitation(Number(b.dataset.inviter));
   if (b?.id === 'lienAPayer') { e.preventDefault(); return ouvrirPaiement(); }
   if (b?.dataset.quitter) { bulle = { id: Number(b.dataset.quitter), etape: 'quitter' }; return rendreTout(); }
@@ -648,6 +708,8 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
     const m = h0 + Math.floor((e.clientY - r.top) / parMinute / PAS_CLIC) * PAS_CLIC;
     const debut = `${col.dataset.k} ${deux(Math.floor(m / 60))}:${deux(m % 60)}`;
     if (!heureLibre(debut, etat.duree)) { bulle = null; return rendreTout(); }
+    // User sans niveau : jamais de création, demande du niveau (ou de l'évaluation) dans la zone des messages (issue #70)
+    if (sansNiveauUser()) { bulle = null; niveauDemande = true; return rendreTout(); }
     enAttente = [];
     bulle = { nouveau: debut };
     return rendreTout();
@@ -708,7 +770,7 @@ const survol = document.createElement('div');
 survol.className = 'bloc survol-heure';
 document.querySelector('.groupes-page').addEventListener('mousemove', (e) => {
   const col = e.target.closest('.col-jour');
-  if (!col || !e.target.closest('.dispo:not(.trop-tot)') || e.target.closest('.bloc:not(.survol-heure), .bulle') || bulle?.nouveau) { survol.remove(); return; }
+  if (!col || sansNiveauUser() || !e.target.closest('.dispo:not(.trop-tot)') || e.target.closest('.bloc:not(.survol-heure), .bulle') || bulle?.nouveau) { survol.remove(); return; }
   const r = col.getBoundingClientRect();
   const sem = col.closest('.semaine');
   const h0 = Number(sem.style.getPropertyValue('--h0'));

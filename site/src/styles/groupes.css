@@ -19,8 +19,6 @@
 .groupes-page .onglets-types .effectif:last-child .onglet { border-radius: 0 3px 3px 0; }
 .groupes-page .onglets-types .effectif .onglet.actif { border-color: var(--principal); }
 .groupes-page .onglets-types .tarif { position: absolute; top: 100%; left: 0; right: 0; margin-top: 0.25em; font-size: 0.75em; color: #777; text-align: center; }
-.groupes-page .bulle label.niveau-user { display: flex; gap: 0.6em; align-items: center; white-space: nowrap; }
-.groupes-page .bulle label.niveau-user select { font: inherit; padding: 0.1em 0.3em; border: 1px solid #aaa; border-radius: 3px; }
 /* Liste */
 .groupes-page table.liste-cours { border-collapse: collapse; min-width: 46em; }
 .groupes-page table.liste-cours th { text-align: left; color: var(--principal); font-weight: 700; padding: 0.35em 1.2em 0.35em 0.6em; border-bottom: 2px solid var(--principal); }
@@ -39,13 +37,16 @@
 .groupes-page .vide-liste { color: #888; font-style: italic; }
 /* Calendrier */
 .groupes-page .semaine .bloc { font-size: 0.8em; cursor: pointer; }
+/* Cours fixes : ni glisser (lien, texte sélectionné) ni sélection (issue #54) */
+.groupes-page .semaine .bloc, .groupes-page table.mois .puce { user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
 .groupes-page .semaine .bloc .o { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .groupes-page .semaine .bloc.g-ouvert, .groupes-page table.mois a.puce.g-ouvert { background: var(--g-fort); border: 1px solid var(--g-fort); color: #fff; }
 .groupes-page .semaine .bloc.g-reserve, .groupes-page table.mois a.puce.g-reserve { background: var(--g-moyen); border: 1px dashed var(--g-fort); color: var(--g-texte); }
-.groupes-page .semaine .bloc.g-complet, .groupes-page table.mois a.puce.g-complet { background: var(--discret); border: 1px solid #d5dade; color: var(--discret-texte); cursor: default; }
+.groupes-page .semaine .bloc.g-complet, .groupes-page table.mois a.puce.g-complet, .groupes-page table.mois .puce.autre { background: var(--discret); border: 1px solid #d5dade; color: var(--discret-texte); cursor: default; }
 .groupes-page .semaine .bloc.g-moi, .groupes-page table.mois a.puce.g-moi { background: var(--discret); border: 1px solid var(--principal); color: var(--principal); }
 .groupes-page .semaine .bloc.g-acheve, .groupes-page table.mois a.puce.g-acheve, .groupes-page .semaine .bloc.g-annule, .groupes-page table.mois a.puce.g-annule { background: #fff; border: 1px solid #e0e3e6; color: var(--discret-texte); }
 .groupes-page .semaine .bloc.occupe { cursor: default; }
+.groupes-page .semaine .bloc.autre .o { white-space: normal; }
 .groupes-page .semaine .bloc.nouveau { background: #fff; color: var(--survol); border: 2px dashed var(--survol); }
 .groupes-page .semaine .bloc.choisi { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--survol); }
 .groupes-page .semaine .col-jour { cursor: not-allowed; }   /* hors disponibilités */
@@ -82,6 +83,18 @@
 .groupes-page dialog.oeuvre { width: 36em; }
 .groupes-page dialog.oeuvre .en-regard { grid-template-columns: 10em 1fr; }
 .groupes-page dialog.oeuvre input:not([type=checkbox]) { width: 100%; box-sizing: border-box; }
+/* Fenêtre « Œuvres proposées pour ce cours » : pousser une œuvre (issue #63, maquette P2) */
+.groupes-page dialog.pousser { width: 38em; }
+.groupes-page dialog.pousser .sous { font-size: 0.85em; color: #666; margin-top: -0.5em; }
+.groupes-page dialog.pousser table { border-collapse: collapse; font-size: 0.9em; }
+.groupes-page dialog.pousser th { text-align: left; color: var(--principal); padding: 0.2em 0.8em 0.2em 0; border-bottom: 1px solid #cfd8d1; font-size: 0.9em; }
+.groupes-page dialog.pousser td { padding: 0.3em 0.8em 0.3em 0; border-bottom: 1px solid #e3e3e3; }
+.groupes-page dialog.pousser .nb { text-align: right; }
+.groupes-page dialog.pousser tr.fait td:last-child { color: #888; text-align: center; }
+.groupes-page dialog.pousser button.plus { width: 1.8em; height: 1.8em; padding: 0; border: 1px solid var(--principal); border-radius: 50%; background: #fff; color: var(--principal); font-weight: 700; cursor: pointer; }
+.groupes-page dialog.pousser button.plus:hover { background: var(--survol); border-color: var(--survol); color: #fff; }
+.groupes-page dialog.pousser .boutons { display: flex; justify-content: space-between; }
+.groupes-page dialog.pousser .boutons [hidden] { display: none; }
 /* Fenêtre « Inviter… » */
 .groupes-page dialog.invitation { width: 30em; }
 .groupes-page dialog.invitation label.adresses { display: grid; gap: 0.3em; font-size: 0.9em; }
@@ -139,3 +152,5 @@
 .groupes-page table.paiement-cours .code { font-weight: 700; letter-spacing: 0.05em; }
 .groupes-page table.paiement-cours tr.total td { border-top: 1px solid var(--principal); padding-top: 0.5em; font-weight: 700; color: var(--principal); }
 .groupes-page dialog.paiement .petit { font-size: 0.85em; color: #555; }
+/* User sans niveau : aucun cours à inaugurer (issue #70) */
+.groupes-page #cal.sans-niveau .col-jour .dispo { cursor: not-allowed; }
