@@ -184,7 +184,7 @@ function rendreTout() {
   rendreMonNiveau();
 }
 
-// --- Cours à payer (tous types confondus) ---
+// --- Crédit et cours annulés payés (tous types confondus) ; le paiement d'un cours : dans sa bulle ---
 
 // Cours à payer : seulement une fois l'effectif atteint (préprogrammé ou programmé) ; réserviste : dans les 5 derniers jours
 const aPayer = (g) => g.moi && !g.moi.paye && ['preset', 'set'].includes(g.statut)
@@ -192,18 +192,8 @@ const aPayer = (g) => g.moi && !g.moi.paye && ['preset', 'set'].includes(g.statu
 
 function rendrePanier() {
   if (!connecte()) { $('panier').hidden = true; return; }
-  const dus = etat.groupes.filter(aPayer);
   const annules = etat.groupes.filter((g) => g.moi?.paye && g.statut === 'cancelled' && !g.moi.choix);
   let html = '';
-  if (dus.length) {
-    const lignes = dus.map((g) => `<tr><td>${dateLongue(g.debut.slice(0, 10))}</td><td>${horaire(g.debut, g.duree)}</td><td class="nb">${euros(g.tarif)}</td>
-      <td><span class="code">${g.moi.code}</span><button type="button" class="copier" data-copier="${g.moi.code}">Copier</button></td></tr>`).join('');
-    const codes = dus.map((g) => g.moi.code).join(' ');
-    html += `<div class="titre-bloc">COURS À PAYER</div>
-      <table class="a-payer"><thead><tr><th>Date</th><th>Horaire</th><th class="nb">Tarif</th><th>Code</th></tr></thead><tbody>${lignes}</tbody></table>
-      <div>Code${dus.length > 1 ? 's' : ''} à indiquer dans la description du virement : <strong class="code">${codes}</strong>${dus.length > 1 ? `<button type="button" class="copier" data-copier="${codes}">Copier tous les codes</button>` : ''}
-      ${etat.iban ? ' — <a href="/api/groupes.php?iban" download>Télécharger l’IBAN</a>' : ''}</div>`;
-  }
   if (etat.credit > 0) html += `<table class="a-payer"><tr><td>Crédit disponible</td><td class="nb">${euros(etat.credit)}</td></tr></table>`;
   if (annules.length) {
     html += `<div class="annules">${annules.map((g) => `<div>Cours du ${dateLongue(g.debut.slice(0, 10))}, ${horaire(g.debut, g.duree)}, annulé (payé) :
