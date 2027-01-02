@@ -1135,7 +1135,7 @@ test('séance Zoom : lien de la salle montré aux seuls présents annoncés ; li
 test('modèles des mails (src/content/mails/) : chaque variable remplacée, chaque bloc {if} résolu, dossier protégé', { skip }, () => {
   const dossier = join(DIST, 'api/mails');
   assert.match(readFileSync(join(dossier, '.htaccess'), 'utf-8'), /Require all denied/);
-  // Modèles rangés par sous-dossier (compte/, jeudis/, cours/, cours-en-groupe/, table-analyse/, sms/, prof/) ; types/ : mails-types
+  // Modèles rangés par sous-dossier (compte/, jeudis/, cours/, table-analyse/, sms/, prof/) ; types/ : mails-types
   const modeles = readdirSync(dossier, { recursive: true }).map(String).filter((f) => /\.(txt|html\.txt)$/.test(f) && f !== 'LISEZ-MOI.txt' && !f.startsWith('types/'));
   assert.ok(modeles.length >= 25);
   for (const f of modeles) {
