@@ -331,6 +331,7 @@ initFenetreCompte({
   apresConnexion: async () => { if (enAttente) choisi = enAttente; await charger(); },
   onFermer: () => { enAttente = null; },
   onGenre: (x) => { genre = x; appliquerGenre(); },
+  messageInscription: (html) => { $('detail').innerHTML = `<p class="message">${html}</p>`; },
 });
 if (compte === 'connexion' || compte === 'inscription') {
   history.replaceState(null, '', location.pathname);
