@@ -1,0 +1,4 @@
+= Documentation =
+
+include::adocs/introduction.adoc[]
+include::adocs/cours.adoc[]

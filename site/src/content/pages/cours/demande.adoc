@@ -2,14 +2,15 @@
 // Chaque texte est repéré par [#identifiant] : ne pas modifier les identifiants ni les clés avant « :: ».
 :textes-page:
 :titre: Demande de cours
-:titre-page: Prendre des cours d’analyse
+:titre-page: Cours d’analyse musicale + \
+(particulier ou en binôme)
 :description: Demande de cours d’analyse musicale avec Philippe Perret : fréquence, créneaux, connaissances.
 
 [#retour]
-→ Voir la page « Cours d’analyse »
+→ Accueil des cours
 
 [#confirmation-ok]
-Adresse confirmée : votre demande m’a été transmise. Merci de votre intérêt.
+Adresse confirmée : votre demande a été transmise. Merci de votre intérêt.
 
 [#confirmation-invalide]
 Lien de confirmation invalide ou déjà utilisé.
@@ -46,7 +47,7 @@ ponctuel:: Au coup par coup
 Tranches horaires
 
 [#tranches-explication]
-Définissez ci-dessous *toutes* les tranches horaires qui seraient possibles pour vous pour prendre ce cours, par ordre de préférences. Bien entendu, une seule sera choisie pour placer l’heure de cours, à la fréquence que vous avez définie.
+Définissez ci-dessous *toutes* vos disponibilités, par **ordre de préférences**. Bien entendu, une seule sera choisie pour placer l’heure de cours, à la fréquence que vous avez définie.
 
 [#saisie]
 le:: Le
@@ -64,7 +65,7 @@ transmettre:: Transmettre ma demande
 Vos compétences actuelles
 
 [#competences-consigne]
-Afin de mieux vous connaître, indiquez votre niveau en théorie musicale.
+Afin de mieux vous connaitre, indiquez votre niveau en théorie musicale.
 
 // Lignes du tableau des compétences
 [#connaissances]
@@ -82,17 +83,17 @@ moyennes:: Moyennes
 aucune:: Aucune
 
 [#nb]
-NB : Votre demande ne sera transmise qu’après la validation qui vous sera envoyée par mail (vérifiez aussi vos spams).
+NB : Votre demande sera transmise après la validation qui vous sera envoyée par mail (vérifiez aussi vos spams).
 
 // Après l’envoi ; {adresse} : l’adresse e-mail indiquée
 [#envoyee]
 --
 *Votre demande est enregistrée.*
 
-Un mail de confirmation vient de vous être envoyé à l’adresse {adresse}. *Votre demande me sera transmise seulement après votre clic sur le lien de ce mail.*
+Un mail de confirmation vient de vous être envoyé à l’adresse {adresse}. *Votre demande sera transmise après votre clic sur le lien de ce mail.*
 
 [.note]
-Pensez à regarder dans les indésirables si ce mail tarde à arriver.
+Si ce mail tarde à arriver, pensez à regarder dans le dossier de vos spams.
 --
 
 // Messages du formulaire

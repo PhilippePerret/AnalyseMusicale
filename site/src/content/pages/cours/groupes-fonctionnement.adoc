@@ -2,32 +2,58 @@
 :description: Fonctionnement des cours en groupe de la Classe d’Analyse Musicale : effectif, niveau, inscription, paiement.
 :objet-contact: cours
 
-== Un cours = une heure ==
+== Présentation ==
 
-Chaque cours en groupe est une séance d’une heure, à une date et une heure précises. Il réunit des élèves de même niveau autour de Philippe Perret.
+Les « cours en groupe » permettent à tout un chacun de suivre des cours d'analyse musicale au tarif qui lui convient, depuis 8 € par heure en groupe de 5 jusqu'à 18 € en groupe de 3.
 
-== Effectif et tarif ==
+Ces cours sont réguliers ou ponctuels, à votre guise.
 
-Plus le groupe compte d’élèves, moins le cours est cher. L’effectif et le tarif de chaque type de cours sont indiqués en haut du calendrier (boutons « Effectif »).
+[[cours-groupe-fonctionnement]]
+== Fonctionnement général ==
 
-== Niveau ==
+Vous devez rejoindre pour commencer le link:/cours/groupes/[calendrier des cours par groupe] et choisir l'affichage qui vous convient, par semaine, par mois ou par liste.
 
-Chaque cours est d’un niveau précis (débutant, intermédiaire ou avancé). Indiquez le vôtre, ou estimez-le grâce à l’link:/evaluation/?retour=%2Fcours%2Fgroupes%2F[évaluation du niveau].
+Si un cours de votre niveau existe déjà dans un créneau donné qui vous convient, il vous suffit de le rejoindre en cliquant sur le bouton « Rejoindre ». S'il n'existe pas encore de cours dans vos disponibilités, vous pouvez <<creer-nouveau-cours, le créer>>.
 
-== Rejoindre ou inaugurer un cours ==
+Vous pouvez, en cliquant sur « Proposer des œuvres… » proposer les œuvres que vous aimeriez voir étudiées au cours de ce module.
 
-* Cliquez sur un cours du calendrier pour le rejoindre.
-* Cliquez sur une heure libre pour inaugurer un nouveau cours : les autres élèves pourront ensuite le rejoindre.
-* Vous pouvez proposer des œuvres à étudier ; Philippe Perret retient celles qui seront analysées.
+Une fois ce groupe créé ou rejoint, vous serez invité[|e] à le payer dès qu'il aura atteint son objectif.
 
-Une inscription au site (gratuite) est nécessaire pour rejoindre ou inaugurer un cours.
+NOTE: Pour que cet objectif soit atteint plus rapidement, n'hésitez pas à inviter des personnes à le suivre en utilisant le bouton « Inviter… » présent dans toute étiquette de cours.
+
+== Cours de niveau ==
+
+Chaque cours est d’un niveau précis (débutant, intermédiaire ou avancé) afin qu'il puisse se dérouler dans les meilleurs conditions et profitablement pour toutes les participantes et tous les participants. 
+
+Si vous n'avez pas encore établi votre niveau d'analyste, un link:/evaluation/[formulaire d'évaluation interactif^] vous permet de le faire à tout moment. Et de le refaire pour actualiser ce niveau au cours de votre formation.
 
 == Paiement ==
 
-Dès que le cours atteint son effectif, vous êtes invité·e à le payer par virement, avec le code indiqué. Le cours a lieu quand tous ses élèves l’ont payé.
+Vous pouvez payer le cours auquel vous vous êtes inscrit[|e] dès qu'il a atteint son effectif, par virement, en utilisant l'IBAN de Philippe Perret. link:/api/groupes.php?iban[Télécharger l’IBAN^].
 
-Un cours complet dont tous les élèves n’ont pas encore payé accepte une liste de réserve : si une place se libère, les réservistes sont prévenus par mail.
+Un cours n'a lieu que lorsque tous ses participantes et participants l'ont payé.
 
+[[rejoindre-cours]]
+== Rejoindre un cours ==
+
+Pour rejoindre un cours, il suffit de cliquer sur son étiquette dans le calendrier des cours et de cliquer sur le bouton « Rejoindre ». Suivez ensuite la procédure indiquée.
+
+[[creer-nouveau-cours]]
+== Créer un nouveau cours ==
+
+Pour créer un cours, choisissez d'abord un créneau horaire disponible, qui vous convient. Puis cliquez sur cet horaire et suivez la procédure indiquée.
+
+[[cours-groupe-invitation]]
+== Invitez d'autres participants ==
+
+Vous pouvez également, en cliquant sur le bouton « Inviter… », inviter d'autres élèves à rejoindre ces cours en groupe, pour former plus rapidement les effectifs demandés.
+
+== Liste d'attente ==
+
+Lorsqu'un cours est complet, vous pouvez néanmoins vous inscrire sur liste d'attente, en cliquant sur le bouton « Rejoindre quand même ». Cela vous permet de partitiper au cours en cas de désistement.
+ 
 == Annulation ==
 
-Vous pouvez annuler votre participation. Un cours payé puis annulé est gardé en crédit ou remboursé, à votre choix.
+Vous pouvez annuler votre participation. Un cours payé puis annulé est gardé en crédit ou remboursé à votre volonté. Attention, vous ne pouvez annuler trois jours avant le cours qu'un nombre limité de fois (3). Passé ce nombre, le cours que vous avez payé ne vous sera pas remboursé.
+
+Notez que cette mesure de sévérité est là pour vous protéger : ça invite les utilisateurs qui utilisent ce service avec trop de légèreté en créant des cours — auxquels vous seriez inscrit[|e] — pour les annuler au dernier moment.

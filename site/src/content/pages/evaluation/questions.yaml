@@ -1,12 +1,4 @@
 # Stock des questions du quiz « Connaissances théoriques » (/evaluation/)
-# 20 questions tirées au hasard à chaque quiz.
-# Réponses affichées dans un ordre au hasard, suivies de « Vous ne savez pas. » (ajoutée d'office).
-#
-# Chaque question :
-#   question : le texte de la question (HTML accepté : <sup>e</sup>, <i>…</i> ; ^e^ = exposant)
-#   image    : (facultatif) nom d'un fichier du dossier images/ voisin (extrait de partition…), extension facultative
-#   bonne    : la bonne réponse
-#   autres   : les mauvaises réponses
 
 - question: Combien de dièses porte l'armure de Si mineur ?
   bonne: Deux
@@ -14,6 +6,22 @@
     - Un
     - Trois
     - Aucun
+
+- question: Doit-on dire « armure » ou « armature » ?
+  bonne: Les deux se disent
+  autres:
+    - Armure
+    - Armature
+    - Aucun des deux mots
+
+- question: Quelle durée a cette note ?
+  image: carre.png
+  bonne: Elle vaut deux rondes
+  autres:
+    - Ce n'eest pas une note
+    - Une demi-ronde
+    - Quatre ronde (d'où « carrée »)
+
 - question: Combien de dièses comporte l'armure de Ré mineur ?
   bonne: Aucune
   autres:
@@ -50,12 +58,12 @@
     - Mi – Sol# – Si
     - Ré – fa – la
     
-- question: Quelles notes comportent un accord de Si bémol 7<sup>e</sup> diminuée
+- question: Quelles notes comporte un accord de Si bémol 7^e^ diminuée
   bonne: Si bémol – Ré bémol – Fa bémol – La double bémol
   autres: 
-    - Si bémol – Ré bémol – Mi – Sol
-    - Si bémol - Do dièse – Mi – Sol
-    - Si bémol – Ré bémol – Mi – La double bémol
+    - Si b – Ré b – Mi – Sol
+    - Si b - Do # – Mi – Sol
+    - Si b – Ré b – Mi – La bb
 
 - question: Quelle nature a la note Sol ?…
   image: appoggiature.png
@@ -86,7 +94,7 @@
     - Accord de quinte augmentée
     - Accord de septième diminuée
 
-- question: À quelle tonalité appartient cet accord
+- question: À quelle tonalité appartient cet accord ?
   image: si-septieme-diminuee.png
   bonne: Tonalité de Do majeur ou Do mineur
   autres:
@@ -94,7 +102,7 @@
     - Tonalité de Do mineur
     - Tonalité de Si mineur
 
-- question: Comment s'appelle cet effet en Do mineur ?
+- question: Comment s'appelle cet effet harmonique ?
   image: napolitaine-en-do-mineur.png
   bonne: Une napolitaine
   autres: 
@@ -146,14 +154,14 @@
     - Ternaire
     - Ni l'une ni l'autre
     
-- question: En notation batave, que veux dire le signe « S »
+- question: En notation batave, que veut dire le signe « S »
   bonne: Rien du tout
   autres:
     - Le signe bémol
     - Le signe dièze
     - La fin du morceau
     
-- question: En notation batave, que veux dire le signe « H »
+- question: En notation batave, que veut dire le signe « H » ?
   bonne: Le Si bécarre
   autres:
     - Rien du tout
@@ -167,14 +175,14 @@
     - Broderie diatonique
     - Broderie naturelle
 
-- question: Sur quelle basse est posé un accord de dit « quarte et sixte » ?
+- question: Sur quelle basse est posé un accord dit de « quarte et sixte » ?
   bonne: Sa quinte
   autres:
     - Sa fondamentale
     - Sa tierce
     - Sa septième 
     
-- question: Quelle relation entretiennent la tonalité de La Majeur et de Fa dièse mineur ?
+- question: Quelle relation entretiennent les tonalités de La Majeur et de Fa dièse mineur ?
   bonne: Ils sont relatifs
   autres:
     - Ils sont proches

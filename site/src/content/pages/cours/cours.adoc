@@ -4,27 +4,34 @@
 :bande: Espace virtuel de la Classe d’Analyse Musicale (CAMI) de Philippe PERRET.
 
 [.contact-bloc]
-Contact, renseignements et inscription +
 link:/contact/?objet=cours[→ formulaire de contact]
 
-link:/pedagogue/[Philippe Perret] donne des cours d'analyse musicale pour tout niveau, à distance, à horaires souples.
+Vous avez envie de vous initier ou vous perfectionner à l'**__analyse musicale__**, par simple curiosité ou pour parfaire vos aptitudes musicales (au niveau de la mémorisation, de l'interprétation, de la connaissance des œuvres et des compositeurs…) ? Vous êtes au bon endroit !
 
-**Notez bien que ces cours n'ont rien à voir avec les sessions des link:/jeudis-analyse/[Jeudis de l'analyse]**. Alors que vous restez spectateur ou spectatrice pendant les __Jeudis de l'analyse__, ici au contraire, dans ces cours, c'est vous qui agissez, c'est vous qui accomplissez de A à Z l'analyse musicale de l'œuvre que vous choisissez (ou pas), accompagné avec patience et bienveillance par Philippe Perret.
+[.medium]
+NB : **Ces cours, prodigués par link:/pedagogue/[**Philippe Perret**^], n'ont rien à voir avec les sessions des link:/jeudis-analyse/[Jeudis de l'analyse]** où il analyse seul et en direct des pièces du répertoire. Ici, vous agissez, c'est vous qui accomplissez de A à Z l'analyse musicale de l'œuvre que vous choisissez, accompagné avec patience et bienveillance.
 
-*DURÉE, FRÉQUENCE & TARIF*
+*EFFECTIF, DURÉE & TARIF*
 
 [.clear.text-center]
 --
 
-[cols="3,1,2", options="header"]
+[.medium]
+[cols="3,1,2,1", options="header"]
 |====
-| Désignation                     | durée     | Tarif horaire
-| Cours collectif (3 à 6 élèves)  | 1 heure   | de 8 € à 18 €
-| Cours en binôme                 | 1 heure   | 25 €
-| Cours particuliers              | 1 heure   | 40 €
+| Désignation                     | durée     | Tarif horaire | 
+| Cours collectif (3 à 6 élèves)  | 1 heure   | de 8 € à 18 € | link:/cours/groupes[Postuler]
+| Cours en binôme                 | 1 heure   | 25 €          | link:/cours/demande[Postuler]
+| Cours particuliers              | 1 heure   | 40 €          | link:/cours/demande[Postuler]
 |====
 
+[.medium]
+La **fréquence** de ces cours est à la convenance de chacun +
+(1 cours par semaine, 1 à 2 cours par mois, 1 cours toutes les 6 semaines, séance définissable la semaine précédente, etc.)
+
 --
+
+---
 
 La CLASSE D’ANALYSE MUSICALE de Philippe Perret, c’est…
 
@@ -32,14 +39,6 @@ La CLASSE D’ANALYSE MUSICALE de Philippe Perret, c’est…
 * Un apprentissage fondé sur la pratique concrète et dynamique de l’analyse.
 * Un apprentissage à distance, par visioconférence (Zoom).
 * Une alternance d'œuvres choisies par celui ou celle qui apprend et de pièces imposées (pour proposer une progression harmonieuse, et seulement si celui ou celle qui apprend le demande).
-* Des cours individualisés ou en binôme, n’importe où, n’importe quand.
+* Des cours particuliers, en groupe ou en binôme, n’importe où, n’importe quand, pour toutes les bourses et tous les niveaux.
 * Un apprentissage qui s'adapte et part de votre niveau musical actuel, quel qu'il soit, aussi basique soit-il (on peut ne partir de rien, même d'une capacité de lecteur ou de lectrice faible).
 * Un apprentissage stimulant, bienveillant et sans pression, qui s'adapte à votre rythme.
-
-
-[.lien-demande-cours]
-link:/cours/demande/[→ Je veux prendre des cours d’analyse musicale]
-
-
-La fréquence des cours est à la convenance de chacun +
-(1 cours par semaine, 1 à 2 cours par mois, 1 cours toutes les 6 semaines, séance définissable la semaine précédente, etc.)
