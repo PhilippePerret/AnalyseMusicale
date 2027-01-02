@@ -186,11 +186,13 @@ function rendreTout() {
 
 // --- Cours à payer (tous types confondus) ---
 
+// Cours à payer : seulement une fois l'effectif atteint (préprogrammé ou programmé) ; réserviste : dans les 5 derniers jours
+const aPayer = (g) => g.moi && !g.moi.paye && ['preset', 'set'].includes(g.statut)
+  && (g.moi.state === 1 || t(g.debut) - maintenant() <= 5 * 86400000);
+
 function rendrePanier() {
   if (!connecte()) { $('panier').hidden = true; return; }
-  const h = maintenant();
-  const dus = etat.groupes.filter((g) => g.moi && !g.moi.paye && ['opened', 'preset', 'set'].includes(g.statut)
-    && (g.moi.state === 1 || t(g.debut) - h <= 5 * 86400000));
+  const dus = etat.groupes.filter(aPayer);
   const annules = etat.groupes.filter((g) => g.moi?.paye && g.statut === 'cancelled' && !g.moi.choix);
   let html = '';
   if (dus.length) {
@@ -399,7 +401,7 @@ function contenuMembre(g, tete) {
   if (g.moi && avenir) {
     h += lienOeuvres(g);
     if (g.moi.paye) h += `<div>Payé.${g.visio ? ` Visio : <a href="${esc(g.visio)}" target="_blank" rel="noopener">${esc(g.visio)}</a>` : ''}</div>`;
-    else if (g.moi.state === 1) h += tablePaiement(g);
+    else if (aPayer(g)) h += tablePaiement(g);
     h += ligneMessage();
     if (bulle.etape === 'quitter') {
       h += g.moi.paye ? `<div class="choix"><label><input type="radio" name="choix" value="credit" checked> Garder le paiement en crédit</label>
