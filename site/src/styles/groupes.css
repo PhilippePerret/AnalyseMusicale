@@ -119,4 +119,4 @@
 .groupes-page .onglets-types .onglet.actif[data-niveau=intermediaire] { background: var(--niveau-intermediaire); border-color: var(--niveau-intermediaire); }
 .groupes-page .onglets-types .onglet.actif[data-niveau=avance] { background: var(--niveau-avance); border-color: var(--niveau-avance); }
 /* Lien « → Comment ça marche ? » : sous le titre, à droite */
-.groupes-page .comment-ca-marche { text-align: right; font-size: 0.85em; margin: 0 0 0.6em; }
+.groupes-page .comment-ca-marche { text-align: right; margin: 0 0 0.6em; }
