@@ -1,0 +1,114 @@
+---
+// MAQUETTES (à valider) — issue #63 : « pousser » une œuvre déjà proposée pour un cours en groupe.
+// Panneau « Œuvres proposées pour ce cours » (œuvres déjà proposées) : bouton « + » par œuvre, « Ajouter… » → fenêtre
+// « Proposer une œuvre » actuelle. Aucune œuvre proposée : fenêtre « Proposer une œuvre » directement. Données fictives.
+import Base from '../layouts/Base.astro';
+import '../styles/cours.css';
+import './groupes.css';
+
+const OEUVRES = [
+  { texte: 'Schumann, Kinderszenen, n° 7, Träumerei (op. 15)', par: 'Léa', n: 3, moi: false, pousse: true },
+  { texte: 'Chopin, Prélude en mi mineur (op. 28 n° 4)', par: 'Vous', n: 1, moi: true, pousse: false },
+  { texte: 'Bach, Prélude en do majeur (BWV 846)', par: 'Marc', n: 0, moi: false, pousse: false },
+];
+const COURS = 'Cours du jeudi 14 janvier, de 18:00 à 19:00';
+---
+<Base title="Pousser une œuvre — maquettes" indexer={false} piedDePage={false}>
+<div class="row cours-page groupes-maquettes maquettes-pousser">
+  <h1 class="titre-page">Pousser une œuvre — maquettes (issue #63)</h1>
+  <p class="quand">« Proposez des œuvres… » : aucune œuvre proposée → fenêtre « Proposer une œuvre » (actuelle) ; sinon → un des panneaux ci-dessous.
+    Œuvre déjà poussée par l’élève (ou proposée par lui) : plus de « + ».</p>
+
+  {/* ================= P1 ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">P1</span> Liste simple, nombre de soutiens à droite</h2>
+    <div class="ecran fond-fenetre">
+      <div class="fenetre pousser">
+        <div class="titre-fenetre">ŒUVRES PROPOSÉES POUR CE COURS</div>
+        <div class="sous">{COURS}</div>
+        <ul class="p1">
+          {OEUVRES.map((o) => (
+            <li>
+              <span class="texte">{o.texte}</span>
+              <span class="n">{o.n > 0 ? `+${o.n}` : ''}</span>
+              {o.moi ? <span class="etat">votre proposition</span> : o.pousse ? <span class="etat">poussée ✓</span> : <button type="button" class="plus" title="Pousser cette œuvre">+</button>}
+            </li>
+          ))}
+        </ul>
+        <div class="boutons"><button type="button" class="bouton">Ajouter…</button><button type="button" class="bouton">Fermer</button></div>
+      </div>
+    </div>
+  </section>
+
+  {/* ================= P2 ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">P2</span> Tableau : œuvre, proposée par, soutiens, « + »</h2>
+    <div class="ecran fond-fenetre">
+      <div class="fenetre pousser">
+        <div class="titre-fenetre">ŒUVRES PROPOSÉES POUR CE COURS</div>
+        <div class="sous">{COURS}</div>
+        <table class="p2">
+          <thead><tr><th>Œuvre</th><th>Proposée par</th><th class="nb">Soutiens</th><th></th></tr></thead>
+          <tbody>
+            {OEUVRES.map((o) => (
+              <tr class={o.moi || o.pousse ? 'fait' : ''}>
+                <td>{o.texte}</td><td>{o.par}</td><td class="nb">{o.n}</td>
+                <td>{o.moi || o.pousse ? '✓' : <button type="button" class="plus" title="Pousser cette œuvre">+</button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div class="boutons"><button type="button" class="bouton">Ajouter…</button><button type="button" class="bouton">Fermer</button></div>
+      </div>
+    </div>
+  </section>
+
+  {/* ================= P3 ================= */}
+  <section class="panneau-maquette">
+    <h2 class="nom-panneau"><span class="num">P3</span> « + » devant le nom (compteur dans le bouton)</h2>
+    <div class="ecran fond-fenetre">
+      <div class="fenetre pousser">
+        <div class="titre-fenetre">ŒUVRES PROPOSÉES POUR CE COURS</div>
+        <div class="sous">{COURS}</div>
+        <ul class="p3">
+          {OEUVRES.map((o) => (
+            <li class={o.moi || o.pousse ? 'fait' : ''}>
+              <button type="button" class="compteur" disabled={o.moi || o.pousse} title={o.moi ? 'Votre proposition' : o.pousse ? 'Déjà poussée' : 'Pousser cette œuvre'}>+ {o.n + 1}</button>
+              <span class="texte">{o.texte}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="aide">Cliquez sur « + » pour soutenir une œuvre (une fois par œuvre).</p>
+        <div class="boutons"><button type="button" class="bouton">Ajouter…</button><button type="button" class="bouton">Fermer</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+</Base>
+
+<style>
+  .maquettes-pousser .fenetre.pousser { max-width: 36em; margin: 0 auto; background: #f7f7f7; padding: 0.9em 1.2em; box-shadow: 0 6px 30px rgba(0,0,0,0.25); display: grid; gap: 0.7em; }
+  .maquettes-pousser .titre-fenetre { color: var(--principal); font-weight: 700; }
+  .maquettes-pousser .sous { font-size: 0.85em; color: #666; margin-top: -0.5em; }
+  .maquettes-pousser ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3em; }
+  .maquettes-pousser .boutons { display: flex; justify-content: space-between; }
+  .maquettes-pousser button.plus { width: 1.8em; height: 1.8em; padding: 0; border: 1px solid var(--principal); border-radius: 50%; background: #fff; color: var(--principal); font-weight: 700; cursor: pointer; }
+  .maquettes-pousser button.plus:hover { background: var(--survol); border-color: var(--survol); color: #fff; }
+  /* P1 */
+  .maquettes-pousser ul.p1 li { display: grid; grid-template-columns: 1fr 2.5em 8em; align-items: center; gap: 0.6em; padding: 0.3em 0; border-bottom: 1px solid #e3e3e3; font-size: 0.9em; }
+  .maquettes-pousser ul.p1 .n { text-align: right; color: var(--principal); font-weight: 700; }
+  .maquettes-pousser ul.p1 .etat { font-size: 0.85em; color: #888; justify-self: end; }
+  .maquettes-pousser ul.p1 button.plus { justify-self: end; }
+  /* P2 */
+  .maquettes-pousser table.p2 { border-collapse: collapse; font-size: 0.9em; }
+  .maquettes-pousser table.p2 th { text-align: left; color: var(--principal); padding: 0.2em 0.8em 0.2em 0; border-bottom: 1px solid #cfd8d1; font-size: 0.9em; }
+  .maquettes-pousser table.p2 td { padding: 0.3em 0.8em 0.3em 0; border-bottom: 1px solid #e3e3e3; }
+  .maquettes-pousser table.p2 .nb { text-align: right; }
+  .maquettes-pousser table.p2 tr.fait td:last-child { color: #888; text-align: center; }
+  /* P3 */
+  .maquettes-pousser ul.p3 li { display: flex; align-items: center; gap: 0.7em; font-size: 0.9em; }
+  .maquettes-pousser ul.p3 button.compteur { min-width: 3.2em; padding: 0.1em 0.5em; border: 1px solid var(--principal); border-radius: 1em; background: #fff; color: var(--principal); font-weight: 700; cursor: pointer; }
+  .maquettes-pousser ul.p3 button.compteur:hover:not(:disabled) { background: var(--survol); border-color: var(--survol); color: #fff; }
+  .maquettes-pousser ul.p3 li.fait button.compteur { background: var(--discret); border-color: #d5dade; color: var(--discret-texte); cursor: default; }
+  .maquettes-pousser .aide { margin: 0; font-size: 0.8em; color: #777; }
+</style>

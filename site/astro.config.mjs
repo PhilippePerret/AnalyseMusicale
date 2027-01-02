@@ -53,6 +53,7 @@ const diffusionLocale = {
       injectRoute({ pattern: '/factures/maquettes', entrypoint: './src/factures/maquettes.astro', prerender: false });
       // Maquettes des cours en groupe (dev seulement)
       injectRoute({ pattern: '/groupes/maquettes', entrypoint: './src/groupes/maquettes.astro', prerender: false });
+      injectRoute({ pattern: '/groupes/maquettes-oeuvres', entrypoint: './src/groupes/maquettes-oeuvres.astro', prerender: false });   // issue #63
       injectRoute({ pattern: '/maquettes/messages', entrypoint: './src/maquettes/messages.astro', prerender: false });
       injectRoute({ pattern: '/maquettes/profil', entrypoint: './src/maquettes/profil.astro', prerender: false });
       injectRoute({ pattern: '/factures/api/[action]', entrypoint: './src/factures/api.ts', prerender: false });

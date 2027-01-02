@@ -90,7 +90,7 @@ John peut :
 - se mettre sur la liste de réserve d'un groupe déjà complet mais seulement préprogrammé (i.e. tout le monde ne l'a pas payé)
 - créer un nouveau groupe sur un créneau horaire qui l'intéresse (donc "créer un nouveau cours")
 
-* En s'inscrivant à un groupe déjà créé, il peut proposer des œuvres (les deux œuvres qu'il propose, où il faut au minimum un compositeur et un nom de pièce, sont consignées dans la table des œuvres et ajoutées au cours en question)
+* En s'inscrivant à un groupe déjà créé, il peut proposer des œuvres (les trois œuvres qu'il propose, où il faut au minimum un compositeur et un nom de pièce, sont consignées dans la table des œuvres et ajoutées au cours en question)
 +
 Les œuvres sont facultatives (deux au plus par élève) ; l'administrateur retient celles qui seront étudiées.
 
