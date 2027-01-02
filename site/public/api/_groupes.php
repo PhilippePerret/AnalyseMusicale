@@ -126,10 +126,10 @@ function recalculer_groupe(int $gid): void {
   if ($nouveau === $g['status']) return;
   db()->prepare('UPDATE groupcursus SET status = ? WHERE id = ?')->execute([$nouveau, $gid]);
   if ($g['status'] === 'opened' && $nouveau === 'preset') {
-    foreach ($reg as $m) if (!$m['paid_at']) mail_membre($g, $m, 'groupes/a-payer');
+    foreach ($reg as $m) if (!$m['paid_at']) mail_membre($g, $m, 'cours-en-groupe/a-payer');
   }
   if ($nouveau === 'set') {
-    foreach ($reg as $m) mail_membre($g, $m, 'groupes/programme');
+    foreach ($reg as $m) mail_membre($g, $m, 'cours-en-groupe/programme');
   }
 }
 
@@ -160,7 +160,7 @@ function rejoindre_groupe(array $user, int $gid) {
   // Groupe déjà formé : invitation à payer (le passage à « formé » prévient lui-même les réguliers)
   if ($state === 1 && !$paye && $avant === 'preset') {
     $m = ['pseudo' => $user['pseudo'], 'email' => $user['email'], 'genre' => $user['genre'], 'code' => $code];
-    mail_membre($g, $m, 'groupes/a-payer');
+    mail_membre($g, $m, 'cours-en-groupe/a-payer');
   }
   return ['state' => $state, 'code' => $code, 'paid' => (bool) $paye];
 }
@@ -201,7 +201,7 @@ function promouvoir_reserviste(array $g): void {
   if (!$res) return;
   $m = $res[0];
   db()->prepare('UPDATE user_per_groupcursus SET state = 1 WHERE groupcursus_id = ? AND user_id = ?')->execute([$g['id'], $m['user_id']]);
-  mail_membre($g, $m, 'groupes/place-liberee', ['payer' => $g['status'] !== 'opened' && !$m['paid_at'] ? '1' : '']);
+  mail_membre($g, $m, 'cours-en-groupe/place-liberee', ['payer' => $g['status'] !== 'opened' && !$m['paid_at'] ? '1' : '']);
 }
 
 // Annulation de sa participation par l'élève ; $choix (cours payé) : credit | remboursement
@@ -251,7 +251,7 @@ function annuler_groupe(array $g, string $raison): void {
   $payes = [];
   foreach (membres_groupe((int) $g['id']) as $m) {
     if ($m['paid_at']) $payes[] = '- ' . ($m['pseudo'] ?: $m['email']) . ' (' . $m['email'] . ')';
-    mail_membre($g, $m, 'groupes/annule', ['raison' => $raison, 'paye' => $m['paid_at'] ? '1' : '']);
+    mail_membre($g, $m, 'cours-en-groupe/annule', ['raison' => $raison, 'paye' => $m['paid_at'] ? '1' : '']);
   }
   mail_prof('prof/groupe-annule', ['quand' => quand_groupe($g), 'groupe' => $g['name'], 'raison' => $raison, 'payes' => implode("\n", $payes)]);
 }
@@ -274,7 +274,7 @@ function valider_paiements(array $codes): int {
         $perdant = end($sans);   // le dernier inscrit des réguliers qui n'ont pas payé
         db()->prepare('UPDATE user_per_groupcursus SET state = 2 WHERE groupcursus_id = ? AND user_id = ?')->execute([$gid, $perdant['user_id']]);
         db()->prepare('UPDATE user_per_groupcursus SET state = 1 WHERE code = ?')->execute([$code]);
-        mail_membre($g, $perdant, 'groupes/place-perdue');
+        mail_membre($g, $perdant, 'cours-en-groupe/place-perdue');
       }
     }
     recalculer_groupe($gid);
@@ -398,7 +398,7 @@ function traiter_echeances_groupes(): int {
     if ($reste <= 5 * 86400 && $g['status'] === 'preset' && !echeance_traitee($gid, 'j5')) {
       foreach (membres_groupe($gid) as $x) {
         if ($x['paid_at']) continue;
-        mail_membre($g, $x, (int) $x['state'] === 1 ? 'groupes/payer-vite' : 'groupes/reserve-payer');
+        mail_membre($g, $x, (int) $x['state'] === 1 ? 'cours-en-groupe/payer-vite' : 'cours-en-groupe/reserve-payer');
         $n++;
       }
     }
@@ -409,7 +409,7 @@ function traiter_echeances_groupes(): int {
         sort($dus);
         $envoyer = false;
         foreach ($dus as $i => $d) if (!echeance_traitee($gid, "r$d") && $i === 0) $envoyer = true;
-        if ($envoyer) foreach (reguliers(membres_groupe($gid)) as $x) { mail_membre($g, $x, 'groupes/rappel'); $n++; }
+        if ($envoyer) foreach (reguliers(membres_groupe($gid)) as $x) { mail_membre($g, $x, 'cours-en-groupe/rappel'); $n++; }
       }
     }
   }

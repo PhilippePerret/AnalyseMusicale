@@ -133,7 +133,7 @@ if ($action === 'inviter') {
   if (!$adresses) erreur('adresses');
   if (count($adresses) > 20) erreur('trop');
   foreach ($adresses as $a) if (!filter_var($a, FILTER_VALIDATE_EMAIL)) repondre(['ok' => false, 'erreur' => 'adresse', 'adresse' => $a], 422);
-  [$objet, $corps] = mail_modele('groupes/invitation', [
+  [$objet, $corps] = mail_modele('cours-en-groupe/invitation', [
     'invitant' => (string) $user['pseudo'], 'quand' => quand_groupe($g), 'niveau' => mb_strtolower(NIVEAUX_GROUPE[$g['niveau']] ?? $g['niveau']),
     'lien' => SITE . '/cours/groupes/?cours=' . $g['id'], 'lien-groupes' => SITE . '/cours/groupes/',
   ], 'N');
