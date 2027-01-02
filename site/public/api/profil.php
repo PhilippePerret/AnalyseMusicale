@@ -1,6 +1,6 @@
 <?php
 // Profil du visiteur identifié (/profil/).
-// GET : {ok, profil: {email, pseudo, prenom, nom, genre, niveau, avertir, auditeur, sms, phone, email_attente}, niveaux}
+// GET : {ok, profil: {email, pseudo, prenom, nom, genre, niveau, avertir, auditeur, alertes: [3j|1j|1h], sms, phone, email_attente}, niveaux, cours: {type, niveau} | null}
 // POST {action: enregistrer, …} : champs du profil ; adresse changée → mail de confirmation à la nouvelle adresse
 //   (changement fait au clic sur le lien) ;
 // POST {action: mdp, actuel, nouveau} : mot de passe changé.
@@ -14,6 +14,7 @@ $profil = function (array $u): array {
     'email' => $u['email'], 'pseudo' => (string) $u['pseudo'], 'prenom' => (string) $u['prenom'], 'nom' => (string) $u['nom'],
     'genre' => $u['genre'], 'niveau' => (string) $u['niveau'],
     'avertir' => (bool) ((int) $u['prefs'] & PREF_AVERTIR), 'auditeur' => (bool) ((int) $u['prefs'] & PREF_AUDITEUR),
+    'alertes' => array_keys(array_filter(PREF_SANS_ALERTE, function ($bit) use ($u) { return !((int) $u['prefs'] & $bit); })),
     'sms' => (bool) $u['sms'], 'phone' => (string) $u['phone'], 'email_attente' => (string) ($u['email_attente'] ?? ''),
   ];
 };
@@ -23,7 +24,20 @@ $relire = function () use ($user): array {
   return $st->fetch();
 };
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') repondre(['ok' => true, 'profil' => $profil($user), 'niveaux' => NIVEAUX_GROUPE]);
+// Cours de l'user (lien « → Voir vos cours », issue #60) : cours collectif (le prochain, sinon le dernier)
+// → {type, niveau} ; sinon cours particuliers/binôme → {} ; aucun → null
+$cours_user = function () use ($user): ?array {
+  $st = db()->prepare("SELECT g.type, g.niveau FROM groupcursus g JOIN user_per_groupcursus u ON u.groupcursus_id = g.id
+    WHERE u.user_id = ? AND g.status != 'cancelled' ORDER BY (g.datetime < ?), abs(julianday(g.datetime) - julianday(?)) LIMIT 1");
+  $maintenant = date('Y-m-d H:i', maintenant_cours());
+  $st->execute([$user['id'], $maintenant, $maintenant]);
+  $g = $st->fetch();
+  $st->closeCursor();
+  if ($g) return ['type' => $g['type'], 'niveau' => $g['niveau']];
+  $student = student_de_user($user);
+  return $student && groupes_du_student((int) $student['id']) ? ['type' => '', 'niveau' => ''] : null;
+};
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') repondre(['ok' => true, 'profil' => $profil($user), 'niveaux' => NIVEAUX_GROUPE, 'cours' => $cours_user()]);
 
 $e = entree_post();
 $action = $e['action'] ?? '';
@@ -44,6 +58,10 @@ if ($action === 'enregistrer') {
   $sms = !empty($e['sms']);
   if ($sms && $phone === '') repondre(['ok' => false, 'erreur' => 'telephone'], 422);
   $prefs = ((int) $user['prefs'] & ~(PREF_AVERTIR | PREF_AUDITEUR)) | (!empty($e['avertir']) ? PREF_AVERTIR : 0) | (!empty($e['auditeur']) ? PREF_AUDITEUR : 0);
+  // Alertes des directs voulues (issue #62) : liste des paliers cochés ; absente = inchangées
+  if (isset($e['alertes']) && is_array($e['alertes'])) {
+    foreach (PREF_SANS_ALERTE as $palier => $bit) $prefs = in_array($palier, $e['alertes'], true) ? $prefs & ~$bit : $prefs | $bit;
+  }
   db()->prepare('UPDATE users SET pseudo = ?, prenom = ?, nom = ?, genre = ?, niveau = ?, prefs = ?, sms = ?, phone = ? WHERE id = ?')
     ->execute([texte($e['pseudo'] ?? '', 60), texte($e['prenom'] ?? '', 60), texte($e['nom'] ?? '', 60), $e['genre'], $niveau, $prefs, $sms ? 1 : 0, $phone, $user['id']]);
   // Nouvelle adresse : confirmée par le lien du mail envoyé à cette adresse

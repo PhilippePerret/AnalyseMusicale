@@ -323,7 +323,7 @@ const retourDemande = params.get('retour');
 const retour = retourDemande && /^\/(?!\/)/.test(retourDemande) ? retourDemande : null;
 initFenetreCompte({
   retour,
-  // Cases des Jeudis de l’analyse : sauf pour un visiteur venu d'une autre page ; niveau : visiteur venu des cours en groupe
+  // Cases des Jeudis de l’analyse : sauf pour un visiteur venu d'une autre page ; niveau : visiteur venu des cours collectifs
   jeudis: !retour || retour.startsWith('/jeudis-analyse'),
   niveau: !!retour && retour.startsWith('/cours/groupes'),
   extra: () => ({ jour: enAttente }),

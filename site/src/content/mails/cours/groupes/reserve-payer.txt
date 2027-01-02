@@ -1,9 +1,9 @@
-// Cours en groupe — 5 jours avant le cours : élève de la liste de réserve, invité à payer pour prendre une place
+// Cours collectif — 5 jours avant le cours : élève de la liste de réserve, invité à payer pour prendre une place
 // Variables : {pseudo}, {quand}, {tarif}, {code}
-Objet : 🎼 CAMI • Cours en groupe du {quand} : une place peut se libérer
+Objet : 🎼 CAMI • Cours collectif du {quand} : une place peut se libérer
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
-Vous êtes sur la liste de réserve du cours en groupe du {quand}. Tous les élèves de ce cours n’ayant pas payé leur cours, des désistements sont à prévoir.
+Vous êtes sur la liste de réserve du cours collectif du {quand}. Tous les élèves de ce cours n’ayant pas payé leur cours, des désistements sont à prévoir.
 
 **Vous pouvez donc rejoindre ce cours** en payant dès à présent votre place !
 

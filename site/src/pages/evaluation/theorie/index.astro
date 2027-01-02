@@ -66,6 +66,11 @@ const reglages = {
   neSaitPas: await T.ligneBrute('theorie-ne-sait-pas'),
   resultat: await T.ligneBrute('theorie-resultat'),
   votreNiveau: await T.ligneBrute('resultat'),
+  suite: {
+    evaluerLecture: await T.ligneBrute('evaluer-lecture'), evaluerTheorie: await T.ligneBrute('evaluer-theorie'),
+    coursCollectif: await T.ligneBrute('revenir-cours-collectif'), coursCollectifs: await T.ligneBrute('revenir-cours-collectifs'),
+    profil: await T.ligneBrute('revenir-profil'), origine: await T.ligneBrute('revenir-origine'),
+  },
 };
 if (Object.values(reglages.seuils).some(Number.isNaN)) throw new Error('Seuils du quiz absents de src/content/pages/evaluation/evaluation.adoc');
 const titre = await T.ligneBrute('theorie-titre');
@@ -90,7 +95,8 @@ const titre = await T.ligneBrute('theorie-titre');
       <div id="victoire" hidden>
         <p class="res" id="points"></p>
         <div class="bande" id="bande"></div>
-        <p class="actions"><a class="bouton plein" id="revenir" href="/evaluation/" set:html={await T.ligne('revenir')}></a>
+        <p class="actions"><a class="bouton plein" id="suite" href="/evaluation/" hidden></a>
+          <a class="bouton" id="revenir" href="/evaluation/" set:html={await T.ligne('revenir')}></a>
           <button type="button" class="bouton" id="recommencerAussitot" set:html={await T.ligne('recommencer-aussitot')}></button></p>
       </div>
     </div>

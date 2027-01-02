@@ -1,5 +1,5 @@
 <?php
-// Cours en groupe (Manuel/adocs/cours.adoc, page /cours/groupes/).
+// Cours collectif (Manuel/adocs/cours.adoc, page /cours/groupes/).
 // Un groupe (table groupcursus) = un cours d'une heure, d'un type A à D (tarif, nombre d'élèves).
 // Inscriptions : user_per_groupcursus (régulier / réserviste, paiement, code du virement).
 // Échéances (tâche périodique) : J-5 avis de paiement, J-3 groupe incomplet annulé, J-2 cours non payé par tous annulé.
@@ -19,9 +19,9 @@ const NIVEAUX_GROUPE = ['debutant' => 'Débutant', 'intermediaire' => 'Interméd
 const DELAI_CREATION_JOURS = 5;   // un cours se crée au moins 5 jours à l'avance
 const HORIZON_CREATION_MOIS = 3;   // … et au plus 3 mois à l'avance
 const DUREE_GROUPE = 60;
-const OEUVRES_PAR_ELEVE = 2;
+const OEUVRES_PAR_ELEVE = 3;   // issue #69 (3 au lieu de 2)
 const LIMITE_ANNULATIONS = 3;         // annulations de cours payés, par élève
-const VISIO_GROUPES = ZOOM_LIEN;      // lien unique et fixe des cours en groupe
+const VISIO_GROUPES = ZOOM_LIEN;      // lien unique et fixe des cours collectifs
 const RAPPELS_GROUPES = [1440, 60];   // minutes avant le cours
 
 function tarif_fr($t): string { return rtrim(rtrim(number_format((float) $t, 2, ',', ''), '0'), ',') . ' €'; }
@@ -84,7 +84,7 @@ function nom_libre(): string {
   return $libres ? $libres[random_int(0, count($libres) - 1)] : 'Groupe ' . random_int(100, 999);
 }
 
-// Aucun cours en groupe (non annulé) ne chevauche ce créneau
+// Aucun cours collectif (non annulé) ne chevauche ce créneau, ni n'en est à moins de INTERVALLE_COURS
 function creneau_libre_groupes(string $debut, int $duree, int $sauf = 0): bool {
   $s = strtotime($debut);
   $e = $s + $duree * 60;
@@ -92,7 +92,7 @@ function creneau_libre_groupes(string $debut, int $duree, int $sauf = 0): bool {
   $st->execute([$sauf, date('Y-m-d', $s - 86400), date('Y-m-d', $e + 86400)]);
   foreach ($st->fetchAll() as $g) {
     $gs = strtotime($g['datetime']);
-    if ($gs < $e && $s < $gs + $g['duration'] * 60) return false;
+    if ($gs - INTERVALLE_COURS * 60 < $e && $s < $gs + ((int) $g['duration'] + INTERVALLE_COURS) * 60) return false;
   }
   return true;
 }
@@ -152,7 +152,7 @@ function rejoindre_groupe(array $user, int $gid) {
   if ($state === 1 && solde_credit((int) $user['id']) >= $tarif) {
     $paye = date('Y-m-d H:i:s');
     db()->prepare('INSERT INTO credits (user_id, montant, libelle, le) VALUES (?, ?, ?, ?)')
-      ->execute([$user['id'], -$tarif, 'Cours en groupe du ' . quand_groupe($g), $paye]);
+      ->execute([$user['id'], -$tarif, 'Cours collectif du ' . quand_groupe($g), $paye]);
   }
   db()->prepare('INSERT INTO user_per_groupcursus (groupcursus_id, user_id, state, paid_at, code, joined_at) VALUES (?, ?, ?, ?, ?, ?)')
     ->execute([$gid, $user['id'], $state, $paye, $code, date('Y-m-d H:i:s')]);
@@ -166,7 +166,7 @@ function rejoindre_groupe(array $user, int $gid) {
   return ['state' => $state, 'code' => $code, 'paid' => (bool) $paye];
 }
 
-// Niveau de l'user (cours en groupe) : indiqué par lui, obligatoire pour rejoindre ou créer un cours
+// Niveau de l'user (cours collectif) : indiqué par lui, obligatoire pour rejoindre ou créer un cours
 function niveau_user(array $user): string { return (string) ($user['niveau'] ?? ''); }
 function fixer_niveau(array &$user, string $niveau): bool {
   if (!isset(NIVEAUX_GROUPE[$niveau])) return false;
@@ -240,7 +240,7 @@ function rembourser_ou_crediter(array $user, array $g, string $choix): string {
   $tarif = TYPES_GROUPE[$g['type']]['tarif'];
   if ($choix === 'credit') {
     db()->prepare('INSERT INTO credits (user_id, montant, libelle, le) VALUES (?, ?, ?, ?)')
-      ->execute([$user['id'], $tarif, 'Cours en groupe annulé du ' . quand_groupe($g), date('Y-m-d H:i:s')]);
+      ->execute([$user['id'], $tarif, 'Cours collectif annulé du ' . quand_groupe($g), date('Y-m-d H:i:s')]);
     return 'crédit de ' . tarif_fr($tarif);
   }
   mail_prof('prof/groupe-remboursement', ['nom' => $user['pseudo'] ?: $user['email'], 'email' => $user['email'], 'quand' => quand_groupe($g), 'tarif' => tarif_fr($tarif)], $user['email']);
@@ -393,15 +393,36 @@ function proposer_oeuvre(array $user, int $gid, array $e) {
   return ['ok' => true];
 }
 
-// Œuvres proposées pour un cours : [{id, user_id, texte}]
+// Œuvres proposées pour un cours : [{id, user_id, texte, pseudo, soutiens: [user_id…]}]
 function propositions_groupe(int $gid): array {
-  $st = db()->prepare('SELECT p.id, p.user_id, c.nom, o.titre, p.mouvement, p.reference FROM propositions p
-    JOIN oeuvres o ON o.id = p.oeuvre_id JOIN compositeurs c ON c.id = o.compositeur_id WHERE p.groupcursus_id = ? ORDER BY p.id');
+  $st = db()->prepare('SELECT p.id, p.user_id, c.nom, o.titre, p.mouvement, p.reference, u.pseudo FROM propositions p
+    JOIN oeuvres o ON o.id = p.oeuvre_id JOIN compositeurs c ON c.id = o.compositeur_id LEFT JOIN users u ON u.id = p.user_id
+    WHERE p.groupcursus_id = ? ORDER BY p.id');
   $st->execute([$gid]);
-  return array_map(function ($p) {
+  $soutiens = db()->prepare('SELECT user_id FROM soutiens WHERE proposition_id = ?');
+  return array_map(function ($p) use ($soutiens) {
     $t = $p['nom'] . ', ' . $p['titre'] . ($p['mouvement'] !== '' ? ', ' . $p['mouvement'] : '') . ($p['reference'] !== '' ? ' (' . $p['reference'] . ')' : '');
-    return ['id' => (int) $p['id'], 'user_id' => (int) $p['user_id'], 'texte' => $t];
+    $soutiens->execute([$p['id']]);
+    return ['id' => (int) $p['id'], 'user_id' => (int) $p['user_id'], 'texte' => $t, 'pseudo' => (string) ($p['pseudo'] ?? ''),
+      'soutiens' => array_map('intval', $soutiens->fetchAll(PDO::FETCH_COLUMN))];
   }, $st->fetchAll());
+}
+
+// « Pousser » une œuvre proposée par un autre élève du cours (issue #63) : une fois par élève et par œuvre,
+// hors limite des œuvres proposées (OEUVRES_PAR_ELEVE)
+function pousser_oeuvre(array $user, int $gid, int $pid) {
+  $st = db()->prepare('SELECT 1 FROM user_per_groupcursus WHERE groupcursus_id = ? AND user_id = ?');
+  $st->execute([$gid, $user['id']]);
+  if (!$st->fetchColumn()) return 'cours';
+  $st = db()->prepare('SELECT user_id FROM propositions WHERE id = ? AND groupcursus_id = ?');
+  $st->execute([$pid, $gid]);
+  $auteur = $st->fetchColumn();
+  if ($auteur === false) return 'proposition';
+  if ((int) $auteur === (int) $user['id']) return 'propre';
+  $ins = db()->prepare('INSERT OR IGNORE INTO soutiens (proposition_id, user_id, cree_le) VALUES (?, ?, ?)');
+  $ins->execute([$pid, $user['id'], date('Y-m-d H:i:s')]);
+  if ($ins->rowCount() === 0) return 'deja_pousse';
+  return ['ok' => true];
 }
 
 // --- Échéances (tâche périodique, _taches.php) ---

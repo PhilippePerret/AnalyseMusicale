@@ -1,6 +1,6 @@
-// Cours en groupe — rappel avant un cours programmé (1 jour et 1 heure avant)
+// Cours collectif — rappel avant un cours programmé (1 jour et 1 heure avant)
 // Variables : {pseudo}, {quand}, {nom} (nom du groupe), {visio}
-Objet : 🎼 CAMI • Rappel : cours en groupe du {quand}
+Objet : 🎼 CAMI • Rappel : cours collectif du {quand}
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
 Rappel : le cours du groupe {nom} aura bien lieu le {quand}.

@@ -2,7 +2,7 @@
 // réponses mélangées, une par ligne, « Vous ne savez pas » en dernier ; un clic sur une réponse y répond.
 // Bonne réponse +1, mauvaise −1, « Vous ne savez pas » 0. Jauge : segment vert (bonne), rouge (mauvaise), gris (ne sait pas) ;
 // note sur 20 (arrondie) au fur et à mesure. Temps limité par question (R.duree secondes) : sans réponse, neutre (0) et question suivante.
-import { NOMS_NIVEAUX, enregistrerResultat, lienEvaluation, lienArreter } from './resultats.js';
+import { NOMS_NIVEAUX, enregistrerResultat, lienEvaluation, lienArreter, reglerSuite } from './resultats.js';
 lienArreter();
 
 const NB_QUESTIONS = 20, SUR = 20;
@@ -82,6 +82,7 @@ function fin() {
   $('bande').textContent = `${R.votreNiveau} ${NOMS_NIVEAUX[niveau]}`;
   $('bande').classList.toggle('mauvais', niveau === 'padawan');
   $('question').hidden = true;
+  reglerSuite('theorie', R.suite);
   $('victoire').hidden = false;
 }
 

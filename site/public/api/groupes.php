@@ -1,9 +1,9 @@
 <?php
-// Cours en groupe — page /cours/groupes/ (visiteurs, users identifiés) et paiements (/cours/admin/).
+// Cours collectif — page /cours/groupes/ (visiteurs, users identifiés) et paiements (/cours/admin/).
 // GET : cours à venir de tous les types, cours de l'user, disponibilités, créneaux occupés, catalogue des œuvres,
 //       cours à payer ; administrateur : paiements en attente (avec les adresses).
 // GET ?iban : IBAN de Philippe (fichier iban.pdf du dossier des données), pour tous (lien {iban} des mails).
-// POST JSON {action, …} : rejoindre, creer (niveau du cours), niveau (niveau_user : niveau de l'user, aussi accepté avec rejoindre/creer), quitter, oeuvre_proposer, suite (cours annulé payé : credit | remboursement) ;
+// POST JSON {action, …} : rejoindre, creer (niveau du cours), niveau (niveau_user : niveau de l'user, aussi accepté avec rejoindre/creer), quitter, oeuvre_proposer, oeuvre_pousser (id, proposition), suite (cours annulé payé : credit | remboursement) ;
 //       administrateur : paiements_valider {codes}.
 require __DIR__ . '/_groupes.php';
 
@@ -37,7 +37,14 @@ function groupe_public(array $g, ?array $user, bool $admin): array {
   if ($moi || $admin) {
     $r['nom'] = $g['name'];
     $r['eleves'] = array_map(function ($m) { return $m['pseudo'] ?: 'élève'; }, reguliers($membres));
-    $r['oeuvres'] = array_map(function ($p) { return $p['texte']; }, propositions_groupe((int) $g['id']));
+    $props = propositions_groupe((int) $g['id']);
+    $r['oeuvres'] = array_map(function ($p) { return $p['texte']; }, $props);
+    // Détail pour le panneau « Œuvres proposées pour ce cours » (issue #63)
+    $r['propositions'] = array_map(function ($p) use ($user) {
+      $uid = $user ? (int) $user['id'] : 0;
+      return ['id' => $p['id'], 'texte' => $p['texte'], 'par' => $p['user_id'] === $uid ? 'Vous' : ($p['pseudo'] ?: 'élève'),
+        'soutiens' => count($p['soutiens']), 'moi' => $p['user_id'] === $uid, 'pousse' => in_array($uid, $p['soutiens'], true)];
+    }, $props);
     $r['raison'] = $g['raison'];
     if ($statut === 'set' || $statut === 'running') $r['visio'] = VISIO_GROUPES;
   }
@@ -120,12 +127,14 @@ $resultat = function ($r) { if (is_string($r)) erreur($r); repondre(['ok' => tru
 // Rejoindre ou créer : niveau de l'user obligatoire (donné avec la demande s'il n'est pas encore connu)
 if (in_array($action, ['rejoindre', 'creer', 'niveau'], true) && isset($e['niveau_user']) && !fixer_niveau($user, (string) $e['niveau_user'])) erreur('niveau_user');
 if ($action === 'niveau') repondre(['ok' => true, 'niveau' => niveau_user($user)]);
-if (in_array($action, ['rejoindre', 'creer'], true) && niveau_user($user) === '') erreur('niveau_user');
+// Niveau de l'user demandé pour créer un cours seulement, jamais pour en rejoindre un (issue #68)
+if ($action === 'creer' && niveau_user($user) === '') erreur('niveau_user');
 if ($action === 'rejoindre') $resultat(rejoindre_groupe($user, entier($e['id'] ?? 0)));
 if ($action === 'creer') $resultat(creer_groupe($user, (string) ($e['type'] ?? ''), $e['debut'] ?? null, (string) ($e['niveau'] ?? 'debutant')));
 if ($action === 'quitter') $resultat(quitter_groupe($user, entier($e['id'] ?? 0), (string) ($e['choix'] ?? '')));
 if ($action === 'oeuvre_proposer') $resultat(proposer_oeuvre($user, entier($e['id'] ?? 0), $e));
-// Inviter : invitation aux cours en groupe (depuis ce cours) envoyée à des adresses jamais mémorisées
+if ($action === 'oeuvre_pousser') $resultat(pousser_oeuvre($user, entier($e['id'] ?? 0), entier($e['proposition'] ?? 0)));
+// Inviter : invitation aux cours collectifs (depuis ce cours) envoyée à des adresses jamais mémorisées
 if ($action === 'inviter') {
   $g = groupcursus(entier($e['id'] ?? 0));
   if (!$g) erreur('cours');

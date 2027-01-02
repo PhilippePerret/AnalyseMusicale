@@ -1,9 +1,9 @@
-// Cours en groupe — un élève de la liste de réserve a payé : l'élève régulier qui n'avait pas payé passe sur la liste de réserve
+// Cours collectif — un élève de la liste de réserve a payé : l'élève régulier qui n'avait pas payé passe sur la liste de réserve
 // Variables : {pseudo}, {quand}
-Objet : 🎼 CAMI • Cours en groupe du {quand} : place reprise
+Objet : 🎼 CAMI • Cours collectif du {quand} : place reprise
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
-N’ayant pas payé votre place au cours en groupe du {quand}, elle a été utilisée par un élève de réserve.
+N’ayant pas payé votre place au cours collectif du {quand}, elle a été utilisée par un élève de réserve.
 
 Vous êtes maintenant sur la liste de réserve de ce cours : si une place se libère, vous serez prévenu[|e].
 

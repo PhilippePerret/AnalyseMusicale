@@ -1,4 +1,4 @@
-// Cours en groupe (page /cours/groupes/, Manuel/adocs/cours.adoc).
+// Cours collectif (page /cours/groupes/, Manuel/adocs/cours.adoc).
 // Données et actions : /api/groupes.php. Onglets : un par type (tarif). Vues : liste, semaine, mois.
 // Clic sur un cours (calendrier) : bulle à côté du cours (rejoindre → confirmation → inscription enregistrée) ;
 // « Rejoindre » dans la liste : semaine du cours, bulle de confirmation ouverte.
@@ -115,7 +115,7 @@ function etatCours(g) {
 }
 const duType = () => etat.groupes.filter((g) => g.type === type && g.niveau === niveau);
 const duJour = (k) => duType().filter((g) => g.debut.startsWith(k));
-// Créneaux pris : cours solo/binôme, cours en groupe des autres types (non annulés)
+// Créneaux pris : cours solo/binôme, cours collectif des autres types (non annulés)
 const occupesDuJour = (k) => [...etat.occupes, ...etat.groupes.filter((g) => (g.type !== type || g.niveau !== niveau) && g.statut !== 'cancelled')].filter((o) => o.debut.startsWith(k));
 // Étiquette de ces cours (issue #55) : solo/binôme « Cours d'analyse musicale • Complet » ; autre groupe : niveau • état
 const ETATS_AUTRE = { opened: 'Incomplet', preset: 'Complet', set: 'Programmé', running: 'En cours', complete: 'Achevé' };
@@ -151,7 +151,7 @@ function premiereDateUtile() {
 async function charger() {
   const r = await api();
   $('chargement').hidden = true;
-  if (!r.ok) { $('chargement').hidden = false; $('chargement').textContent = 'Les cours en groupe n’ont pas pu être chargés.'; return; }
+  if (!r.ok) { $('chargement').hidden = false; $('chargement').textContent = 'Les cours collectifs n’ont pas pu être chargés.'; return; }
   etat = r;
   if (!infoType(type)) type = etat.types[0].type;
   if (niveau === null || !etat.niveaux[niveau]) niveau = etat.niveau || 'debutant';
@@ -747,7 +747,7 @@ async function ouvrirPaiement() {
 }
 $('fenetrePaiement').addEventListener('click', (e) => { const b = e.target.closest('button.copier'); if (b) { e.preventDefault(); copier(b); } });
 
-// --- Fenêtre « Inviter… » : adresses (une par ligne), jamais mémorisées ; invitation aux cours en groupe depuis ce cours ---
+// --- Fenêtre « Inviter… » : adresses (une par ligne), jamais mémorisées ; invitation aux cours collectifs depuis ce cours ---
 
 const invitation = $('fenetreInvitation');
 let coursInvitation = null;

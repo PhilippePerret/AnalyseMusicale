@@ -20,6 +20,8 @@ const NOTIFICATIONS = 'philippe.perret@analyse-musicale.fr';   // reçoit les av
 // Préférences (users.prefs, champ de bits)
 const PREF_AVERTIR  = 1;   // être averti des prochains jeudis
 const PREF_AUDITEUR = 2;   // compte venir en auditeur/auditrice libre
+// Alertes des directs refusées par palier (profil, issue #62) : bit posé = alerte NON voulue (défaut : toutes)
+const PREF_SANS_ALERTE = ['3j' => 4, '1j' => 8, '1h' => 16];   // 3j = « En début de semaine » (lundi pour un jeudi)
 
 const SCHEMA = <<<SQL
 CREATE TABLE IF NOT EXISTS users (
@@ -189,7 +191,7 @@ CREATE TABLE IF NOT EXISTS factures_rappels (   -- rappels à Philippe : facture
   nombre INTEGER NOT NULL,
   dernier TEXT NOT NULL
 );
--- Cours en groupe (Manuel/adocs/cours.adoc) : un groupe = un cours d'une heure, d'un type (A à D : tarif et nombre d'élèves)
+-- Cours collectif (Manuel/adocs/cours.adoc) : un groupe = un cours d'une heure, d'un type (A à D : tarif et nombre d'élèves)
 CREATE TABLE IF NOT EXISTS groupcursus (
   id INTEGER PRIMARY KEY,
   type TEXT NOT NULL,               -- A | B | C | D (TYPES_GROUPE, _groupes.php)
@@ -211,7 +213,7 @@ CREATE TABLE IF NOT EXISTS user_per_groupcursus (
   joined_at TEXT NOT NULL,
   PRIMARY KEY (groupcursus_id, user_id)
 );
-CREATE TABLE IF NOT EXISTS lots_paiement (   -- cours en groupe : un virement pour plusieurs cours (un code pour tous)
+CREATE TABLE IF NOT EXISTS lots_paiement (   -- cours collectif : un virement pour plusieurs cours (un code pour tous)
   code TEXT PRIMARY KEY,             -- même forme que les codes des inscriptions
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   codes TEXT NOT NULL,               -- codes des inscriptions réglées, séparés par une espace (triés)
@@ -227,7 +229,7 @@ CREATE TABLE IF NOT EXISTS oeuvres (
   titre TEXT NOT NULL COLLATE NOCASE,
   UNIQUE (compositeur_id, titre)
 );
-CREATE TABLE IF NOT EXISTS propositions (   -- œuvres proposées par un élève pour un cours en groupe (2 au plus)
+CREATE TABLE IF NOT EXISTS propositions (   -- œuvres proposées par un élève pour un cours collectif (2 au plus)
   id INTEGER PRIMARY KEY,
   groupcursus_id INTEGER NOT NULL REFERENCES groupcursus(id) ON DELETE CASCADE,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -235,6 +237,12 @@ CREATE TABLE IF NOT EXISTS propositions (   -- œuvres proposées par un élève
   mouvement TEXT NOT NULL DEFAULT '',
   reference TEXT NOT NULL DEFAULT '',
   cree_le TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS soutiens (   -- œuvre proposée « poussée » par un autre élève du cours, une fois par élève (issue #63)
+  proposition_id INTEGER NOT NULL REFERENCES propositions(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  cree_le TEXT NOT NULL,
+  PRIMARY KEY (proposition_id, user_id)
 );
 CREATE TABLE IF NOT EXISTS credits (   -- crédits des élèves (cours payé puis annulé), en euros ; montant négatif : crédit utilisé
   id INTEGER PRIMARY KEY,
@@ -251,7 +259,7 @@ CREATE TABLE IF NOT EXISTS groupes_annulations (   -- participations annulées p
   choix TEXT NOT NULL DEFAULT '',
   le TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS groupes_echeances (   -- échéance traitée pour un cours en groupe (j5, j3, j2, rappels r1440, r60)
+CREATE TABLE IF NOT EXISTS groupes_echeances (   -- échéance traitée pour un cours collectif (j5, j3, j2, rappels r1440, r60)
   groupcursus_id INTEGER NOT NULL REFERENCES groupcursus(id) ON DELETE CASCADE,
   palier TEXT NOT NULL,
   le TEXT NOT NULL,
@@ -292,7 +300,7 @@ function migrer(PDO $pdo): void {
       'notes' => "TEXT NOT NULL DEFAULT ''",   // notes de l'administrateur
       'prenom' => "TEXT NOT NULL DEFAULT ''",
       'nom' => "TEXT NOT NULL DEFAULT ''",
-      'niveau' => "TEXT NOT NULL DEFAULT ''",   // cours en groupe : '' (non indiqué) | debutant | intermediaire | avance
+      'niveau' => "TEXT NOT NULL DEFAULT ''",   // cours collectif : '' (non indiqué) | debutant | intermediaire | avance
       'evaluation' => "TEXT NOT NULL DEFAULT ''",   // évaluation du niveau, JSON {lecture: {niveau, secondes, points, le}, theorie: {niveau, points, sur, le}}
       'retour_confirmation' => "TEXT NOT NULL DEFAULT ''",
       'email_attente' => "TEXT NOT NULL DEFAULT ''",   // nouvelle adresse (profil), active au clic sur le lien du mail envoyé à cette adresse   // page où revenir après le clic sur le lien de confirmation du mail

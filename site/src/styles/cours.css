@@ -64,7 +64,7 @@
   background-size: 100% var(--hh), auto;
 }
 .semaine .col-jour.passe { opacity: 0.6; }
-.semaine .dispo, .semaine .bloc { position: absolute; left: 0; right: 0; top: calc((var(--debut) - var(--h0)) / 60 * var(--hh)); height: calc(var(--duree) / 60 * var(--hh)); }
+.semaine .dispo, .semaine .bloc, .semaine .intervalle { position: absolute; left: 0; right: 0; top: calc((var(--debut) - var(--h0)) / 60 * var(--hh)); height: calc(var(--duree) / 60 * var(--hh)); }
 .semaine .dispo { background: #fff; background-image: linear-gradient(#ececec 1px, transparent 1px); background-size: 100% var(--hh); background-position: 0 calc((var(--h0) - var(--debut)) / 60 * var(--hh)); }
 .semaine .col-jour:hover .dispo { background-color: #f4f8fc; }
 .semaine .bloc { left: 2px; right: 2px; overflow: hidden; font-size: 0.75em; line-height: 1.2; padding: 0.15em 0.35em; border-radius: 3px; background: var(--principal); color: #fff; border: 1px solid var(--principal); }
@@ -77,6 +77,11 @@
 .cours-admin .semaine .bloc[data-cours] { cursor: grab; touch-action: none; user-select: none; }
 .semaine .bloc.glisse { cursor: grabbing; opacity: 0.8; z-index: 2; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
 .semaine .bloc.occupe { background: #bbb; border-color: #bbb; color: #fff; cursor: default; text-align: center; }
+/* Demi-heure interdite après chaque cours (issue #57) */
+.semaine .intervalle { background: repeating-linear-gradient(45deg, #e4e4e4 0 4px, #f6f6f6 4px 8px); cursor: not-allowed; }
+/* Cours collectif (issue #58) */
+.semaine .bloc.occupe.collectif { background: #e9ecef; border-color: #cfd4d9; color: #4a535b; text-align: left; }
+table.mois .puce.collectif { background: #e9ecef; color: #4a535b; }
 
 /* Vue mois */
 table.mois { width: 100%; min-width: 40em; border-collapse: collapse; table-layout: fixed; }

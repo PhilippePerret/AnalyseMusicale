@@ -3,7 +3,7 @@
 // options :
 //   retour        page où revenir une fois identifié (ou inscription confirmée) ; null : rester ici
 //   jeudis        cases des Jeudis de l'analyse (avertissement, auditeur libre) affichées
-//   niveau        menu du niveau (cours en groupe) affiché et obligatoire
+//   niveau        menu du niveau (cours collectif) affiché et obligatoire
 //   extra()       données ajoutées aux requêtes de connexion et d'inscription (ex. { jour })
 //   suffixeMail() texte ajouté au message « Un mail vient de vous être envoyé… »
 //   apresConnexion()  identifié, sans retour : actions de la page

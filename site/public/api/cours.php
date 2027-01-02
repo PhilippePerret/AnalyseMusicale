@@ -58,8 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (in_array((int) $c['groupe_id'], $ids, true)) $cours[] = cours_public($c, $admin);
     elseif (in_array($c['statut'], ['place', 'demande'], true)) $occupes[] = ['debut' => $c['debut'], 'duree' => (int) $c['duree']];
   }
-  // Cours en groupe (non annulés) : créneaux occupés
-  foreach (db()->query("SELECT datetime, duration FROM groupcursus WHERE status != 'cancelled'") as $g) $occupes[] = ['debut' => $g['datetime'], 'duree' => (int) $g['duration']];
+  // Cours collectif (non annulés) : créneaux occupés, affichés « Cours collectif » + état (issue #58)
+  foreach (db()->query("SELECT datetime, duration, status FROM groupcursus WHERE status != 'cancelled'") as $g) $occupes[] = ['debut' => $g['datetime'], 'duree' => (int) $g['duration'], 'collectif' => $g['status']];
 
   $dispos = ['generales' => [], 'semaines' => (object) []];
   $semaines = [];

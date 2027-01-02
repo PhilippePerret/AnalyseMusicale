@@ -6,6 +6,7 @@ require_once __DIR__ . '/_cami.php';
 require_once __DIR__ . '/_brevo.php';
 require_once __DIR__ . '/_alertes.php';   // date_fr, heure_fr, maintenant_alertes
 
+const INTERVALLE_COURS = 30;          // minutes : intervalle minimal entre deux cours, tous types (issue #57)
 const PAS_COURS = 15;                 // minutes : pas des horaires et des durées
 const DUREE_MAX = 240;
 const DELAI_ELEVE = 2 * 86400;        // l'élève déplace ou annule jusqu'à 2 jours avant le cours
@@ -122,19 +123,19 @@ function dans_dispos(string $debut, int $duree): bool {
   return false;
 }
 
-// Aucun autre cours placé ou demandé ne chevauche ce créneau
+// Aucun autre cours placé ou demandé ne chevauche ce créneau, ni n'en est à moins de INTERVALLE_COURS
 function creneau_libre(string $debut, int $duree, int $sauf = 0): bool {
   $s = strtotime($debut);
   $e = $s + $duree * 60;
   $st = db()->prepare("SELECT debut, duree FROM cours WHERE statut IN ('place', 'demande') AND id != ? AND debut >= ? AND debut < ?");
   $st->execute([$sauf, date('Y-m-d', $s - 86400), date('Y-m-d', $e + 86400)]);
   $creneaux = $st->fetchAll();
-  // Cours en groupe (non annulés) : créneaux pris aussi
+  // Cours collectif (non annulés) : créneaux pris aussi
   $st = db()->prepare("SELECT datetime AS debut, duration AS duree FROM groupcursus WHERE status != 'cancelled' AND datetime >= ? AND datetime < ?");
   $st->execute([date('Y-m-d', $s - 86400), date('Y-m-d', $e + 86400)]);
   foreach (array_merge($creneaux, $st->fetchAll()) as $c) {
     $cs = strtotime($c['debut']);
-    if ($cs < $e && $s < $cs + $c['duree'] * 60) return false;
+    if ($cs - INTERVALLE_COURS * 60 < $e && $s < $cs + ($c['duree'] + INTERVALLE_COURS) * 60) return false;
   }
   return true;
 }

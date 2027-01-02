@@ -50,7 +50,7 @@ const ERREURS = {
   reseau: 'Le serveur ne répond pas. Merci de réessayer dans un instant.',
   passe: 'Ce créneau est déjà passé.',
   indisponible: 'Ce créneau sort des disponibilités de Philippe Perret.',
-  occupe: 'Ce créneau chevauche un autre cours.',
+  occupe: 'Ce créneau chevauche un autre cours ou en est trop proche (une demi-heure au moins entre deux cours).',
   delai: `Déplacement et annulation sont possibles jusqu’à 2 jours avant le cours. Pour un changement plus tardif, merci d’écrire à Philippe Perret.`,
   debut: 'Date ou heure invalide.',
   duree: 'Durée invalide.',
@@ -86,6 +86,13 @@ function dispos(k) {
 const visibles = () => etat.cours.filter((c) => c.debut && (!filtreGroupe || c.groupe === Number(filtreGroupe)));
 const duJour = (k) => visibles().filter((c) => c.debut.startsWith(k) && c.statut !== 'refuse');
 const occupesDuJour = (k) => etat.occupes.filter((o) => o.debut.startsWith(k));
+const INTERVALLE = 30;   // minutes : intervalle minimal entre deux cours, tous types (issue #57)
+// Zone interdite après chaque cours (issue #57)
+const intervalles = (liste) => liste.map((c) => `<div class="intervalle" style="--debut:${minutes(c.debut.slice(11)) + c.duree};--duree:${INTERVALLE}" title="Une demi-heure entre deux cours"></div>`).join('');
+// Cours collectifs (issue #58) : « Cours collectif » + état ; vus aussi par l'administrateur
+const ETATS_COLLECTIF = { opened: 'Incomplet', preset: 'Complet', set: 'Programmé' };
+const etatCollectif = (o) => ETATS_COLLECTIF[o.collectif] ?? '';
+const affichesDuJour = (k) => occupesDuJour(k).filter((o) => o.collectif || !admin());
 
 // Problème d'un créneau pour l'élève (null : libre)
 function probleme(debut, d, sauf = 0) {
@@ -94,7 +101,7 @@ function probleme(debut, d, sauf = 0) {
   if (!dispos(debut.slice(0, 10)).some(([a, b]) => a <= s && e <= b)) return 'indisponible';
   const t0 = new Date(debut.replace(' ', 'T')).getTime(), t1 = t0 + d * 60000;
   const autres = [...etat.cours.filter((c) => c.id !== sauf && ['place', 'demande'].includes(c.statut) && c.debut), ...etat.occupes];
-  if (autres.some((c) => { const a = new Date(c.debut.replace(' ', 'T')).getTime(); return a < t1 && t0 < a + c.duree * 60000; })) return 'occupe';
+  if (autres.some((c) => { const a = new Date(c.debut.replace(' ', 'T')).getTime(); return a - INTERVALLE * 60000 < t1 && t0 < a + (c.duree + INTERVALLE) * 60000; })) return 'occupe';
   return null;
 }
 
@@ -216,9 +223,12 @@ function rendreSemaine() {
   const colonnes = jours.map((d) => {
     const k = cle(d);
     const zones = dispos(k).map(([a, b]) => `<div class="dispo" style="--debut:${a};--duree:${b - a}"></div>`).join('');
-    const occ = admin() ? '' : occupesDuJour(k).map((o) => `<div class="bloc occupe" style="--debut:${minutes(o.debut.slice(11))};--duree:${o.duree}">occupé</div>`).join('');
+    const occ = affichesDuJour(k).map((o) => o.collectif
+      ? `<div class="bloc occupe collectif" style="--debut:${minutes(o.debut.slice(11))};--duree:${o.duree}"><span class="h">${heure(o.debut.slice(11))}</span> Cours collectif<span class="o">${etatCollectif(o)}</span></div>`
+      : `<div class="bloc occupe" style="--debut:${minutes(o.debut.slice(11))};--duree:${o.duree}">occupé</div>`).join('');
     const blocs = duJour(k).map(bloc).map((b) => b.html).join('');
-    return `<div class="col-jour${k < auj ? ' passe' : ''}${k === auj ? ' aujourdhui' : ''}" data-k="${k}">${zones}${occ}${blocs}</div>`;
+    const pauses = intervalles([...duJour(k).filter((c) => ['place', 'demande'].includes(c.statut)), ...occupesDuJour(k)]);
+    return `<div class="col-jour${k < auj ? ' passe' : ''}${k === auj ? ' aujourdhui' : ''}" data-k="${k}">${zones}${pauses}${occ}${blocs}</div>`;
   }).join('');
   $('cal').innerHTML = `<div class="semaine" style="--h0:${h0};--h1:${h1};--hh:${HAUTEUR_HEURE}rem">
     <div class="entetes"><div></div>${entetes}</div>
@@ -236,7 +246,9 @@ function rendreMois() {
     for (let i = 0; i < 7; i++, d = ajouterJours(d, 1)) {
       const k = cle(d);
       const cls = [d.getMonth() !== m ? 'hors' : '', k === auj ? 'aujourdhui' : '', dispos(k).length ? 'dispo' : '', k < auj ? 'passe' : ''].join(' ');
-      const puces = duJour(k).map((c) => `<a href="#" class="puce ${c.statut}" data-cours="${c.id}">${heure(c.debut.slice(11))}${admin() || etat.groupes.length > 1 ? ' ' + esc(nomGroupe(c.groupe)) : ''}</a>`).join('');
+      const collectifs = occupesDuJour(k).filter((o) => o.collectif).map((o) => ({ debut: o.debut, html: `<span class="puce collectif">${heure(o.debut.slice(11))} Cours collectif · ${etatCollectif(o)}</span>` }));
+      const puces = duJour(k).map((c) => ({ debut: c.debut, html: `<a href="#" class="puce ${c.statut}" data-cours="${c.id}">${heure(c.debut.slice(11))}${admin() || etat.groupes.length > 1 ? ' ' + esc(nomGroupe(c.groupe)) : ''}</a>` }))
+        .concat(collectifs).sort((x, y) => x.debut.localeCompare(y.debut)).map((x) => x.html).join('');
       h += `<td class="${cls}" data-k="${k}"><span class="num">${premier(d.getDate())}</span>${puces}</td>`;
     }
     h += '</tr>';

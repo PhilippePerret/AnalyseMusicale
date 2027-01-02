@@ -1,21 +1,27 @@
-= Fonctionnement des cours en groupe =
-:description: Fonctionnement des cours en groupe de la Classe d’Analyse Musicale : effectif, niveau, inscription, paiement.
+= Fonctionnement des cours collectifs =
+:description: Fonctionnement des cours collectifs de la Classe d’Analyse Musicale : effectif, niveau, inscription, paiement.
 :objet-contact: cours
 
 == Présentation ==
 
-Les « cours en groupe » permettent à tout un chacun de suivre des cours d'analyse musicale au tarif qui lui convient, depuis 8 € par heure en groupe de 5 jusqu'à 18 € en groupe de 3.
+Les cours collectifs permettent à tout un chacun de suivre des cours d'analyse musicale au tarif qui lui convient, depuis 8 € par heure en groupe de 5 jusqu'à 18 € en groupe de 3.
 
 Ces cours sont réguliers ou ponctuels, à votre guise.
+
+Ils fonctionnent de façon tout à fait originale puisque c'est vous qui choisissez votre créneau horaire, votre niveau de cours et les œuvres à étudier de préférence.
 
 [[cours-groupe-fonctionnement]]
 == Fonctionnement général ==
 
-Vous devez rejoindre pour commencer le link:/cours/groupes/[calendrier des cours par groupe] et choisir l'affichage qui vous convient, par semaine, par mois ou par liste.
+Pour commencer, vous rejoignez le le link:/cours/groupes/[calendrier des cours collectifs] et vous choisissez l'affichage qui vous convient, par par semaine, par par mois ou par liste.
 
-Si un cours de votre niveau existe déjà dans un créneau donné qui vous convient, il vous suffit de le rejoindre en cliquant sur le bouton « Rejoindre ». S'il n'existe pas encore de cours dans vos disponibilités, vous pouvez <<creer-nouveau-cours, le créer>>.
+Si un cours de votre niveau existe déjà dans un créneau qui vous convient, il vous suffit de le rejoindre en cliquant sur le bouton « Rejoindre ».
 
-Vous pouvez, en cliquant sur « Proposer des œuvres… » proposer les œuvres que vous aimeriez voir étudiées au cours de ce module.
+S'il n'existe pas encore de cours dans vos disponibilités, au niveau que vous recherchez, vous pouvez alors <<creer-nouveau-cours, le créer>> vous même !
+
+Que vous rejoigniez un cours existant ou que vous en créiez un nouveau, vous pouvez dans tous les cas proposer des œuvres à analyser en cliquant sur le lien « <<cours-proposer-oeuvres, Proposer des œuvres…>> ».
+
+XXX
 
 Une fois ce groupe créé ou rejoint, vous serez invité[|e] à le payer dès qu'il aura atteint son objectif.
 
@@ -46,7 +52,7 @@ Pour créer un cours, choisissez d'abord un créneau horaire disponible, qui vou
 [[cours-groupe-invitation]]
 == Invitez d'autres participants ==
 
-Vous pouvez également, en cliquant sur le bouton « Inviter… », inviter d'autres élèves à rejoindre ces cours en groupe, pour former plus rapidement les effectifs demandés.
+Vous pouvez également, en cliquant sur le bouton « Inviter… », inviter d'autres élèves à rejoindre ces cours collectifs, pour former plus rapidement les effectifs demandés.
 
 == Liste d'attente ==
 
@@ -57,3 +63,8 @@ Lorsqu'un cours est complet, vous pouvez néanmoins vous inscrire sur liste d'at
 Vous pouvez annuler votre participation. Un cours payé puis annulé est gardé en crédit ou remboursé à votre volonté. Attention, vous ne pouvez annuler trois jours avant le cours qu'un nombre limité de fois (3). Passé ce nombre, le cours que vous avez payé ne vous sera pas remboursé.
 
 Notez que cette mesure de sévérité est là pour vous protéger : ça invite les utilisateurs qui utilisent ce service avec trop de légèreté en créant des cours — auxquels vous seriez inscrit[|e] — pour les annuler au dernier moment.
+
+[[cours-proposer-oeuvres]]
+== Proposer des œuvres ==
+
+Vous pouvez définir explicitement les œuvres que vous voulez voir étudier en priorité au cours de ces leçons collectives. En fonction du niveau du cours, le pédagogue pourra décider de privilégier telle œuvre plutôt qu'une autre.

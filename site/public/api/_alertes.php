@@ -119,7 +119,12 @@ function envoyer_alertes_directs(): int {
     }
     if ($a_envoyer === null || $a_envoyer !== end($dus)) continue;
     $n = 0;
+    // Inscrits ayant décoché ce palier dans leur profil (issue #62)
+    $sans = db()->prepare('SELECT lower(email) FROM users WHERE prefs & ? != 0');
+    $sans->execute([PREF_SANS_ALERTE[$a_envoyer]]);
+    $exclus = array_flip($sans->fetchAll(PDO::FETCH_COLUMN));
     foreach (destinataires_alertes($seance['jour']) as $email => $d) {
+      if (isset($exclus[$email])) continue;
       $u = $a_envoyer === '1h' ? user_sms($email) : null;
       if ($u) {   // alertes par SMS : SMS à la place du mail
         if (brevo_sms($u['phone'], sms_alerte($seance, $u))) $n++;

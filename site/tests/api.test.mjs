@@ -713,8 +713,10 @@ test('cours : élèves, disponibilités, placement, demandes, rendez-vous régul
   assert.equal(e.cours.find((c) => c.id === demande.id).statut, 'refuse');
   assert.equal((await eleve.post('cours.php', { action: 'annuler', id: demande.id })).ok, true);
 
+  // Une demi-heure au moins entre deux cours (issue #57) : 16:00 refusé après le cours de 15:00–16:00
+  assert.equal((await eleve.post('cours.php', { action: 'demander', groupe: gid, debut: `${J} 16:00`, duree: 60 })).erreur, 'occupe');
   // Demande acceptée
-  await eleve.post('cours.php', { action: 'demander', groupe: gid, debut: `${J} 16:00`, duree: 60 });
+  await eleve.post('cours.php', { action: 'demander', groupe: gid, debut: `${J} 16:30`, duree: 60 });
   const d2 = (await cours(admin)).cours.find((c) => c.statut === 'demande');
   await admin.post('cours.php', { action: 'demande_repondre', id: d2.id, accepter: true });
   assert.equal((await cours(eleve)).cours.find((c) => c.id === d2.id).statut, 'place');
@@ -754,10 +756,10 @@ test('cours : élèves, disponibilités, placement, demandes, rendez-vous régul
   taches(`${veille.toLocaleDateString('sv')} 12:05`);
   assert.equal(rappels(avant).length, 0);
   avant = readFileSync(mailFile, 'utf-8').length;
-  taches(`${J} 10:10`);   // 1 heure avant le cours de 11 h (et 1 jour avant celui de 16 h)
+  taches(`${J} 10:10`);   // 1 heure avant le cours de 11 h (et 1 jour avant celui de 16 h 30)
   recus = rappels(avant);
   assert.equal(recus.filter((m) => /de 11 h à 12 h/.test(m)).length, 1);
-  assert.equal(recus.filter((m) => /de 16 h à 17 h/.test(m)).length, 1);
+  assert.equal(recus.filter((m) => /de 16 h 30 à 17 h 30/.test(m)).length, 1);
 
   // Liste des élèves (issue #20) : actif par défaut, modification, inactif = aucun accès
   const idLea = (await cours(admin)).eleves.find((x) => x.email === 'eleve1@example.com').id;
@@ -1259,7 +1261,7 @@ test('fiche d’un user : lecture et enregistrement par l’administrateur seul 
   assert.match(recus[0], /^33612345678\tVotre cours d'analyse musicale avec Philippe Perret a lieu (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (1er|\d+) (janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc) à 15 h\.$/);
 });
 
-test('cours en groupe : régulier déplacé sur la liste de réserve — place-reprise tant que des places restent à payer, place-perdue ensuite', { skip }, async () => {
+test('cours collectif : régulier déplacé sur la liste de réserve — place-reprise tant que des places restent à payer, place-perdue ensuite', { skip }, async () => {
   const admin = await adminConnecte();
   const groupes = async (c) => (await c.get('/api/groupes.php')).json();
   const mails = (avant) => readFileSync(mailFile, 'utf-8').slice(avant).split(/(?=^To: )/m).filter((m) => m.startsWith('To: '));
@@ -1310,7 +1312,7 @@ test('cours en groupe : régulier déplacé sur la liste de réserve — place-r
   assert.ok(!m.some(reprise));
 });
 
-test('cours en groupe : création, rejoindre, liste de réserve, paiements, œuvres, désistement, échéances', { skip }, async () => {
+test('cours collectif : création, rejoindre, liste de réserve, paiements, œuvres, désistement, échéances', { skip }, async () => {
   const admin = await adminConnecte();
   const groupes = async (c) => (await c.get('/api/groupes.php')).json();
   const taches = (maintenant) => spawnSync('php', ['-d', `sendmail_path=cat >> ${mailFile}`, join(DIST, 'api', '_taches.php')], {
@@ -1339,7 +1341,7 @@ test('cours en groupe : création, rejoindre, liste de réserve, paiements, œuv
   const gid = r.id;
   assert.equal((await groupes(e1)).groupes.find((x) => x.id === gid).niveau, 'intermediaire');
   assert.match(r.code, /^[A-Z]{2}\d{2}$/);
-  assert.ok(mails(avant).some((m) => m.startsWith('To: philippe.perret@analyse-musicale.fr') && /a créé un cours en groupe/.test(m)));
+  assert.ok(mails(avant).some((m) => m.startsWith('To: philippe.perret@analyse-musicale.fr') && /a créé un cours collectif/.test(m)));
   assert.equal((await e2.post('groupes.php', { action: 'creer', type: 'A', debut: `${J} 11:00` })).erreur, 'occupe');
   let g = (await groupes(e1)).groupes.find((x) => x.id === gid);
   assert.equal(g.statut, 'opened');
@@ -1353,14 +1355,26 @@ test('cours en groupe : création, rejoindre, liste de réserve, paiements, œuv
   // Œuvres : deux au plus, compositeur sans doublon de casse
   assert.equal((await e1.post('groupes.php', { action: 'oeuvre_proposer', id: gid, compositeur: 'Schubert', oeuvre: 'Impromptu op. 90 n° 3' })).ok, true);
   assert.equal((await e1.post('groupes.php', { action: 'oeuvre_proposer', id: gid, compositeur: 'schubert', oeuvre: 'Moment musical n° 3', mouvement: '', reference: 'D 780' })).ok, true);
-  assert.equal((await e1.post('groupes.php', { action: 'oeuvre_proposer', id: gid, compositeur: 'Bach', oeuvre: 'Prélude' })).erreur, 'oeuvres_max');
+  assert.equal((await e1.post('groupes.php', { action: 'oeuvre_proposer', id: gid, compositeur: 'Bach', oeuvre: 'Prélude' })).ok, true);   // 3 œuvres (issue #69)
+  assert.equal((await e1.post('groupes.php', { action: 'oeuvre_proposer', id: gid, compositeur: 'Bach', oeuvre: 'Fugue' })).erreur, 'oeuvres_max');
   assert.equal((await e2.post('groupes.php', { action: 'oeuvre_proposer', id: gid, compositeur: 'Bach', oeuvre: 'Prélude' })).erreur, 'cours');
   const cat = (await groupes(e1)).catalogue;
   assert.equal(cat.filter((c) => c.nom.toLowerCase() === 'schubert').length, 1);
-  assert.equal(cat.find((c) => c.nom === 'Schubert').oeuvres.length, 2);
+  assert.equal(cat.find((c) => c.nom === 'Schubert').oeuvres.length, 2);   // (Bach à part)
 
   // Le 4e élève forme le groupe : invitation à payer
   for (const c of [e2, e3]) assert.equal((await c.post('groupes.php', { action: 'rejoindre', id: gid })).state, 1);
+  // Pousser une œuvre (issue #63) : une fois par élève, jamais la sienne, hors limite des 2 œuvres
+  let props = (await groupes(e2)).groupes.find((x) => x.id === gid).propositions;
+  assert.equal(props.length, 3);
+  assert.equal((await e2.post('groupes.php', { action: 'oeuvre_pousser', id: gid, proposition: props[0].id })).ok, true);
+  assert.equal((await e2.post('groupes.php', { action: 'oeuvre_pousser', id: gid, proposition: props[0].id })).erreur, 'deja_pousse');
+  assert.equal((await e1.post('groupes.php', { action: 'oeuvre_pousser', id: gid, proposition: props[0].id })).erreur, 'propre');
+  assert.equal((await e4.post('groupes.php', { action: 'oeuvre_pousser', id: gid, proposition: props[0].id })).erreur, 'cours');
+  assert.equal((await e1.post('groupes.php', { action: 'oeuvre_pousser', id: gid, proposition: 999999 })).erreur, 'proposition');
+  props = (await groupes(e2)).groupes.find((x) => x.id === gid).propositions;
+  assert.deepEqual([props[0].soutiens, props[0].pousse, props[0].par, props[1].pousse], [1, true, 'G1', false]);
+  assert.equal((await groupes(e1)).groupes.find((x) => x.id === gid).propositions[0].par, 'Vous');
   assert.equal((await e3.post('groupes.php', { action: 'rejoindre', id: gid })).erreur, 'deja');
   avant = readFileSync(mailFile, 'utf-8').length;
   assert.equal((await e4.post('groupes.php', { action: 'rejoindre', id: gid })).state, 1);
@@ -1439,7 +1453,7 @@ test('simulation locale : adresse du site (CAMI_SITE) dans les liens, SMS envoy�
   assert.match(mail, /Essai/);
 });
 
-test('cours en groupe : invitation envoyée aux adresses données (jamais mémorisées)', { skip }, async () => {
+test('cours collectif : invitation envoyée aux adresses données (jamais mémorisées)', { skip }, async () => {
   const admin = await adminConnecte();
   assert.equal((await admin.post('cours.php', { action: 'dispos_enregistrer', semaine: '', creneaux: [1, 2, 3, 4, 5, 6, 7].map((jour) => ({ jour, debut: '09:00', fin: '18:00' })) })).ok, true);
   const c = client();
@@ -1462,7 +1476,7 @@ test('cours en groupe : invitation envoyée aux adresses données (jamais mémor
   assert.equal((await (await admin.get('/api/personnes.php')).json()).personnes.some((p) => p.email === 'ami1@example.com'), false);
 });
 
-test('cours en groupe : un code pour payer plusieurs cours d’un seul virement (lot)', { skip }, async () => {
+test('cours collectif : un code pour payer plusieurs cours d’un seul virement (lot)', { skip }, async () => {
   const admin = await adminConnecte();
   assert.equal((await admin.post('cours.php', { action: 'dispos_enregistrer', semaine: '', creneaux: [1, 2, 3, 4, 5, 6, 7].map((jour) => ({ jour, debut: '09:00', fin: '18:00' })) })).ok, true);
   const c = client();
@@ -1482,7 +1496,7 @@ test('cours en groupe : un code pour payer plusieurs cours d’un seul virement 
   assert.ok(apres.every((g) => g.moi.paye));
 });
 
-test('cours en groupe : niveau de l’élève obligatoire pour rejoindre ou créer, niveau du cours', { skip }, async () => {
+test('cours collectif : niveau de l’élève obligatoire pour créer (jamais pour rejoindre, issue #68), niveau du cours', { skip }, async () => {
   const admin = await adminConnecte();
   const groupes = async (c) => (await c.get('/api/groupes.php')).json();
   const d = new Date(); d.setDate(d.getDate() + 45);
@@ -1505,6 +1519,11 @@ test('cours en groupe : niveau de l’élève obligatoire pour rejoindre ou cré
   const apres = await groupes(sans);
   assert.equal(apres.niveau, 'debutant');
   assert.equal(apres.groupes.find((g) => g.id === r.id).niveau, 'avance');
+  // Rejoindre : aucun niveau demandé (issue #68)
+  const autre = client();
+  await inscrireEtConfirmer(autre, 'niveau-absent-2@example.com');
+  assert.equal((await groupes(autre)).niveau, '');
+  assert.equal((await autre.post('groupes.php', { action: 'rejoindre', id: r.id })).state, 1);
 });
 
 test('évaluation du niveau : résultats enregistrés sur le compte du visiteur identifié, le plus récent gardé', { skip }, async () => {
@@ -1524,4 +1543,19 @@ test('évaluation du niveau : résultats enregistrés sur le compte du visiteur 
   } });
   assert.equal(r2.evaluation.lecture.niveau, 'intermediaire');
   assert.deepEqual(r2.evaluation.theorie, { niveau: 'padawan', le: '2027-01-01T11:00:00.000Z', points: 4, sur: 20 });
+  // Les deux tests passés : niveau du compte = moyenne arrondie vers le haut (issue #67) ; intermédiaire + padawan → débutant
+  assert.equal(r2.niveau, 'debutant');
+  const r3 = await c.post('evaluation.php', { resultats: { theorie: { niveau: 'avance', le: '2027-01-02T11:00:00.000Z' } } });
+  assert.equal(r3.niveau, 'avance');   // intermédiaire + avancé → 2,5 → avancé
+  assert.equal((await (await c.get('/api/groupes.php')).json()).niveau, 'avance');
+  const c2 = client();
+  await inscrireEtConfirmer(c2, 'evalue2@example.com');
+  const un = await c2.post('evaluation.php', { resultats: { lecture: { niveau: 'padawan', le: '2027-01-01T10:00:00.000Z' } } });
+  assert.equal(un.niveau, '');   // un seul test : niveau inchangé
+  const deux = await c2.post('evaluation.php', { resultats: { theorie: { niveau: 'padawan', le: '2027-01-01T10:05:00.000Z' } } });
+  assert.equal(deux.niveau, 'debutant');   // padawan + padawan → débutant (premier niveau des cours)
+  const mixte = await c2.post('evaluation.php', { resultats: { theorie: { niveau: 'debutant', le: '2027-01-01T10:10:00.000Z' } } });
+  assert.equal(mixte.niveau, 'debutant');   // padawan + débutant → 0,5 → débutant
+  const inter = await c2.post('evaluation.php', { resultats: { lecture: { niveau: 'avance', le: '2027-01-01T10:15:00.000Z' } } });
+  assert.equal(inter.niveau, 'intermediaire');   // avancé + débutant → 2 → intermédiaire
 });

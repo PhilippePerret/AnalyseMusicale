@@ -1,4 +1,4 @@
-// Paiements des cours en groupe (page /cours/admin/, administrateur) : inscriptions pas encore payées, validation à la main.
+// Paiements des cours collectifs (page /cours/admin/, administrateur) : inscriptions pas encore payées, validation à la main.
 // Données et action : /api/groupes.php (paiements_valider).
 const $p = (id) => document.getElementById(id);
 const escP = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

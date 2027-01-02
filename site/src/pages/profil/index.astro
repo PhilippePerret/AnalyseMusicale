@@ -6,11 +6,12 @@ import Base from '../../layouts/Base.astro';
   <div class="row profil-page">
     <p id="chargement" class="vide">Chargement…</p>
     <form class="contact-form profil" id="formProfil" autocomplete="off" hidden>
+      <p class="voir-cours" id="voirCours" hidden><a href="/cours/groupes/">→ Voir vos cours</a></p>
       <section>
         <h3>IDENTITÉ</h3>
-        <label class="en-regard">Pseudo <input type="text" name="pseudo" maxlength="60"></label>
-        <label class="en-regard">Prénom <input type="text" name="prenom" maxlength="60"></label>
-        <label class="en-regard">Nom <input type="text" name="nom" maxlength="60"></label>
+        <label class="en-regard">Votre pseudo <input type="text" name="pseudo" maxlength="60"></label>
+        <label class="en-regard">Votre prénom <input type="text" name="prenom" maxlength="60"></label>
+        <label class="en-regard">Votre nom <input type="text" name="nom" maxlength="60"></label>
         <label class="en-regard">Messages pour… <select name="genre">
           <option value="F">une femme</option>
           <option value="H">un homme</option>
@@ -19,26 +20,38 @@ import Base from '../../layouts/Base.astro';
       </section>
       <section>
         <h3>CONNEXION</h3>
-        <label class="en-regard">Adresse e-mail <input type="email" name="email" maxlength="200"></label>
+        <label class="en-regard">Votre adresse e-mail <input type="email" name="email" maxlength="200"></label>
         <p class="attente" id="emailAttente" hidden></p>
-        <div class="en-regard ligne-mdp"><span>Mot de passe</span><span class="ligne"><input type="password" value="xxxxxxxx" disabled> <a href="#" id="changerMdp">Changez votre mot de passe…</a></span></div>
+        <div class="en-regard ligne-mdp"><span>Votre mot de passe</span><span class="ligne"><span class="mdp-masque" aria-label="Mot de passe masqué">••••••••</span> <a href="#" id="changerMdp">Changez votre mot de passe…</a></span></div>
         <div id="blocMdp" hidden>
-          <label class="en-regard">Mot de passe actuel <input type="password" name="actuel" autocomplete="current-password"></label>
-          <label class="en-regard">Nouveau mot de passe <input type="password" name="nouveau" autocomplete="new-password"></label>
+          <label class="en-regard">Votre mot de passe actuel <input type="password" name="actuel" autocomplete="current-password"></label>
+          <label class="en-regard">Votre nouveau mot de passe <input type="password" name="nouveau" autocomplete="new-password"></label>
         </div>
       </section>
       <section>
         <h3>NIVEAU D’ANALYSE</h3>
-        <div class="en-regard"><span>Votre niveau</span><span class="ligne"><select name="niveau" id="niveau"></select> <a href="/evaluation/?retour=%2Fprofil%2F">Estimez à nouveau votre niveau d’analyste</a></span></div>
+        <div class="en-regard"><span>Votre niveau d’analyste</span><span class="ligne"><select name="niveau" id="niveau"></select> <a href="/evaluation/?retour=%2Fprofil%2F" id="lienEvaluation">Estimez votre niveau</a></span></div>
+      </section>
+      <section>
+        <h3>JEUDIS DE L’ANALYSE</h3>
+        <div class="cases">
+          <label><input type="checkbox" name="avertir"> <span>Vous avertir des prochains <a href="/jeudis-analyse/">jeudis de l’analyse</a></span></label>
+          <label><input type="checkbox" name="auditeur"> <span id="auditeur">Vous comptez venir en auditeur libre</span></label>
+        </div>
+        <div class="en-regard alertes-jeudis"><span>Recevoir les alertes :</span>
+          <span class="pile">
+            <label><input type="checkbox" name="alerte" value="3j"> En début de semaine</label>
+            <label><input type="checkbox" name="alerte" value="1j"> Un jour avant</label>
+            <label><input type="checkbox" name="alerte" value="1h"> Une heure avant</label>
+          </span>
+        </div>
       </section>
       <section>
         <h3>ALERTES</h3>
         <div class="cases">
-          <label><input type="checkbox" name="avertir"> <span>M’avertir des prochains jeudis de l’analyse</span></label>
-          <label><input type="checkbox" name="auditeur"> <span id="auditeur">Je compte venir en auditeur libre</span></label>
           <label><input type="checkbox" name="sms"> <span>Recevoir aussi les alertes par SMS</span></label>
         </div>
-        <label class="en-regard">Téléphone <input type="tel" name="phone" maxlength="30" class="telephone"></label>
+        <label class="en-regard ligne-telephone"><span>Votre téléphone</span> <input type="tel" name="phone" maxlength="30" class="telephone"></label>
       </section>
       <p class="message" hidden></p>
       <div class="boutons"><button class="bouton">Enregistrer</button></div>
@@ -53,18 +66,34 @@ import Base from '../../layouts/Base.astro';
   .profil-page h3 { margin: 0 0 0.5em; font-size: 0.75em; letter-spacing: 0.12em; color: var(--principal); }
   .profil-page section { display: grid; gap: var(--ecart-champs); }
   .profil-page section + section { border-top: 1px solid #e3e3e3; padding-top: 1em; }
-  .profil-page div.en-regard { display: grid; grid-template-columns: 10.5em 1fr; align-items: center; gap: 0.8em; font-size: 0.9em; white-space: nowrap; }
+  /* Libellés élargis : « Votre niveau d’analyste » sur une ligne (issue #59) */
+  @media (min-width: 601px) { .profil-page form.profil label.en-regard { grid-template-columns: 14em 1fr; } }
+  .profil-page div.en-regard { display: grid; grid-template-columns: 14em 1fr; align-items: center; gap: 0.8em; font-size: 0.9em; white-space: nowrap; }
   .profil-page #blocMdp { display: grid; gap: var(--ecart-champs); }
   .profil-page #blocMdp[hidden] { display: none; }
   .profil-page .ligne { display: inline-flex; align-items: center; gap: 0.8em; }
   .profil-page .ligne a { color: var(--vert-lien); white-space: nowrap; }
   .profil-page .ligne input { width: 8em; }
+  /* Mot de passe : simple texte masqué, aucun champ (le navigateur n’y voit plus une connexion à remplir, issue #65) */
+  .profil-page .mdp-masque { width: 8em; letter-spacing: 0.1em; color: #888; }
   .profil-page .cases { display: grid; gap: var(--ecart-cases); font-size: 0.9em; margin-bottom: 0.3em; }
   .profil-page .cases label { display: flex; align-items: center; gap: 0.5em; }
-  .profil-page .cases input[type=checkbox] { width: 1.1em; height: 1.1em; margin: 0; }
-  .profil-page .attente { margin: 0 0 0 11.3em; font-size: 0.8em; color: #2f6b2f; }
+  .profil-page .cases input[type=checkbox], .profil-page .alertes-jeudis input[type=checkbox] { width: 1.1em; height: 1.1em; margin: 0; }
+  .profil-page .cases a { color: var(--vert-lien); }
+  /* Alertes des jeudis voulues (issue #62) */
+  /* Alertes : cases les unes sous les autres, alignées sur les champs des autres rubriques (issue #64) */
+  .profil-page div.en-regard.alertes-jeudis { align-items: start; }
+  .profil-page .alertes-jeudis .pile { display: grid; gap: var(--ecart-cases); }
+  .profil-page .alertes-jeudis label { display: flex; align-items: center; gap: 0.5em; }
+  .profil-page .attente { margin: 0 0 0 14.8em; font-size: 0.8em; color: #2f6b2f; }
   .profil-page .attente[hidden], .profil-page .message[hidden] { display: none; }
   .profil-page .message { margin: 0; font-size: 0.9em; color: var(--rouge-exergue); text-align: right; }
   .profil-page input.telephone { width: 10em; }
+  /* Téléphone : libellé poussé à droite, contre le champ (issue #60) */
+  @media (min-width: 601px) { .profil-page label.ligne-telephone > span { text-align: right; } }
+  /* Lien vers les cours de l’user (issue #60) */
+  .profil-page .voir-cours { margin: 0; text-align: right; font-size: 0.9em; }
+  .profil-page .voir-cours[hidden] { display: none; }
+  .profil-page .voir-cours a { color: var(--vert-lien); }
   .profil-page .boutons { display: flex; justify-content: flex-end; }
 </style>

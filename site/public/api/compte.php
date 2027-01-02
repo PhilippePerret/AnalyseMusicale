@@ -44,7 +44,7 @@ if ($action === 'inscription') {
   $genre = $e['genre'];
   $prefs = (!empty($e['avertir']) ? PREF_AVERTIR : 0) | (!empty($e['auditeur']) ? PREF_AUDITEUR : 0);
   $pseudo = texte($e['pseudo'] ?? '', 60);
-  $niveau = in_array($e['niveau'] ?? '', ['debutant', 'intermediaire', 'avance'], true) ? $e['niveau'] : '';   // cours en groupe
+  $niveau = in_array($e['niveau'] ?? '', ['debutant', 'intermediaire', 'avance'], true) ? $e['niveau'] : '';   // cours collectif
   $jeton = bin2hex(random_bytes(16));
   $champs = [$pseudo, password_hash($mdp, PASSWORD_DEFAULT), $genre, $prefs, $jeton, $jour, date('Y-m-d H:i:s')];
 

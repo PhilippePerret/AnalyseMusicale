@@ -1,4 +1,4 @@
-/* Cours en groupe (/cours/groupes/) — couleurs : 1) on peut rejoindre (vert fort) ; 2) liste de réserve ; 3) le reste, discret */
+/* Cours collectif (/cours/groupes/) — couleurs : 1) on peut rejoindre (vert fort) ; 2) liste de réserve ; 3) le reste, discret */
 .groupes-page { --g-fort: #3f8f4f; --g-moyen: #b9dcc0; --g-texte: #2a6a37; --discret: #f0f2f4; --discret-texte: #8a96a0; }
 /* Tarifs et niveaux : boutons poussoirs exclusifs (comme Liste | Semaine | Mois) */
 .groupes-page .onglets-types { display: flex; align-items: center; gap: 1em; margin-bottom: 2.4em; }   /* bande Effectif / Niveau détachée du reste */
@@ -96,7 +96,7 @@
 .groupes-page dialog.pousser .boutons { display: flex; justify-content: space-between; }
 .groupes-page dialog.pousser .boutons [hidden] { display: none; }
 /* Fenêtre « Inviter… » */
-.groupes-page dialog.invitation { width: 30em; }
+.groupes-page dialog.invitation { width: 18em; }
 .groupes-page dialog.invitation label.adresses { display: grid; gap: 0.3em; font-size: 0.9em; }
 .groupes-page dialog.invitation textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 0.2em 0.4em; border: 1px solid #aaa; border-radius: 3px; resize: vertical; }
 .groupes-page .combo { position: relative; }

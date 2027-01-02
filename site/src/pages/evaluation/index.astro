@@ -1,5 +1,5 @@
 ---
-// Évaluation du niveau d'analyse : partie à part, réutilisable (cours en groupe et autres usages).
+// Évaluation du niveau d'analyse : partie à part, réutilisable (cours collectif et autres usages).
 // Lien : /evaluation/?retour=/chemin/ (page où revenir une fois l'évaluation passée).
 // Deux cadres (comme l'accueil) : A. lecture (/evaluation/lecture/), B. connaissances théoriques (/evaluation/theorie/).
 // Test fini → retour ici, résultat affiché dans le cadre (src/scripts/evaluation.js).
@@ -11,6 +11,7 @@ const T = await textes('evaluation/evaluation');
 ---
 <Base title={T.attr('titre')} heading={T.attr('titre')} description={T.attr('description')}>
   <div class="row adoc evaluation-page">
+    <p class="retour-origine" hidden><a href="/">&lt; Retour</a></p>
     <div class="ulist blocs">
       <ul>
         <li><a href="/evaluation/lecture/" data-test="lecture"><span set:html={await T.ligne('lecture')}></span><span class="resultat" hidden><span set:html={await T.ligne('resultat')}></span> <span class="niveau"></span></span></a></li>
@@ -28,6 +29,9 @@ const T = await textes('evaluation/evaluation');
   .evaluation-page .annuler a.bouton:hover { border-color: var(--survol); color: var(--survol); }
   .evaluation-page { padding-bottom: 4em; }
   .evaluation-page .annuler[hidden] { display: none; }
+  /* « < Retour » : page d’origine (?retour=…, ex. cours collectifs), dès l’arrivée (issue #66) */
+  .evaluation-page .retour-origine { margin: 0 0 1em; font-size: 0.9em; }
+  .evaluation-page .retour-origine[hidden] { display: none; }
   /* Niveau obtenu (A5) : bande au bas du cadre, couleur du niveau */
   .evaluation-page .blocs a { position: relative; }
   .evaluation-page .blocs a.avec-resultat { padding-bottom: 3.2em; }

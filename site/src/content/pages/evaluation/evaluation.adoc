@@ -52,6 +52,26 @@ Revenir à l’évaluation
 [#recommencer-aussitot]
 Recommencer tout de suite
 
+// --- Fin d'un test : premier bouton (issue #67) — l'autre test s'il reste à passer, sinon retour à la page d'origine ---
+
+[#evaluer-lecture]
+Évaluez votre vitesse de lecture
+
+[#evaluer-theorie]
+Évaluez vos connaissances théoriques
+
+[#revenir-cours-collectif]
+Revenir au cours collectif
+
+[#revenir-cours-collectifs]
+Revenir aux cours collectifs
+
+[#revenir-profil]
+Revenir à votre profil
+
+[#revenir-origine]
+Revenir à la page précédente
+
 // --- Quiz des connaissances théoriques (/evaluation/theorie/) ---
 
 [#theorie-titre]

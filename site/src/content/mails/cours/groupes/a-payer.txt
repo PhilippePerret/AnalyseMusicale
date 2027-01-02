@@ -1,6 +1,6 @@
-// Cours en groupe — le groupe a atteint son nombre d'élèves : l'élève (régulier, pas encore payé) est invité à payer
+// Cours collectif — le groupe a atteint son nombre d'élèves : l'élève (régulier, pas encore payé) est invité à payer
 // Variables : {pseudo}, {quand}, {tarif} (ex. 15 €), {code} (code à indiquer dans le virement)
-Objet : 🎼 CAMI • Cours en groupe du {quand} : à payer
+Objet : 🎼 CAMI • Cours collectif du {quand} : à payer
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
 Le groupe du cours du {quand} est formé. Pour que le cours ait effectivement lieu, vous devez maintenant procéder à son paiement ({tarif}), par virement.

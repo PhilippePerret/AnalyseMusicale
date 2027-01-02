@@ -21,7 +21,7 @@ const TACHES = [
   'avis d’annonce Facebook' => 'aviser_annonce_fb',
   'avis de fin de répétition Facebook' => 'aviser_fin_annonce_fb',
   'rappels des factures des cours' => 'rappeler_factures_cours',
-  'échéances des cours en groupe' => 'traiter_echeances_groupes',
+  'échéances des cours collectifs' => 'traiter_echeances_groupes',
 ];
 
 foreach (TACHES as $nom => $tache) {

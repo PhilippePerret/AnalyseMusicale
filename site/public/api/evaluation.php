@@ -24,4 +24,12 @@ foreach (['lecture', 'theorie'] as $test) {
 }
 
 db()->prepare('UPDATE users SET evaluation = ? WHERE id = ?')->execute([json_encode($garde, JSON_UNESCAPED_UNICODE), $user['id']]);
-repondre(['ok' => true, 'evaluation' => $garde]);
+// Les deux tests passés : niveau du compte = moyenne des deux, arrondie vers le haut (padawan 0 … avancé 3) ;
+// padawan → débutant (niveaux des cours) (issue #67)
+$niveau = (string) $user['niveau'];
+if (isset($garde['lecture']['niveau'], $garde['theorie']['niveau'])) {
+  $rang = (int) ceil((array_search($garde['lecture']['niveau'], $NIVEAUX, true) + array_search($garde['theorie']['niveau'], $NIVEAUX, true)) / 2);
+  $niveau = $NIVEAUX[max(1, $rang)];
+  db()->prepare('UPDATE users SET niveau = ? WHERE id = ?')->execute([$niveau, $user['id']]);
+}
+repondre(['ok' => true, 'evaluation' => $garde, 'niveau' => $niveau]);

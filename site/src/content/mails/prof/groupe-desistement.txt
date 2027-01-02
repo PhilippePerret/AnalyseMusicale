@@ -1,4 +1,4 @@
-// Cours en groupe — avis à Philippe : un élève annule sa participation à un cours en groupe
+// Cours collectif — avis à Philippe : un élève annule sa participation à un cours collectif
 // Variables : {nom} (élève), {quand}, {groupe}, {suite} (crédit, remboursement ou rien)
 Objet : 🎼 CAMI • {nom} quitte le groupe {groupe}
 {nom} annule sa participation au cours du groupe {groupe} ({quand}).{if suite} Paiement : {suite}.{/if suite}

@@ -23,3 +23,6 @@ document.querySelectorAll('.evaluation-page a[data-test]').forEach((a) => {
 const arreter = document.querySelector('.evaluation-page .annuler');
 if (retour && /^\/(?!\/)/.test(retour) && arreter.querySelector) arreter.querySelector('a').href = retour;
 arreter.hidden = !document.querySelector('.evaluation-page a.avec-resultat');
+// « < Retour » vers la page d'origine, dès l'arrivée (issue #66)
+const lienRetour = document.querySelector('.evaluation-page .retour-origine');
+if (retour && /^\/(?!\/)/.test(retour)) { lienRetour.querySelector('a').href = retour; lienRetour.hidden = false; }

@@ -1,5 +1,5 @@
 ---
-// Cours en groupe (Manuel/adocs/cours.adoc) : liste et calendrier des cours d'un type (onglets par tarif),
+// Cours collectif (Manuel/adocs/cours.adoc) : liste et calendrier des cours d'un type (onglets par tarif),
 // rejoindre un cours, créer un cours sur une heure libre, proposer des œuvres, cours à payer.
 // Données et actions : /api/groupes.php, par src/scripts/groupes.js.
 import Base from '../../../layouts/Base.astro';
@@ -7,7 +7,7 @@ import '../../../styles/cours.css';
 import '../../../styles/groupes.css';
 import FenetreCompte from '../../../components/FenetreCompte.astro';
 ---
-<Base title="Cours en groupe" heading="Cours en groupe" objetContact="cours">
+<Base title="Cours collectifs" heading="Cours collectifs" objetContact="cours">
   <div class="row cours-page groupes-page">
     <p class="comment-ca-marche"><a href="/cours/groupes-fonctionnement/">→ Comment ça marche ?</a></p>
     <div id="chargement" class="vide">Chargement…</div>
@@ -44,6 +44,15 @@ import FenetreCompte from '../../../components/FenetreCompte.astro';
         <div class="boutons"><button type="button" class="bouton annuler" data-oeuvre="annuler">Annuler</button><button class="bouton">Proposer</button></div>
       </form>
     </dialog>
+    <dialog class="groupe pousser" id="fenetrePousser">
+      <form method="dialog">
+        <h3>ŒUVRES PROPOSÉES POUR CE COURS</h3>
+        <div class="sous" id="pousserCours"></div>
+        <table class="pousser"><thead><tr><th>Œuvre</th><th>Proposée par</th><th class="nb">Soutiens</th><th></th></tr></thead><tbody id="pousserListe"></tbody></table>
+        <p class="message" hidden></p>
+        <div class="boutons"><button type="button" class="bouton" data-pousser="ajouter">Ajouter…</button><button type="button" class="bouton" data-pousser="fermer">Finir</button></div>
+      </form>
+    </dialog>
     <dialog class="groupe paiement" id="fenetrePaiement">
       <form method="dialog">
         <h3>VOS COURS À PAYER</h3>
@@ -55,9 +64,9 @@ import FenetreCompte from '../../../components/FenetreCompte.astro';
 
     <dialog class="groupe invitation" id="fenetreInvitation">
       <form method="dialog" autocomplete="off">
-        <h3>INVITER À REJOINDRE LES COURS EN GROUPE</h3>
+        <h3>INVITEZ DES PARTICIPANTS</h3>
         <label class="adresses">Adresses mail (une par ligne)
-          <textarea name="adresses" rows="5" required></textarea></label>
+          <textarea name="adresses" rows="12" required></textarea></label>
         <p class="message" hidden></p>
         <div class="boutons"><button type="button" class="bouton annuler" data-invitation="renoncer">Renoncer</button><button class="bouton">Inviter</button></div>
       </form>

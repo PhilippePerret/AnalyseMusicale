@@ -1,9 +1,9 @@
-// Cours en groupe — 5 jours avant le cours : élève régulier qui n'a pas encore payé
+// Cours collectif — 5 jours avant le cours : élève régulier qui n'a pas encore payé
 // Variables : {pseudo}, {quand}, {tarif}, {code}
-Objet : 🎼 CAMI • Cours en groupe du {quand} : paiement attendu
+Objet : 🎼 CAMI • Cours collectif du {quand} : paiement attendu
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
-Sauf erreur de notre part, vous n’avez pas encore payé le cours en groupe du {quand}. 
+Sauf erreur de notre part, vous n’avez pas encore payé le cours collectif du {quand}. 
 
 Sans paiement rapide de votre part, **votre place risque d’être occupée par un élève en liste d’attente**.
 

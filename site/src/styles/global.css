@@ -4,7 +4,7 @@
   --principal: #3e4a54;   /* ardoise : titres, liens, bordures */
   --survol: #3d6a96;      /* bleu : survol */
   --courant: #48a45c;     /* vert : séance du jour uniquement */
-  /* Couleurs des niveaux (A1 ; rouge B3) : cours en groupe, évaluation */
+  /* Couleurs des niveaux (A1 ; rouge B3) : cours collectif, évaluation */
   --niveau-padawan: #9b7bb8;   /* G4 : sous 6 points aux tests d'évaluation */
   --niveau-debutant: #e0a23a;
   --niveau-intermediaire: #d9731f;
@@ -72,6 +72,7 @@ a:hover { color: var(--vert-survol); }
 /* En-tête */
 header.site {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1em;
@@ -122,6 +123,11 @@ header.site nav.menu a.compte .mots span { white-space: nowrap; justify-self: en
 .liens-admin[hidden] { display: none; }
 header.site nav.menu a { font-size: 0.6em; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
 header.site nav.menu a.actif { color: var(--principal); }
+/* Site local, administrateur : liens de l'administration sous le logo, alignés à gauche (issue #61) */
+header.site nav.liens-locaux { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.3em 1.6em; }
+header.site nav.liens-locaux[hidden] { display: none; }
+header.site nav.liens-locaux a { font-size: 0.6em; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+header.site nav.liens-locaux a.actif { color: var(--principal); }
 
 /* Grand titre de page */
 h1.titre-page {
