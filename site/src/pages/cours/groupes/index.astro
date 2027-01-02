@@ -9,7 +9,7 @@ import FenetreCompte from '../../../components/FenetreCompte.astro';
 ---
 <Base title="Cours en groupe" heading="Cours en groupe" objetContact="cours">
   <div class="row cours-page groupes-page">
-    <p class="comment-ca-marche"><a href="#" class="a-payer-lien" id="lienAPayer" hidden>Vous avez des cours à payer</a><a href="/cours/groupes-fonctionnement/">→ Comment ça marche ?</a></p>
+    <p class="comment-ca-marche"><a href="/cours/groupes-fonctionnement/">→ Comment ça marche ?</a></p>
     <div id="chargement" class="vide">Chargement…</div>
     <div id="contenu" hidden>
       <div class="a-payer-bloc" id="panier" hidden></div>
@@ -26,6 +26,7 @@ import FenetreCompte from '../../../components/FenetreCompte.astro';
           <button type="button" class="nav aujourdhui" data-pas="0">Aujourd’hui</button>
         </span>
         <span class="mon-niveau" id="monNiveau" hidden></span>
+        <a href="#" class="a-payer-lien" id="lienAPayer" hidden>Vous avez des cours à payer</a>
       </div>
       <div id="liste"></div>
       <div class="cadre" id="cal" hidden></div>

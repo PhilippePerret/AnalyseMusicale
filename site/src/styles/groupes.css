@@ -122,10 +122,12 @@
 .groupes-page .onglets-types .onglet.actif[data-niveau=debutant] { background: var(--niveau-debutant); border-color: var(--niveau-debutant); }
 .groupes-page .onglets-types .onglet.actif[data-niveau=intermediaire] { background: var(--niveau-intermediaire); border-color: var(--niveau-intermediaire); }
 .groupes-page .onglets-types .onglet.actif[data-niveau=avance] { background: var(--niveau-avance); border-color: var(--niveau-avance); }
-/* Lien « → Comment ça marche ? » : sous le titre, à droite ; « Vous avez des cours à payer » (rouge) à gauche */
-.groupes-page .comment-ca-marche { display: flex; justify-content: flex-end; margin: 0 0 0.6em; }
-.groupes-page .comment-ca-marche .a-payer-lien { margin-right: auto; color: var(--rouge-exergue); font-weight: 600; }
-.groupes-page .comment-ca-marche .a-payer-lien[hidden] { display: none; }
+/* Lien « → Comment ça marche ? » : sous le titre, à droite */
+.groupes-page .comment-ca-marche { text-align: right; margin: 0 0 0.6em; }
+/* « Vous avez des cours à payer » (rouge) : en regard de « Aujourd'hui », tout à droite de la barre */
+.groupes-page .barre .a-payer-lien { margin-left: auto; color: var(--rouge-exergue); font-weight: 600; }
+.groupes-page .barre .mon-niveau:not([hidden]) + .a-payer-lien { margin-left: 1.2em; }
+.groupes-page .barre .a-payer-lien[hidden] { display: none; }
 /* Panneau « Vos cours à payer » (D3) */
 .groupes-page dialog.paiement { width: 34em; }
 .groupes-page table.paiement-cours { border-collapse: collapse; width: 100%; }
