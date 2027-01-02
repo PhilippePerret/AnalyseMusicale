@@ -535,29 +535,53 @@ function g(string $texte, string $genre): string {
   }, $texte);
 }
 
+// Version mise en page (HTML) d'un mail à partir de son texte, dans le gabarit commun (src/content/mails/gabarit.html) :
+// paragraphes, liens cliquables, lien seul sur sa ligne = bouton.
+function mail_html(string $corps): string {
+  $brut = (string) @file_get_contents(getenv('CAMI_MAILS') ? getenv('CAMI_MAILS') . '/gabarit.html' : __DIR__ . '/mails/gabarit.html.txt');
+  $gabarit = implode("\n", array_filter(explode("\n", str_replace("\r", '', $brut)), function ($l) { return strpos(ltrim($l), '//') !== 0; }));
+  $lien = function (string $url, string $style): string { return '<a href="' . $url . '" style="' . $style . '">' . $url . '</a>'; };
+  $paragraphes = [];
+  foreach (preg_split("/\n\s*\n/", trim(str_replace("\r", '', $corps))) as $p) {
+    $lignes = [];
+    foreach (explode("\n", htmlspecialchars($p, ENT_QUOTES, 'UTF-8')) as $l) {
+      $l = rtrim($l);
+      if (preg_match('~^\s*(https?://\S+)\s*$~u', $l, $m)) {   // lien seul : bouton
+        if ($lignes) { $paragraphes[] = '<p style="margin:0 0 10px;font-size:16px;line-height:1.5;">' . implode('<br>', $lignes) . '</p>'; $lignes = []; }
+        $texte = preg_replace('~^https?://(www\.)?~', '', $m[1]);
+        if (mb_strlen($texte) > 48 || strpos($texte, '?') !== false) $texte = 'Ouvrez le lien';   // lien à jeton, trop long
+        $paragraphes[] = '<p style="margin:0 0 22px;text-align:center;"><a href="' . $m[1] . '" style="display:inline-block;background:#3e4a54;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:6px;">' . $texte . '</a></p>';
+        continue;
+      }
+      $lignes[] = preg_replace_callback('~https?://[^\s<]+~u', function ($m) use ($lien) { return $lien($m[0], 'color:#3d6a96;'); }, $l);
+    }
+    if ($lignes) $paragraphes[] = '<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">' . implode('<br>', $lignes) . '</p>';
+  }
+  return str_replace(['{contenu}', '{site}'], [implode("\n", $paragraphes), SITE], $gabarit);
+}
+
 // $piece : pièce jointe facultative ['nom' => …, 'type' => …, 'contenu' => …]
-// +$html+ : version HTML du message (le texte +$corps+ reste la version
-// de secours des messageries sans HTML)
+// +$html+ : version HTML du message, sinon celle du gabarit commun (mail_html) ; le texte +$corps+ reste
+// la version de secours des messageries sans HTML. TOUJOURS les deux versions.
 function envoyer_mail(string $a, string $sujet, string $corps, ?array $piece = null, string $repondre_a = '', ?string $html = null): bool {
   $entetes = [
     'From: ' . mb_encode_mimeheader('CAMI — Classe d’Analyse Musicale', 'UTF-8') . ' <' . EXPEDITEUR . '>',
     'MIME-Version: 1.0',
   ];
   if ($repondre_a !== '') $entetes[] = 'Reply-To: ' . $repondre_a;
-  if ($piece === null && $html !== null) {
-    $frontiere = 'cami-' . bin2hex(random_bytes(12));
-    $entetes[] = 'Content-Type: multipart/alternative; boundary="' . $frontiere . '"';
-    $corps = "--$frontiere\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$corps\r\n"
-      . "--$frontiere\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
-      . chunk_split(base64_encode($html)) . "--$frontiere--\r\n";
-  } elseif ($piece === null) {
-    $entetes[] = 'Content-Type: text/plain; charset=UTF-8';
-    $entetes[] = 'Content-Transfer-Encoding: 8bit';
+  if ($html === null) $html = mail_html($corps);
+  $alt = 'cami-' . bin2hex(random_bytes(12));
+  $versions = "--$alt\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$corps\r\n"
+    . "--$alt\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+    . chunk_split(base64_encode($html)) . "--$alt--\r\n";
+  if ($piece === null) {
+    $entetes[] = 'Content-Type: multipart/alternative; boundary="' . $alt . '"';
+    $corps = $versions;
   } else {
     $frontiere = 'cami-' . bin2hex(random_bytes(12));
     $nom = str_replace(['"', "\r", "\n"], '', $piece['nom']);
     $entetes[] = 'Content-Type: multipart/mixed; boundary="' . $frontiere . '"';
-    $corps = "--$frontiere\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$corps\r\n"
+    $corps = "--$frontiere\r\nContent-Type: multipart/alternative; boundary=\"$alt\"\r\n\r\n$versions\r\n"
       . "--$frontiere\r\nContent-Type: {$piece['type']}; name=\"" . mb_encode_mimeheader($nom, 'UTF-8') . "\"\r\n"
       . "Content-Transfer-Encoding: base64\r\n"
       . "Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($nom) . "\r\n\r\n"

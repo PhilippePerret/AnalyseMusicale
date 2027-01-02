@@ -17,14 +17,11 @@
 // Quiz — temps pour répondre à chaque question (secondes) ; passé ce temps : question neutre (0 point), question suivante.
 :theorie-duree: 10
 
-[#estimez]
-Estimez…
-
 [#lecture]
-Votre vitesse de lecture
+Estimez votre vitesse de lecture
 
 [#theorie]
-Vos connaissances théoriques
+Estimez vos connaissances théoriques
 
 [#resultat]
 Votre niveau :

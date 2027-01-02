@@ -3,6 +3,8 @@
 // localStorage « cami-evaluation » : { lecture: { niveau }, theorie: { niveau } } ; niveau : debutant | intermediaire | avance.
 // Paramètre ?retour=/chemin/ transmis aux tests (retour à la page d'origine une fois l'évaluation passée).
 const NOMS = { padawan: 'padawan', debutant: 'débutant', intermediaire: 'intermédiaire', avance: 'avancé' };
+// Résultats lus après la vérification de leur propriétaire (Base.astro : jamais ceux d'un autre compte)
+await window.camiEvaluationPrete;
 let resultats = {};
 try { resultats = JSON.parse(localStorage.getItem('cami-evaluation') || '{}'); } catch {}
 const retour = new URLSearchParams(location.search).get('retour');
@@ -16,3 +18,5 @@ document.querySelectorAll('.evaluation-page a[data-test]').forEach((a) => {
   bloc.hidden = false;
   a.classList.add('avec-resultat');
 });
+// « Annuler l'évaluation » : seulement une fois un test passé
+document.querySelector('.evaluation-page .annuler').hidden = !document.querySelector('.evaluation-page a.avec-resultat');

@@ -15,26 +15,30 @@ test('évaluation : page générale et pages des deux tests construites, hors de
   assert.ok(!existsSync(join(DIST, 'cours', 'evaluation')));
 });
 
-test('évaluation : « Estimez… » au-dessus des deux cadres, liens vers les tests, zone du résultat', () => {
+test('évaluation : « Estimez… » dans chaque cadre, liens vers les tests, zone du résultat, « Annuler l’évaluation » caché', () => {
   const h = page('evaluation').replace(/ data-astro-cid-\w+/g, '');
-  assert.match(h, /class="estimez"[^>]*>Estimez…</);
-  assert.match(h, /<a href="\/evaluation\/lecture\/" data-test="lecture"><span>Votre vitesse de lecture<\/span><span class="resultat" hidden>/);
-  assert.match(h, /<a href="\/evaluation\/theorie\/" data-test="theorie"><span>Vos connaissances théoriques<\/span><span class="resultat" hidden>/);
-  assert.ok(h.indexOf('class="estimez"') < h.indexOf('data-test="lecture"'));
+  assert.ok(!h.includes('class="estimez"'));
+  assert.match(h, /<a href="\/evaluation\/lecture\/" data-test="lecture"><span>Estimez votre vitesse de lecture<\/span><span class="resultat" hidden>/);
+  assert.match(h, /<a href="\/evaluation\/theorie\/" data-test="theorie"><span>Estimez vos connaissances théoriques<\/span><span class="resultat" hidden>/);
+  assert.match(h, /<p class="annuler" hidden>/);
 });
 
-test('évaluation : résultat de chaque test affiché dans son cadre, retour transmis aux tests', () => {
+test('évaluation : résultat de chaque test affiché dans son cadre, retour transmis aux tests', async () => {
   const src = readFileSync(join(RACINE, 'src', 'scripts', 'evaluation.js'), 'utf-8');
   const liens = ['lecture', 'theorie'].map((t) => {
     const bloc = { hidden: true, dataset: {}, niveau: { textContent: '' }, querySelector: () => bloc.niveau };
     return { dataset: { test: t }, href: `/evaluation/${t}/`, bloc, querySelector: () => bloc, classList: { add: (c) => { bloc.classe = c; } } };
   });
   const stockage = { 'cami-evaluation': JSON.stringify({ theorie: { niveau: 'intermediaire' } }) };
-  new Function('localStorage', 'location', 'document', src)(
+  const annuler = { hidden: true };
+  const AsyncFunction = (async () => {}).constructor;
+  await new AsyncFunction('localStorage', 'location', 'document', 'window', src)(
     { getItem: (k) => stockage[k] ?? null },
     { search: '?retour=%2Fcours%2Fgroupes%2F' },
-    { querySelectorAll: () => liens },
+    { querySelectorAll: () => liens, querySelector: (sel) => sel.includes('avec-resultat') ? (liens.some((l) => l.bloc.classe) ? {} : null) : annuler },
+    { camiEvaluationPrete: Promise.resolve() },
   );
+  assert.equal(annuler.hidden, false);   // un test passé : « Annuler l'évaluation » affiché
   assert.equal(liens[0].bloc.hidden, true);
   assert.equal(liens[1].bloc.hidden, false);
   assert.equal(liens[1].bloc.niveau.textContent, 'intermédiaire');
@@ -151,7 +155,7 @@ test('quiz : titre cohérent avec le test de lecture, consigne, réponses à cli
 
 test('évaluation : bouton « Annuler l’évaluation » (accueil du site) sur chaque page ; pastille des erreurs, erreur affichée 4 secondes', () => {
   for (const p of ['evaluation', 'evaluation/lecture', 'evaluation/theorie']) {
-    assert.match(page(p).replace(/ data-astro-cid-\w+/g, ''), /<p class="annuler"><a class="bouton" href="\/">Annuler l’évaluation<\/a><\/p>/, p);
+    assert.match(page(p).replace(/ data-astro-cid-\w+/g, ''), /<p class="annuler"( hidden)?><a class="bouton" href="\/">Annuler l’évaluation<\/a><\/p>/, p);
   }
   assert.match(page('evaluation/lecture'), /id="nbErreurs" hidden/);
   const src = readFileSync(join(RACINE, 'src', 'scripts', 'lecture.js'), 'utf-8');

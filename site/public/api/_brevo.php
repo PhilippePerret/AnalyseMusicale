@@ -59,13 +59,14 @@ function brevo_supprimer(string $email): bool {
   return ($code >= 200 && $code < 300) || $code === 404;
 }
 
-// Mail transactionnel par Brevo (texte brut) ; sans clé ou en cas d'échec : envoi direct par le serveur.
+// Mail transactionnel par Brevo (texte + version mise en page) ; sans clé ou en cas d'échec : envoi direct par le serveur.
 function brevo_mail(string $a, string $sujet, string $corps, string $repondre_a = ''): bool {
   $donnees = [
     'sender' => ['name' => 'CAMI — Classe d’Analyse Musicale', 'email' => EXPEDITEUR],
     'to' => [['email' => $a]],
     'subject' => $sujet,
     'textContent' => $corps,
+    'htmlContent' => mail_html($corps),
   ];
   if ($repondre_a !== '') $donnees['replyTo'] = ['email' => $repondre_a];
   $code = brevo_appel('POST', '/smtp/email', $donnees);

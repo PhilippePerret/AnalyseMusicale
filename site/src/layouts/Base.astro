@@ -170,7 +170,18 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
         }
       });
     }
-    fetch('/api/moi.php', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+    // Résultats de l'évaluation (localStorage) : ceux du compte identifié ou du visiteur anonyme, jamais ceux d'un autre compte
+    // (« cami-evaluation-compte » : compte auquel ils appartiennent). window.camiEvaluationPrete : vérification faite.
+    window.camiEvaluationPrete = fetch('/api/moi.php', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+      try {
+        var proprio = localStorage.getItem('cami-evaluation-compte');
+        var compte = d && d.user ? String(d.compte) : '';
+        if (proprio && proprio !== compte) ['cami-evaluation', 'cami-evaluation-envoye', 'cami-evaluation-compte'].forEach(function (k) { localStorage.removeItem(k); });
+        if (compte && localStorage.getItem('cami-evaluation')) localStorage.setItem('cami-evaluation-compte', compte);
+      } catch (e) {}
+      return d;
+    }).catch(function () { return null; });
+    window.camiEvaluationPrete.then(function (d) {
       if (!d || !d.user) return montrerBoutonCompte();
       // Visiteur identifié : bouton de déconnexion (en haut à droite, toutes les pages)
       var bouton = document.getElementById('boutonDeconnexion');

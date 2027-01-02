@@ -237,12 +237,34 @@ test('téléchargement : fichier absent ou inconnu refusé, commande de débloca
   assert.match(mails, /Content-Type: multipart\/alternative/);
   const b64 = [...mails.matchAll(/Content-Type: text\/html; charset=UTF-8\r?\nContent-Transfer-Encoding: base64\r?\n\r?\n([A-Za-z0-9+\/=\r\n]+)/g)].map((m) => m[1]);
   assert.ok(b64.length, 'partie HTML');
-  const html = Buffer.from(b64[0].replace(/\s/g, ''), 'base64').toString('utf-8');
+  // Tous les mails ont une version HTML : celle du mail de téléchargement
+  const html = b64.map((b) => Buffer.from(b.replace(/\s/g, ''), 'base64').toString('utf-8')).findLast((h) => h.includes('Télécharger la Table d’analyse'));
   assert.ok(html.includes('Vous avez demandé à télécharger l’application <b>Table d’analyse</b>, voici le lien de téléchargement. Merci de votre intérêt.'));
   assert.match(html, /<a href="https:\/\/www\.analyse-musicale\.fr\/api\/telecharger\.php\?jeton=[0-9a-f]{32}"[^>]*>Télécharger la Table d’analyse<\/a>/);
   assert.ok(html.includes('xattr -dr com.apple.quarantine &quot;/Applications/Table Analyse.app&quot;'));
   assert.ok(html.includes('(2) Lancez l’application Terminal.app avec Spotlight'));
   assert.ok(!/macOS|2\.1\.6/.test(html), 'ni plateforme ni version');
+});
+
+test('moi.php : identifiant du compte (propriétaire des résultats d’évaluation du navigateur)', { skip }, async () => {
+  const admin = await adminConnecte();
+  const moi = await (await admin.get('/api/moi.php')).json();
+  assert.equal(typeof moi.compte, 'number');
+  assert.equal((await (await client().get('/api/moi.php')).json()).compte, null);
+});
+
+test('tous les mails : version mise en page (gabarit commun) en plus du texte', { skip }, async () => {
+  const avant = readFileSync(mailFile, 'utf-8').length;
+  const c = client();
+  assert.equal((await c.post('compte.php', { action: 'inscription', email: 'gabarit@example.com', mdp: 'motdepasse', genre: 'F', cgu: true })).ok, true);
+  const mail = readFileSync(mailFile, 'utf-8').slice(avant);
+  assert.match(mail, /Content-Type: multipart\/alternative/);
+  assert.match(mail, /Content-Type: text\/plain; charset=UTF-8/);
+  const b64 = mail.match(/Content-Type: text\/html; charset=UTF-8\r?\nContent-Transfer-Encoding: base64\r?\n\r?\n([A-Za-z0-9+\/=\r\n]+)/)[1];
+  const html = Buffer.from(b64.replace(/\s/g, ''), 'base64').toString('utf-8');
+  assert.ok(html.includes('CLASSE D’ANALYSE MUSICALE'));
+  assert.match(html, /<a href="[^"]*confirmer\.php\?jeton=[0-9a-f]{32}"[^>]*>Ouvrez le lien<\/a>/);
+  assert.ok(!html.includes('{contenu}') && !html.includes('//'.repeat(1) + ' Gabarit'));
 });
 
 test('téléchargement direct d’un visiteur identifié enregistré', { skip }, async () => {
