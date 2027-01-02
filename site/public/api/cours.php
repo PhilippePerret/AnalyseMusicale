@@ -217,7 +217,7 @@ if ($action === 'eleve_ajouter') {
   db()->prepare('INSERT INTO groupes (nom, solo, cree_le) VALUES (\'\', 1, ?)')->execute([date('Y-m-d H:i:s')]);
   db()->prepare('INSERT INTO groupe_eleves (groupe_id, student_id) VALUES (?, ?)')->execute([(int) db()->lastInsertId(), $sid]);
 
-  [$objet, $texte] = mail_modele('cours/bienvenue', [
+  [$objet, $texte] = mail_modele('cours/particuliers/bienvenue', [
     'pseudo' => (string) $u['pseudo'], 'email' => $email,
     'lien-mot-de-passe' => $jeton ? SITE . "/cours/student/?jeton=$jeton" : '',
   ], $u['genre']);
@@ -346,7 +346,7 @@ if ($action === 'cours_enregistrer') {
     $informer = !array_key_exists('informer', $e) || !empty($e['informer']);
     $informes = [];
     if ($informer && $change && $statut === 'place' && strtotime($debut) > maintenant_cours()) {
-      $informes = mail_groupe($gid, 'cours/modifie', ['ancien' => $ancien['debut'] ? quand_fr($ancien['debut'], (int) $ancien['duree']) : '', 'quand' => quand_fr($debut, $duree), 'lieu' => $lieu]);
+      $informes = mail_groupe($gid, 'cours/particuliers/modifie', ['ancien' => $ancien['debut'] ? quand_fr($ancien['debut'], (int) $ancien['duree']) : '', 'quand' => quand_fr($debut, $duree), 'lieu' => $lieu]);
     }
     repondre(['ok' => true, 'id' => $id, 'informes' => $informes]);
   }
@@ -363,11 +363,11 @@ if ($action === 'cours_enregistrer') {
   $lien = SITE . '/cours/student/?cours=' . $ids[0];
   $informes = [];
   if ($informer && $a_placer) {
-    $informes = mail_groupe($gid, 'cours/accorde', ['duree' => heure_fr(hhmm($duree)), 'lien' => $lien]);
+    $informes = mail_groupe($gid, 'cours/particuliers/accorde', ['duree' => heure_fr(hhmm($duree)), 'lien' => $lien]);
   } elseif ($informer && count($debuts) > 1) {
-    $informes = mail_groupe($gid, 'cours/prochains', ['liste' => implode("\n", array_map(function ($d) use ($duree) { return '- ' . quand_fr($d, $duree); }, $debuts)), 'lieu' => $lieu, 'lien' => $lien]);
+    $informes = mail_groupe($gid, 'cours/particuliers/prochains', ['liste' => implode("\n", array_map(function ($d) use ($duree) { return '- ' . quand_fr($d, $duree); }, $debuts)), 'lieu' => $lieu, 'lien' => $lien]);
   } elseif ($informer) {
-    $informes = mail_groupe($gid, 'cours/nouveau', ['quand' => quand_fr($debut, $duree), 'lieu' => $lieu, 'lien' => $lien]);
+    $informes = mail_groupe($gid, 'cours/particuliers/nouveau', ['quand' => quand_fr($debut, $duree), 'lieu' => $lieu, 'lien' => $lien]);
   }
   repondre(['ok' => true, 'id' => $ids[0], 'nombre' => count($ids), 'informes' => $informes]);
 }
@@ -387,7 +387,7 @@ if ($action === 'cours_supprimer') {
     if (in_array($x['statut'], ['place', 'demande'], true) && strtotime($x['debut']) > maintenant_cours()) $annonces[] = quand_fr($x['debut'], (int) $x['duree']);
   }
   if ($annonces && !empty($e['prevenir'])) {
-    mail_groupe((int) $c['groupe_id'], 'cours/annule', count($annonces) > 1 ? ['liste' => '- ' . implode("\n- ", $annonces)] : ['quand' => $annonces[0]]);
+    mail_groupe((int) $c['groupe_id'], 'cours/particuliers/annule', count($annonces) > 1 ? ['liste' => '- ' . implode("\n- ", $annonces)] : ['quand' => $annonces[0]]);
   }
   repondre(['ok' => true, 'nombre' => count($cibles)]);
 }
@@ -399,10 +399,10 @@ if ($action === 'demande_repondre') {
   if (!empty($e['accepter'])) {
     db()->prepare("UPDATE cours SET statut = 'place', raison = '' WHERE id = ?")->execute([$c['id']]);
     armer_rappels((int) $c['id']);
-    mail_groupe((int) $c['groupe_id'], 'cours/demande-acceptee', ['quand' => quand_fr($c['debut'], (int) $c['duree']), 'lieu' => $c['lieu']]);
+    mail_groupe((int) $c['groupe_id'], 'cours/particuliers/demande-acceptee', ['quand' => quand_fr($c['debut'], (int) $c['duree']), 'lieu' => $c['lieu']]);
   } else {
     db()->prepare("UPDATE cours SET statut = 'refuse', raison = ? WHERE id = ?")->execute([$raison, $c['id']]);
-    mail_groupe((int) $c['groupe_id'], 'cours/demande-refusee', ['quand' => quand_fr($c['debut'], (int) $c['duree']), 'raison' => $raison]);
+    mail_groupe((int) $c['groupe_id'], 'cours/particuliers/demande-refusee', ['quand' => quand_fr($c['debut'], (int) $c['duree']), 'raison' => $raison]);
   }
   repondre(['ok' => true]);
 }

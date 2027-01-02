@@ -206,7 +206,7 @@ function mail_prof(string $modele, array $v, string $repondre_a = ''): void {
 // --- Rappels (tâche périodique, _taches.php) ---
 
 function mail_rappel(array $c, array $e): array {
-  return mail_modele('cours/rappel', [
+  return mail_modele('cours/particuliers/rappel', [
     'pseudo' => (string) $e['pseudo'], 'date' => date_fr(substr($c['debut'], 0, 10)),
     'quand' => quand_fr($c['debut'], (int) $c['duree']), 'lieu' => lieu_cours($c['lieu'], (int) $c['groupe_id']), 'oeuvres' => $c['oeuvres'],
   ], $e['genre']);

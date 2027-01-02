@@ -60,6 +60,6 @@ db()->prepare('INSERT INTO demandes_cours (nom, email, frequence, creneaux, nive
   ->execute([$nom, $email, $frequence, json_encode($creneaux), json_encode($niveaux), $jeton, date('Y-m-d H:i:s')]);
 
 $lien = SITE . '/api/demande-cours.php?jeton=' . $jeton;
-[$objet, $corps] = mail_modele('cours/demande-confirmation', ['nom' => $nom, 'lien' => $lien], null);
+[$objet, $corps] = mail_modele('cours/particuliers/demande-confirmation', ['nom' => $nom, 'lien' => $lien], null);
 brevo_mail($email, $objet, $corps);
 repondre(['ok' => true]);

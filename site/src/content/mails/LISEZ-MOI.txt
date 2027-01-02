@@ -9,7 +9,7 @@
 // - [masculin|féminin] : choisi selon le genre du destinataire (ex. inscrit[|e]).
 // - « // Bouton {variable} : texte » : texte du bouton de ce lien dans la version mise en page
 //   (lien seul sur sa ligne = bouton ; gabarit commun : gabarit.html).
-// - Dossiers : compte/ (inscription, adresse), jeudis/ (alertes des directs), cours/ (tous les cours ; cours en groupe : groupe-*),
+// - Dossiers : compte/ (inscription, adresse), jeudis/ (alertes des directs), cours/groupes/ (cours en groupe), cours/particuliers/ (cours en solo ou en binôme),
 //   table-analyse/ (téléchargement), sms/ (textes des SMS), prof/ (mails envoyés à Philippe).
 // - Dossier types/ : mails-types proposés dans /contact/ (administration).
 // - Prise en compte à la mise en ligne suivante.
