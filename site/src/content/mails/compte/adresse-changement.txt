@@ -10,5 +10,5 @@ Pour confirmer votre nouvelle adresse mail ({email}), cliquez sur ce lien :
 
 Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message.
 
-Philippe Perret
+La CAMI
 Classe d’Analyse Musicale — {site}

@@ -7,5 +7,5 @@ Tous les élèves du groupe {nom} ont payé : le cours du {quand} aura bien lieu
 
 Lien de la visio : {visio}
 
-Philippe Perret
-Classe d’Analyse Musicale — {site}
+La CAMI
+Classe d'analyse musicale - {site}

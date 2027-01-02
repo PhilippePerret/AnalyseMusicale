@@ -18,6 +18,6 @@ Votre identifiant est votre adresse e-mail : {email}
 Identifiez-vous avec votre adresse e-mail ({email}) et votre mot de passe habituel du site.
 {/if !lien-mot-de-passe}
 
-Philippe Perret
-Classe d’Analyse Musicale — {site}
+La CAMI
+Classe d'analyse musicale - {site}
 Vos cours : {site}/cours/student/

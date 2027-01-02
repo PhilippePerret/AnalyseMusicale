@@ -56,7 +56,7 @@ if ($action === 'enregistrer') {
     if ($st->fetch()) repondre(['ok' => false, 'erreur' => 'existe'], 409);
     $jeton = bin2hex(random_bytes(16));
     db()->prepare("UPDATE users SET email_attente = ?, jeton = ?, retour_confirmation = '/profil/' WHERE id = ?")->execute([$email, $jeton, $user['id']]);
-    [$objet, $corps] = mail_modele('adresse-changement', ['pseudo' => (string) $user['pseudo'], 'lien' => SITE . '/api/confirmer.php?jeton=' . $jeton, 'email' => $email], $e['genre']);
+    [$objet, $corps] = mail_modele('compte/adresse-changement', ['pseudo' => (string) $user['pseudo'], 'lien' => SITE . '/api/confirmer.php?jeton=' . $jeton, 'email' => $email], $e['genre']);
     envoyer_mail($email, $objet, $corps);
     $mail_envoye = true;
   }

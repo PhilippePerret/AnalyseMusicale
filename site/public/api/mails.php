@@ -27,6 +27,6 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) repondre(['ok' => false, 'erreur
 if ($objet === '' || $message === '' || mb_strlen($message) > 20000) repondre(['ok' => false, 'erreur' => 'champs'], 400);
 
 if (!envoyer_mail($email, $objet, $message . "\n", null, NOTIFICATIONS)) repondre(['ok' => false, 'erreur' => 'envoi'], 500);
-[$objet_copie, $corps] = mail_modele('prof-copie-mail', ['objet' => $objet, 'email' => $email, 'message' => $message], null);
+[$objet_copie, $corps] = mail_modele('prof/copie-mail', ['objet' => $objet, 'email' => $email, 'message' => $message], null);
 envoyer_mail(NOTIFICATIONS, $objet_copie, $corps);
 repondre(['ok' => true]);

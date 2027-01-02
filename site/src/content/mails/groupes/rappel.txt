@@ -7,5 +7,5 @@ Petit rappel : le cours du groupe {nom} a lieu le {quand}.
 
 Lien de la visio : {visio}
 
-Philippe Perret
-Classe d’Analyse Musicale — {site}
+La CAMI
+Classe d'analyse musicale - {site}

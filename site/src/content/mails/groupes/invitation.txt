@@ -16,5 +16,5 @@ Tous les cours en groupe :
 
 {lien-groupes}
 
-Philippe Perret
-Classe d’Analyse Musicale — {site}
+La CAMI
+Classe d'analyse musicale - {site}

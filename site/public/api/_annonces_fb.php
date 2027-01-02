@@ -175,7 +175,7 @@ function abandonner_echeances_fb(): int {
     }
     $restants = array_map(fn($g) => $g['nom'], array_filter(cibles_fb($a), fn($g) => $g['statut'] !== 'ok'));
     if ($restants) {
-      [$objet, $corps] = mail_modele('prof-annonce-fb-abandonnee', ['annonce' => '« ' . extrait_annonce_fb($a) . ' »',
+      [$objet, $corps] = mail_modele('prof/annonce-fb-abandonnee', ['annonce' => '« ' . extrait_annonce_fb($a) . ' »',
         'quand' => date('d/m/Y à H:i', (int) strtotime($a['echeance'])), 'groupes' => implode(', ', $restants), 'page' => ANNONCE_FB_PAGE], null);
       envoyer_mail(ANNONCE_FB_AVIS, $objet, $corps);
     }
@@ -354,7 +354,7 @@ function resultat_fb(array $e): bool {
 // Mail de confirmation : échéance traitée dans tous ses groupes (publication automatique du Mac) ; abandons signalés
 function confirmer_publication_fb(array $a, array $cibles, array $abandons = []): void {
   $noms = array_map(fn($g) => $g['nom'], $cibles);
-  [$objet, $corps] = mail_modele('prof-annonce-fb-publiee', [
+  [$objet, $corps] = mail_modele('prof/annonce-fb-publiee', [
     'annonce' => trim($a['texte']), 'quand' => date('d/m/Y à H:i'),   // texte complet
     'nombre' => count($noms) . ' groupe' . (count($noms) > 1 ? 's' : ''), 'groupes' => implode(', ', $noms), 'page' => ANNONCE_FB_PAGE,
   ], null);
@@ -370,7 +370,7 @@ function aviser_annonce_fb(): int {
   $dues = array_filter(annonces_fb(), fn($a) => echeance_due($a) && echeance_annoncable($a) && $a['echeance'] <= $limite && $a['avis_le'] !== $a['echeance']);
   if (!$dues) return 0;
   $liste = implode('', array_map(fn($a) => '- « ' . extrait_annonce_fb($a) . ' » (prévue le ' . date('d/m/Y à H:i', (int) strtotime($a['echeance'])) . ")\n", $dues));
-  [$objet, $corps] = mail_modele('prof-annonce-fb', ['liste' => rtrim($liste), 'page' => ANNONCE_FB_PAGE], null);
+  [$objet, $corps] = mail_modele('prof/annonce-fb', ['liste' => rtrim($liste), 'page' => ANNONCE_FB_PAGE], null);
   envoyer_mail(ANNONCE_FB_AVIS, $objet, $corps);
   $st = db()->prepare('UPDATE annonces_fb SET avis_le = ? WHERE id = ?');
   foreach ($dues as $a) $st->execute([$a['echeance'], $a['id']]);
@@ -388,9 +388,9 @@ function aviser_fin_annonce_fb(): int {
     if ($numero < $fois) {
       $d = new DateTime($a['echeance']);
       $d->modify('+' . $a['repeter_n'] . ' ' . ANNONCE_FB_UNITES[$a['repeter_unite']]);
-      [$sujet, $corps] = mail_modele('prof-annonce-fb-avant-dernier', ['numero' => $numero, 'fois' => $fois, 'annonce' => $nom, 'dernier' => $d->format('d/m/Y à H:i'), 'page' => ANNONCE_FB_PAGE], null);
+      [$sujet, $corps] = mail_modele('prof/annonce-fb-avant-dernier', ['numero' => $numero, 'fois' => $fois, 'annonce' => $nom, 'dernier' => $d->format('d/m/Y à H:i'), 'page' => ANNONCE_FB_PAGE], null);
     } else {
-      [$sujet, $corps] = mail_modele('prof-annonce-fb-dernier', ['numero' => $numero, 'fois' => $fois, 'annonce' => $nom, 'page' => ANNONCE_FB_PAGE], null);
+      [$sujet, $corps] = mail_modele('prof/annonce-fb-dernier', ['numero' => $numero, 'fois' => $fois, 'annonce' => $nom, 'page' => ANNONCE_FB_PAGE], null);
     }
     envoyer_mail(ANNONCE_FB_AVIS, $sujet, $corps);
     db()->prepare('UPDATE annonces_fb SET avis_fin_le = ? WHERE id = ?')->execute([$a['echeance'], $a['id']]);

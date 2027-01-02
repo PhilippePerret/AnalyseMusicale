@@ -90,7 +90,7 @@ function rappeler_factures_cours(): int {
     $st->execute([$mois]);
     $rappel = $st->fetch();
     if ($rappel && strtotime($rappel['dernier']) + FACTURES_INTERVALLE > $t) continue;
-    mail_prof($rappel ? 'prof-factures-rappel' : 'prof-factures-a-produire', ['mois' => mois_fr($mois)]);
+    mail_prof($rappel ? 'prof/factures-rappel' : 'prof/factures-a-produire', ['mois' => mois_fr($mois)]);
     $maintenant = date('Y-m-d H:i', $t);
     if ($rappel) {
       db()->prepare('UPDATE factures_rappels SET nombre = nombre + 1, dernier = ? WHERE mois = ?')->execute([$maintenant, $mois]);
@@ -124,7 +124,7 @@ function envoyer_facture_cours(string $mois, int $uid, string $pdf, string $nom_
   if (!$u) return ['ok' => false, 'erreur' => 'élève introuvable'];
   if (!is_file($pdf)) return ['ok' => false, 'erreur' => 'PDF absent du serveur'];
   [$a, $m] = explode('-', $mois);
-  [$objet, $corps] = mail_modele('facture-cours', ['pseudo' => nom_eleve($u), 'mois' => mois_fr($mois), 'mm' => $m, 'aaaa' => $a], $u['genre']);
+  [$objet, $corps] = mail_modele('cours/facture', ['pseudo' => nom_eleve($u), 'mois' => mois_fr($mois), 'mm' => $m, 'aaaa' => $a], $u['genre']);
   $piece = ['nom' => $nom_pdf, 'type' => 'application/pdf', 'contenu' => (string) file_get_contents($pdf)];
   if (!envoyer_mail($u['email'], $objet, $corps, $piece, NOTIFICATIONS)) return ['ok' => false, 'erreur' => 'envoi refusé'];
   envoyer_mail(NOTIFICATIONS, $objet, $corps, $piece);   // copie à Philippe

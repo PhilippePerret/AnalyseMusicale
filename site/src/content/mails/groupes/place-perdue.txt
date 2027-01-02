@@ -7,5 +7,5 @@ Votre place au cours en groupe du {quand}, pas encore payée, a été prise par 
 
 {site}/cours/groupes/
 
-Philippe Perret
-Classe d’Analyse Musicale — {site}
+La CAMI
+Classe d'analyse musicale - {site}

@@ -12,6 +12,6 @@ Vous pouvez dès maintenant le placer sur un créneau libre de votre calendrier 
 Lieu : {lieu}
 {/if lieu}
 
-Philippe Perret
-Classe d’Analyse Musicale — {site}
+La CAMI
+Classe d'analyse musicale - {site}
 Vos cours : {site}/cours/student/

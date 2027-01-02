@@ -7,5 +7,5 @@ Le groupe du cours du {quand} est formé. Pour que le cours ait lieu, merci de l
 
 L’IBAN se télécharge sur la page des cours en groupe : {site}/cours/groupes/
 
-Philippe Perret
-Classe d’Analyse Musicale — {site}
+La CAMI
+Classe d'analyse musicale - {site}

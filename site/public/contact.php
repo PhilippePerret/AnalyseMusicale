@@ -34,7 +34,7 @@ if ($nom === '' || $message === '' || mb_strlen($nom) > 120 || mb_strlen($messag
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) rediriger('erreur');
 $objet = OBJETS[$cle] ?? OBJETS['renseignements'];
 
-[$sujet, $corps] = mail_modele('prof-contact', ['nom' => $nom, 'email' => $email, 'objet' => $objet, 'message' => $message], null);
+[$sujet, $corps] = mail_modele('prof/contact', ['nom' => $nom, 'email' => $email, 'objet' => $objet, 'message' => $message], null);
 $sujet = mb_encode_mimeheader($sujet, 'UTF-8');
 $entetes = implode("\r\n", [
   'From: ' . mb_encode_mimeheader('CAMI — site', 'UTF-8') . ' <' . EXPEDITEUR . '>',

@@ -1135,7 +1135,8 @@ test('séance Zoom : lien de la salle montré aux seuls présents annoncés ; li
 test('modèles des mails (src/content/mails/) : chaque variable remplacée, chaque bloc {if} résolu, dossier protégé', { skip }, () => {
   const dossier = join(DIST, 'api/mails');
   assert.match(readFileSync(join(dossier, '.htaccess'), 'utf-8'), /Require all denied/);
-  const modeles = readdirSync(dossier).filter((f) => /\.(txt|html\.txt)$/.test(f) && f !== 'LISEZ-MOI.txt');
+  // Modèles rangés par sous-dossier (compte/, jeudis/, cours/, groupes/, table-analyse/, sms/, prof/) ; types/ : mails-types
+  const modeles = readdirSync(dossier, { recursive: true }).map(String).filter((f) => /\.(txt|html\.txt)$/.test(f) && f !== 'LISEZ-MOI.txt' && !f.startsWith('types/'));
   assert.ok(modeles.length >= 25);
   for (const f of modeles) {
     const nom = f.replace(/\.html\.txt$|\.txt$/, ''), ext = f.endsWith('.html.txt') ? 'html' : 'txt';
@@ -1145,7 +1146,7 @@ test('modèles des mails (src/content/mails/) : chaque variable remplacée, chaq
       const v = Object.fromEntries(noms.map((n) => [n, plein ? `«${n}»` : '']));
       const r = spawnSync('php', ['-r', `require '${DIST}/api/_cami.php'; echo json_encode(mail_modele($argv[1], json_decode($argv[2], true), 'F', $argv[3]));`, nom, JSON.stringify(v), ext], { encoding: 'utf-8' });
       const [objet, corps] = JSON.parse(r.stdout);
-      if (ext === 'txt' && !f.startsWith('sms-')) assert.ok(objet.length > 0, `${f} : objet`);   // SMS : sans objet
+      if (ext === 'txt' && !f.startsWith('sms/')) assert.ok(objet.length > 0, `${f} : objet`);   // SMS : sans objet
       assert.doesNotMatch(objet + corps, /\{\/?if|\{[\w-]+\}|\[[^\]|]*\|[^\]|]*\]/, `${f} (${plein ? 'plein' : 'vide'})`);
     }
   }

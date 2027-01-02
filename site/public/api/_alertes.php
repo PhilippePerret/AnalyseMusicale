@@ -66,11 +66,11 @@ function destinataires_alertes(string $jour): array {
   return $liste;
 }
 
-// Modèle : alerte-direct (direct) ou alerte-zoom (séance Zoom), dans src/content/mails/ (.txt et .html, issue #34)
+// Modèle : jeudis/alerte-direct (direct) ou jeudis/alerte-zoom (séance Zoom), dans src/content/mails/ (.txt et .html, issue #34)
 // Renvoie [objet, corps texte, corps HTML]
 function mail_alerte(array $seance, string $palier, string $email, array $d): array {
   $jour = $seance['jour'];
-  $modele = ($seance['diffusion'] ?? '') === 'zoom' ? 'alerte-zoom' : 'alerte-direct';
+  $modele = ($seance['diffusion'] ?? '') === 'zoom' ? 'jeudis/alerte-zoom' : 'jeudis/alerte-direct';
   $v = [
     'pseudo' => $d['pseudo'],
     'date' => date_fr($jour),
@@ -87,7 +87,7 @@ function mail_alerte(array $seance, string $palier, string $email, array $d): ar
 
 // SMS de l'alerte 1 heure avant (modèle sms-alerte-jeudi)
 function sms_alerte(array $seance, array $u): string {
-  return sms_modele('sms-alerte-jeudi', [
+  return sms_modele('sms/alerte-jeudi', [
     'pseudo' => (string) $u['pseudo'],
     'debut' => heure_fr($seance['debut']),
     'fin' => heure_fr($seance['fin']),

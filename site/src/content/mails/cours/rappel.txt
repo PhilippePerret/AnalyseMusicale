@@ -15,6 +15,6 @@ Lieu : {lieu}
 
 Vous pouvez modifier les délais de ces rappels dans votre profil, sur la page de vos cours.
 
-Philippe Perret
-Classe d’Analyse Musicale — {site}
+La CAMI
+Classe d'analyse musicale - {site}
 Vos cours : {site}/cours/student/

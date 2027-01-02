@@ -12,7 +12,7 @@ function aller(string $url): void {
 
 function signaler(array $t): void {
   brevo_ajouter($t['email'], 'telechargement');
-  [$objet, $corps] = mail_modele('prof-telechargement', ['email' => $t['email'], 'systeme' => $t['systeme'], 'version' => $t['version'], 'date' => $t['telecharge_le']], null);
+  [$objet, $corps] = mail_modele('prof/telechargement', ['email' => $t['email'], 'systeme' => $t['systeme'], 'version' => $t['version'], 'date' => $t['telecharge_le']], null);
   envoyer_mail(NOTIFICATIONS, $objet, $corps);
 }
 

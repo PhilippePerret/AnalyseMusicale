@@ -180,7 +180,7 @@ function armer_rappels(int $cid): void {
 
 // --- Mails ---
 
-// Modèles : src/content/mails/cours-*.txt (élèves) et prof-*.txt (avis à l'administrateur)
+// Modèles : src/content/mails/cours/*.txt (élèves) et prof/*.txt (avis à l'administrateur)
 
 // Mail à chaque élève du groupe (modèle + variables ; {pseudo} ajouté pour chacun) ; renvoie les élèves informés [{nom, genre}]
 // Lieu d'un cours (lien visio ou adresse) : celui du cours, sinon le lieu habituel du groupe
@@ -206,7 +206,7 @@ function mail_prof(string $modele, array $v, string $repondre_a = ''): void {
 // --- Rappels (tâche périodique, _taches.php) ---
 
 function mail_rappel(array $c, array $e): array {
-  return mail_modele('cours-rappel', [
+  return mail_modele('cours/rappel', [
     'pseudo' => (string) $e['pseudo'], 'date' => date_fr(substr($c['debut'], 0, 10)),
     'quand' => quand_fr($c['debut'], (int) $c['duree']), 'lieu' => lieu_cours($c['lieu'], (int) $c['groupe_id']), 'oeuvres' => $c['oeuvres'],
   ], $e['genre']);
@@ -233,7 +233,7 @@ function envoyer_rappels_cours(): int {
       // Alertes par SMS : le rappel le plus proche du cours part par SMS, à la place du mail
       $u = $a_envoyer === min(rappels_student(['rappels' => $e['rappels']])) ? user_sms($e['email']) : null;
       if ($u) {
-        if (brevo_sms($u['phone'], sms_modele('sms-rappel-cours', [
+        if (brevo_sms($u['phone'], sms_modele('sms/rappel-cours', [
           'pseudo' => (string) $e['pseudo'], 'date' => date_courte(substr($c['debut'], 0, 10)), 'heure' => heure_fr(substr($c['debut'], 11)), 'lieu' => lieu_cours($c['lieu'], (int) $c['groupe_id']),
         ], $e['genre']))) $envoyes++;
         continue;

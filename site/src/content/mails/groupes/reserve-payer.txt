@@ -8,5 +8,5 @@ Vous êtes sur la liste de réserve du cours en groupe du {quand}. Tous ses él�
 Tarif : {tarif} — code à indiquer dans le virement : {code}
 {site}/cours/groupes/
 
-Philippe Perret
-Classe d’Analyse Musicale — {site}
+La CAMI
+Classe d'analyse musicale - {site}

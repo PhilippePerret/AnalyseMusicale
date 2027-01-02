@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit;
   }
   db()->prepare('UPDATE demandes_cours SET jeton = NULL, confirmee_le = ? WHERE id = ?')->execute([date('Y-m-d H:i:s'), $d['id']]);
-  [$objet, $corps] = mail_modele('prof-demande-cours', ['nom' => $d['nom'], 'demande' => demande_texte($d)], null);
+  [$objet, $corps] = mail_modele('prof/demande-cours', ['nom' => $d['nom'], 'demande' => demande_texte($d)], null);
   brevo_mail(NOTIFICATIONS, $objet, $corps, $d['email']);
   header('Location: /cours/demande/?confirmation=ok', true, 303);
   exit;
@@ -60,6 +60,6 @@ db()->prepare('INSERT INTO demandes_cours (nom, email, frequence, creneaux, nive
   ->execute([$nom, $email, $frequence, json_encode($creneaux), json_encode($niveaux), $jeton, date('Y-m-d H:i:s')]);
 
 $lien = SITE . '/api/demande-cours.php?jeton=' . $jeton;
-[$objet, $corps] = mail_modele('demande-cours-confirmation', ['nom' => $nom, 'lien' => $lien], null);
+[$objet, $corps] = mail_modele('cours/demande-confirmation', ['nom' => $nom, 'lien' => $lien], null);
 brevo_mail($email, $objet, $corps);
 repondre(['ok' => true]);

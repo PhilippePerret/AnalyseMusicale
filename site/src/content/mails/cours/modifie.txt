@@ -11,6 +11,6 @@ Nouvel horaire : {quand}.
 Lieu : {lieu}
 {/if lieu}
 
-Philippe Perret
-Classe d’Analyse Musicale — {site}
+La CAMI
+Classe d'analyse musicale - {site}
 Vos cours : {site}/cours/student/

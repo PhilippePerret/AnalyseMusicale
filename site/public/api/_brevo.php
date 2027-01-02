@@ -78,7 +78,7 @@ function brevo_mail(string $a, string $sujet, string $corps, string $repondre_a 
 // Users aux alertes par SMS (users.sms = 1, numéro saisi par l'administrateur) :
 // - rappel de cours le plus proche du cours et alerte des jeudis 1 heure avant : SMS À LA PLACE du mail ;
 // - tout autre mail : mail + SMS d'avis (modèle sms-avis-mail).
-// Modèles : src/content/mails/sms-*.txt (sans ligne « Objet »).
+// Modèles : src/content/mails/sms/*.txt (sans ligne « Objet »).
 // CAMI_SMS_FICHIER (tests) : SMS écrits dans ce fichier au lieu d'être envoyés.
 
 const SMS_EXPEDITEUR = 'CAMI';
@@ -131,8 +131,8 @@ function sms_modele(string $nom, array $v, string $genre): string {
 function avis_sms_mail(string $a, string $sujet): void {
   $u = user_sms($a);
   if (!$u) return;
-  $reste = SMS_MAX - mb_strlen(sms_texte(sms_modele('sms-avis-mail', ['sujet' => ''], $u['genre'])));
+  $reste = SMS_MAX - mb_strlen(sms_texte(sms_modele('sms/avis-mail', ['sujet' => ''], $u['genre'])));
   $sujet = trim($sujet);
   if (mb_strlen($sujet) > $reste) $sujet = rtrim(mb_substr($sujet, 0, max(0, $reste - 3))) . '...';
-  brevo_sms($u['phone'], sms_modele('sms-avis-mail', ['sujet' => $sujet], $u['genre']));
+  brevo_sms($u['phone'], sms_modele('sms/avis-mail', ['sujet' => $sujet], $u['genre']));
 }

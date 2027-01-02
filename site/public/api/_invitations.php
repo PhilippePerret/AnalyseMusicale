@@ -89,7 +89,7 @@ function envoyer_invitation(int $id): ?array {
   $liste = implode("\n", array_map(function ($d) use ($echecs) {
     return '  ' . $d['email'] . ' (' . $d['genre'] . ')' . (in_array($d['email'], $echecs, true) ? ' — ÉCHEC' : '');
   }, $adresses));
-  [$objet, $corps] = mail_modele('prof-copie-invitation', [
+  [$objet, $corps] = mail_modele('prof/copie-invitation', [
     'objet' => g($i['objet'], 'H'), 'date' => date('d/m/Y à H:i', strtotime($maintenant)),
     'nombre' => $envoyes . ' personne' . ($envoyes > 1 ? 's' : ''), 'liste' => $liste, 'message' => g($i['message'], 'H'),
   ], null);

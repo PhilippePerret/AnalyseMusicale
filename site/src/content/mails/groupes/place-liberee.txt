@@ -11,5 +11,5 @@ Pour que le cours ait lieu, merci de le payer ({tarif}) en indiquant ce code dan
 
 {site}/cours/groupes/
 
-Philippe Perret
-Classe d’Analyse Musicale — {site}
+La CAMI
+Classe d'analyse musicale - {site}
