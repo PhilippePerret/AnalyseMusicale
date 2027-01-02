@@ -527,6 +527,9 @@ function mail_modele(string $nom, array $v = [], ?string $genre = 'N', string $e
     return $genre === null ? $t : g($t, $genre);   // null : marques genrées laissées telles quelles (textes saisis)
   };
   $corps = preg_replace("/\n{3,}/", "\n\n", trim($remplir(implode("\n", $lignes)))) . "\n";
+  // Textes des boutons de la version mise en page : commentaire « // Bouton {variable} : texte du bouton »
+  if (preg_match_all('~^\s*//\s*Bouton\s+\{([\w-]+)\}\s*:\s*(.+?)\s*$~mu', $brut, $bs, PREG_SET_ORDER))
+    foreach ($bs as $b) if (!empty($v[$b[1]])) $GLOBALS['cami_boutons'][(string) $v[$b[1]]] = $remplir($b[2]);
   return [$remplir($objet), $corps];
 }
 
@@ -549,8 +552,8 @@ function mail_html(string $corps): string {
       $l = rtrim($l);
       if (preg_match('~^\s*(https?://\S+)\s*$~u', $l, $m)) {   // lien seul : bouton
         if ($lignes) { $paragraphes[] = '<p style="margin:0 0 10px;font-size:16px;line-height:1.5;">' . implode('<br>', $lignes) . '</p>'; $lignes = []; }
-        $texte = preg_replace('~^https?://(www\.)?~', '', $m[1]);
-        if (mb_strlen($texte) > 48 || strpos($texte, '?') !== false) $texte = 'Ouvrez le lien';   // lien à jeton, trop long
+        $texte = $GLOBALS['cami_boutons'][html_entity_decode($m[1], ENT_QUOTES, 'UTF-8')] ?? preg_replace('~^https?://(www\.)?~', '', $m[1]);
+        if (!isset($GLOBALS['cami_boutons'][html_entity_decode($m[1], ENT_QUOTES, 'UTF-8')]) && (mb_strlen($texte) > 48 || strpos($texte, '?') !== false)) $texte = 'Ouvrez le lien';   // lien à jeton, trop long
         $paragraphes[] = '<p style="margin:0 0 22px;text-align:center;"><a href="' . $m[1] . '" style="display:inline-block;background:#3e4a54;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:6px;">' . $texte . '</a></p>';
         continue;
       }

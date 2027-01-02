@@ -1,5 +1,6 @@
 // Jeudis de l'analyse — confirmation d'inscription (double opt-in)
 // Variables : {pseudo} (peut être vide), {lien} (lien de confirmation)
+// Bouton {lien} : Je confirme mon adresse mail
 Objet : CAMI • Confirmez votre inscription
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 

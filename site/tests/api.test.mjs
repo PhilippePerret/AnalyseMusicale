@@ -274,7 +274,7 @@ test('tous les mails : version mise en page (gabarit commun) en plus du texte', 
   const b64 = mail.match(/Content-Type: text\/html; charset=UTF-8\r?\nContent-Transfer-Encoding: base64\r?\n\r?\n([A-Za-z0-9+\/=\r\n]+)/)[1];
   const html = Buffer.from(b64.replace(/\s/g, ''), 'base64').toString('utf-8');
   assert.ok(html.includes('CLASSE D’ANALYSE MUSICALE'));
-  assert.match(html, /<a href="[^"]*confirmer\.php\?jeton=[0-9a-f]{32}"[^>]*>Ouvrez le lien<\/a>/);
+  assert.match(html, /<a href="[^"]*confirmer\.php\?jeton=[0-9a-f]{32}"[^>]*>Je confirme mon adresse mail<\/a>/);
   assert.ok(!html.includes('{contenu}') && !html.includes('//'.repeat(1) + ' Gabarit'));
 });
 

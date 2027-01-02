@@ -7,5 +7,7 @@
 // - {if x} … {/if x} : texte gardé seulement si x n'est pas vide ;
 //   {if !x} … {/if !x} : texte gardé seulement si x est vide.
 // - [masculin|féminin] : choisi selon le genre du destinataire (ex. inscrit[|e]).
+// - « // Bouton {variable} : texte » : texte du bouton de ce lien dans la version mise en page
+//   (lien seul sur sa ligne = bouton ; gabarit commun : gabarit.html).
 // - Dossier types/ : mails-types proposés dans /contact/ (administration).
 // - Prise en compte à la mise en ligne suivante.
