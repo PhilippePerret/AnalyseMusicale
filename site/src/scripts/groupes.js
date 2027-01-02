@@ -34,6 +34,8 @@ const EVALUATION = '/evaluation/?retour=' + encodeURIComponent('/cours/groupes/'
 // Évaluation depuis une bulle (issue #67) : retour au cours à inaugurer (?nouveau=…) ou à rejoindre (?cours=…&etape=confirmer)
 const evaluationDepuis = () => '/evaluation/?retour=' + encodeURIComponent(bulle?.nouveau ? `/cours/groupes/?nouveau=${bulle.nouveau}`
   : bulle?.id ? `/cours/groupes/?cours=${bulle.id}&etape=confirmer` : '/cours/groupes/');
+const MESSAGE_SANS_NIVEAU = 'Vous devez définir votre niveau pour pouvoir inaugurer un nouveau cours.';
+const signalerSansNiveau = () => window.camiMessage?.(MESSAGE_SANS_NIVEAU, true, 6000);
 const OPTION_EVALUATION = '<option value="evaluation">Passer l’évaluation</option>';
 const DEMANDE_NIVEAU = `Merci de <a href="#" data-definir-niveau>définir votre niveau</a> ou de <a href="${EVALUATION}">passer l’évaluation</a>.`;
 
@@ -178,7 +180,7 @@ async function charger() {
     history.replaceState(null, '', location.pathname);
     ref = dateDe(nouveau.slice(0, 10)); refPlacee = true;
     vue = 'semaine';
-    if (sansNiveauUser()) niveauDemande = true;
+    if (sansNiveauUser()) { niveauDemande = true; signalerSansNiveau(); }
     else if (heureLibre(nouveau, etat.duree)) bulle = { nouveau };
     else window.camiMessage?.('Cette heure n’est plus libre : merci d’en choisir une autre.', true);
   }
@@ -709,7 +711,7 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
     const debut = `${col.dataset.k} ${deux(Math.floor(m / 60))}:${deux(m % 60)}`;
     if (!heureLibre(debut, etat.duree)) { bulle = null; return rendreTout(); }
     // User sans niveau : jamais de création, demande du niveau (ou de l'évaluation) dans la zone des messages (issue #70)
-    if (sansNiveauUser()) { bulle = null; niveauDemande = true; return rendreTout(); }
+    if (sansNiveauUser()) { bulle = null; niveauDemande = true; signalerSansNiveau(); return rendreTout(); }
     enAttente = [];
     bulle = { nouveau: debut };
     return rendreTout();

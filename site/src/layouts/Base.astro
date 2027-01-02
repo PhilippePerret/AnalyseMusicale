@@ -90,6 +90,9 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M10 12h10"/><path d="M16 8l4 4-4 4"/></svg>
       </button>
     </nav>
+    <!-- Site local, administrateur identifié : liens de l'administration, sur une ligne sous le logo (issue #61) -->
+    <!-- (liens créés par script sur le site local seulement : aucun lien vers les sections locales dans le HTML en ligne) -->
+    <nav class="liens-locaux" id="liensLocaux" hidden></nav>
     <!-- Bande des messages généraux (A4) : sous l'en-tête, dans l'espace au-dessus du titre ; window.camiMessage(html) -->
     <div class="messages-generaux" id="messagesGeneraux" role="status" hidden></div>
   </header>
@@ -127,32 +130,16 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
   </div>
 
   <script is:inline>
-    // Site LOCAL (serveur de développement du Mac) : seul lien d'administration = section locale « Diffusion annonces »
-    // (lien du menu redirigé vers elle). Compte et liens d'administration : comme en ligne (API PHP sur la base de simulation).
+    // Site LOCAL (serveur de développement du Mac) : menus du site conservés ; liens de l'administration (dont les sections
+    // locales) sur une ligne sous le logo, administrateur identifié seulement (issue #61). API PHP sur la base de simulation.
     var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    if (LOCAL) {
-      // Menus du site distant retirés (pages publiques, compte)
-      document.querySelectorAll('header.site nav.menu > a:not(#lienAdmin):not(#boutonCompte):not(#boutonProfil)').forEach(function (e) { e.remove(); });
-      var lienLocal = document.getElementById('lienAdmin');
-      lienLocal.href = '/diffusion/';
-      lienLocal.textContent = 'Diffusion annonces';
-      lienLocal.classList.toggle('actif', location.pathname.startsWith('/diffusion'));
-      lienLocal.hidden = false;
-      // Section locale « Analyses en direct », à côté
-      var lienDirect = lienLocal.cloneNode(false);
-      lienDirect.removeAttribute('id');
-      lienDirect.href = '/analyses-en-direct/';
-      lienDirect.textContent = 'Analyses en direct';
-      lienDirect.classList.toggle('actif', location.pathname.startsWith('/analyses-en-direct'));
-      lienLocal.after(lienDirect);
-      // Section locale « Facturation cours », à côté
-      var lienFactures = lienLocal.cloneNode(false);
-      lienFactures.removeAttribute('id');
-      lienFactures.href = '/factures/';
-      lienFactures.textContent = 'Facturation cours';
-      lienFactures.classList.toggle('actif', location.pathname.startsWith('/factures'));
-      lienDirect.after(lienFactures);
-    }
+    if (LOCAL) [['/admin/', 'Administration'], ['/diffusion/', 'Diffusion annonces'], ['/analyses-en-direct/', 'Analyses en direct'], ['/factures/', 'Facturation cours']].forEach(function (l) {
+      var a = document.createElement('a');
+      a.href = l[0];
+      a.textContent = l[1];
+      a.classList.toggle('actif', location.pathname.startsWith(l[0]));
+      document.getElementById('liensLocaux').append(a);
+    });
     // Administrateur identifié seulement : lien « Administration » du menu, liens en haut de la page (liensAdmin)
     // Visiteur non identifié : bouton « s'inscrire / s'identifier » (fenêtre de connexion de la page des Jeudis, retour à la page courante)
     function montrerBoutonCompte() {
@@ -217,11 +204,15 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
       else document.addEventListener('DOMContentLoaded', function () { window.camiGenrer(g); });
     });
     // Message général dans la bande sous l'en-tête, jusqu'au premier clic ailleurs (erreur : rouge)
-    window.camiMessage = function (html, erreur) {
+    // duree (ms, facultative) : message retiré de lui-même au bout de ce temps
+    var numeroMessage = 0;
+    window.camiMessage = function (html, erreur, duree) {
       var b = document.getElementById('messagesGeneraux');
+      var n = ++numeroMessage;
       b.innerHTML = html;
       b.classList.toggle('erreur', !!erreur);
       b.hidden = false;
+      if (duree) setTimeout(function () { if (n === numeroMessage) b.hidden = true; }, duree);
       setTimeout(function () {
         document.addEventListener('click', function fermer(e) { if (b.contains(e.target)) return; b.hidden = true; document.removeEventListener('click', fermer); });
       });
@@ -259,7 +250,8 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
         }
       } catch (e) {}
       if (!d.user.admin) return;
-      if (!LOCAL) document.getElementById('lienAdmin').hidden = false;
+      if (LOCAL) document.getElementById('liensLocaux').hidden = false;
+      else document.getElementById('lienAdmin').hidden = false;
       var liens = document.getElementById('liensAdmin');
       if (liens) liens.hidden = false;
     }).catch(function () {});
