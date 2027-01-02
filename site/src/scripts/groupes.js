@@ -433,7 +433,7 @@ function contenuMembre(g, tete) {
         <label><input type="radio" name="choix" value="remboursement"> Être remboursé</label></div>` : '';
       h += `<div class="ligne-boutons"><button type="button" class="bouton annuler" data-voir="${g.id}">Retour</button><button type="button" class="bouton supprimer" data-quitter-ok="${g.id}">Confirmer l’annulation</button></div>`;
     } else {
-      h += `<div class="ligne-boutons"><button type="button" class="bouton" data-inviter="${g.id}">Inviter…</button><button type="button" class="discret" data-quitter="${g.id}">Annuler la participation…</button></div>`;
+      h += `<div class="ligne-boutons"><button type="button" class="bouton" data-inviter="${g.id}">Inviter…</button><button type="button" class="discret" data-quitter="${g.id}">Annulez votre participation…</button></div>`;
     }
   }
   return h;
