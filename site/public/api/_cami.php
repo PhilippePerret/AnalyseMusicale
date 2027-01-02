@@ -528,6 +528,7 @@ function mail_modele(string $nom, array $v = [], ?string $genre = 'N', string $e
     return $genre === null ? $t : g($t, $genre);   // null : marques genrées laissées telles quelles (textes saisis)
   };
   $corps = preg_replace("/\n{3,}/", "\n\n", trim($remplir(implode("\n", $lignes)))) . "\n";
+  $GLOBALS['cami_boutons'][$v['iban']] = $GLOBALS['cami_boutons'][$v['iban']] ?? 'Téléchargez l’IBAN';   // bouton {iban} par défaut
   // Textes des boutons de la version mise en page : commentaire « // Bouton {variable} : texte du bouton »
   if (preg_match_all('~^\s*//\s*Bouton\s+\{([\w-]+)\}\s*:\s*(.+?)\s*$~mu', $brut, $bs, PREG_SET_ORDER))
     foreach ($bs as $b) if (!empty($v[$b[1]])) $GLOBALS['cami_boutons'][(string) $v[$b[1]]] = $remplir($b[2]);
