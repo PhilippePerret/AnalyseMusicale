@@ -512,7 +512,7 @@ function mail_modele(string $nom, array $v = [], ?string $genre = 'N', string $e
   $lignes = array_values(array_filter(explode("\n", str_replace("\r", '', $brut)), function ($l) { return strpos(ltrim($l), '//') !== 0; }));
   $objet = '';
   if ($lignes && preg_match('/^Objet\s*:\s*(.*)$/u', $lignes[0], $m)) { $objet = trim($m[1]); array_shift($lignes); }
-  $v += ['site' => SITE];
+  $v += ['site' => SITE, 'iban' => SITE . '/api/groupes.php?iban'];   // {iban} : téléchargement de l'IBAN
   $remplir = function (string $t) use ($v, $genre): string {
     do {
       $avant = $t;

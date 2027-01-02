@@ -2,7 +2,7 @@
 // Cours en groupe — page /cours/groupes/ (visiteurs, users identifiés) et paiements (/cours/admin/).
 // GET : cours à venir de tous les types, cours de l'user, disponibilités, créneaux occupés, catalogue des œuvres,
 //       cours à payer ; administrateur : paiements en attente (avec les adresses).
-// GET ?iban : IBAN de Philippe (fichier iban.pdf du dossier des données), user identifié seulement.
+// GET ?iban : IBAN de Philippe (fichier iban.pdf du dossier des données), pour tous (lien {iban} des mails).
 // POST JSON {action, …} : rejoindre, creer (niveau du cours), niveau (niveau_user : niveau de l'user, aussi accepté avec rejoindre/creer), quitter, oeuvre_proposer, suite (cours annulé payé : credit | remboursement) ;
 //       administrateur : paiements_valider {codes}.
 require __DIR__ . '/_groupes.php';
@@ -15,7 +15,7 @@ function entier($v): int { return is_numeric($v) ? (int) $v : 0; }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['iban'])) {
   $f = dossier_donnees() . '/iban.pdf';
-  if (!$user || !is_file($f)) { http_response_code(404); exit; }
+  if (!is_file($f)) { http_response_code(404); exit; }
   header('Content-Type: application/pdf');
   header('Content-Disposition: attachment; filename="IBAN Philippe Perret.pdf"');
   header('Content-Length: ' . filesize($f));

@@ -3,7 +3,7 @@
 // - Les lignes commençant par « // » sont des commentaires (jamais envoyées).
 // - La première ligne « Objet : … » donne l'objet du mail ; la suite, son texte.
 // - {variable} : remplacée à l'envoi (variables listées en tête de chaque fichier).
-//   {site} est toujours disponible (https://www.analyse-musicale.fr).
+//   {site} est toujours disponible (https://www.analyse-musicale.fr), ainsi que {iban} (téléchargement de l'IBAN).
 // - {if x} … {/if x} : texte gardé seulement si x n'est pas vide ;
 //   {if !x} … {/if !x} : texte gardé seulement si x est vide.
 // - [masculin|féminin] : choisi selon le genre du destinataire (ex. inscrit[|e]).
