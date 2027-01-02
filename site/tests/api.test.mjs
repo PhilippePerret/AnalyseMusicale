@@ -1396,6 +1396,9 @@ test('cours en groupe : invitation envoyée aux adresses données (jamais mémor
   const d = new Date(); d.setDate(d.getDate() + 50);
   const r = await c.post('groupes.php', { action: 'creer', type: 'A', niveau: 'debutant', debut: `${d.toLocaleDateString('sv')} 09:00` });
   assert.equal(r.ok, true);
+  // Au plus 3 mois à l'avance
+  const loin = new Date(); loin.setDate(loin.getDate() + 100);
+  assert.equal((await c.post('groupes.php', { action: 'creer', type: 'A', niveau: 'debutant', debut: `${loin.toLocaleDateString('sv')} 09:00` })).erreur, 'trop_loin');
   assert.equal((await c.post('groupes.php', { action: 'inviter', id: r.id, adresses: [] })).erreur, 'adresses');
   assert.equal((await c.post('groupes.php', { action: 'inviter', id: r.id, adresses: ['pas-une-adresse'] })).erreur, 'adresse');
   const avant = readFileSync(mailFile, 'utf-8').length;

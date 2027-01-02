@@ -11,6 +11,8 @@ const MOIS_COURTS = ['jan.','fév.','mars','avr.','mai','juin','juil.','aout','s
 const JOURS = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
 const HAUTEUR_HEURE = 2.4;
 const DELAI_CREATION = 5 * 86400000;   // un cours se crée au moins 5 jours à l'avance
+const HORIZON_CREATION_MOIS = 3;        // … et au plus 3 mois à l'avance
+const horizon = () => { const d = new Date(maintenant()); d.setMonth(d.getMonth() + HORIZON_CREATION_MOIS); return d.getTime(); };
 const PAS_CLIC = 30;   // minutes : heure de début d'un nouveau cours, arrondie à la demi-heure
 const RESERVE = 'Ce cours est complet, mais tous ses élèves n’ont pas encore payé. Vous serez sur la liste de réserve : si une place se libère, vous serez prévenu par mail et pourrez la prendre en payant le cours.';
 
@@ -62,6 +64,7 @@ const ERREURS = {
   reseau: 'Le serveur ne répond pas. Merci de réessayer dans un instant.',
   passe: 'Cette heure est déjà passée.',
   indisponible: 'Cette heure sort des disponibilités de Philippe Perret.',
+  trop_loin: 'Un cours se crée au plus trois mois à l’avance.',
   occupe: 'Cette heure chevauche un autre cours.',
   complet: 'Ce cours est complet.',
   deja: 'Vous participez déjà à ce cours.',
@@ -108,7 +111,7 @@ const duJour = (k) => duType().filter((g) => g.debut.startsWith(k));
 const occupesDuJour = (k) => [...etat.occupes, ...etat.groupes.filter((g) => (g.type !== type || g.niveau !== niveau) && g.statut !== 'cancelled')].filter((o) => o.debut.startsWith(k));
 
 function heureLibre(debut, duree) {
-  if (t(debut) < maintenant() + DELAI_CREATION) return false;
+  if (t(debut) < maintenant() + DELAI_CREATION || t(debut) > horizon()) return false;
   const s = minutes(debut.slice(11)), e = s + duree;
   if (!dispos(debut.slice(0, 10)).some(([a, b]) => a <= s && e <= b)) return false;
   const t0 = t(debut), t1 = t0 + duree * 60000;
@@ -284,7 +287,12 @@ function rendreSemaine() {
     // Disponibilités ; avant le délai de création (5 jours) : grisées, inaccessibles
     const lim = Math.ceil((maintenant() + DELAI_CREATION - t(`${k} 00:00`)) / 60000 / PAS_CLIC) * PAS_CLIC;
     const zone = (a, b, tot) => b > a ? `<div class="dispo${tot ? ' trop-tot' : ''}" style="--debut:${a};--duree:${b - a}"></div>` : '';
-    const zones = dispos(k).map(([a, b]) => lim >= b ? zone(a, b, true) : lim <= a ? zone(a, b, false) : zone(a, lim, true) + zone(lim, b, false)).join('');
+    // Au-delà de l'horizon de création (3 mois) : grisées, inaccessibles
+    const fin = Math.floor((horizon() - t(`${k} 00:00`)) / 60000 / PAS_CLIC) * PAS_CLIC;
+    const zones = dispos(k).map(([a, b]) => {
+      const x = Math.max(a, Math.min(b, lim)), y = Math.max(x, Math.min(b, fin));
+      return zone(a, x, true) + zone(x, y, false) + zone(y, b, true);
+    }).join('');
     const occ = occupesDuJour(k).map((o) => `<div class="bloc occupe" style="--debut:${minutes(o.debut.slice(11))};--duree:${o.duree}">occupé</div>`).join('');
     const blocs = duJour(k).map((g) => {
       const e = etatCours(g);
