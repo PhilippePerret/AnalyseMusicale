@@ -15,6 +15,7 @@
 .fenetre label.cgu { grid-template-columns: none; display: inline-flex; gap: 0.4em; align-items: baseline; }
 .fenetre .boutons { display: flex; justify-content: space-between; align-items: center; margin-top: 0.4em; }
 .fenetre .bascule { font-size: 0.85em; }
+.fenetre .bascule[hidden] { display: none; }
 .fenetre .message { margin: 0; font-size: 0.9em; color: #a33; }
 .fenetre .message.ok { color: var(--courant); }
 .fenetre .fermer { position: absolute; top: 0.3em; right: 0.5em; font-size: 1.5em; line-height: 1; border: none; background: none; color: var(--gris-logo); cursor: pointer; padding: 0.1em 0.2em; }

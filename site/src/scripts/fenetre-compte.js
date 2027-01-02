@@ -53,6 +53,7 @@ export function ouvrirCompte(quoi, intro = '') {
   $('fInscription').hidden = quoi !== 'inscription';
   const bouton = $('formInscription').querySelector('button.bouton');
   bouton.hidden = false; bouton.disabled = false;
+  $('formInscription').querySelector('.bascule').hidden = false;
   $('introInscription').textContent = intro;
   $('introInscription').hidden = !intro;
   document.querySelectorAll('.fenetre .message').forEach((m) => { m.hidden = true; });
@@ -84,7 +85,8 @@ async function sInscrire(form) {
   });
   if (!r.ok) { bouton.disabled = false; return messageFenetre(form, ERREURS_COMPTE[r.erreur] || 'Inscription impossible.'); }
   messageFenetre(form, `Un mail vient de vous être envoyé à <strong>${esc(f.email)}</strong>. Cliquez sur le lien qu’il contient pour confirmer votre inscription${opts.suffixeMail?.() || ''}.`, true);
-  bouton.hidden = true;   // inscription envoyée : plus de bouton
+  bouton.hidden = true;   // inscription envoyée : plus de bouton, plus de lien « Déjà inscrit ? S’identifier »
+  form.querySelector('.bascule').hidden = true;
   // Page où revenir après le clic sur le lien de confirmation (ouvert depuis le mail)
   // « Passer l'évaluation » : évaluation du niveau juste après la confirmation, puis retour à la page d'origine
   const apres = f.niveau === 'evaluation' ? '/evaluation/?retour=' + encodeURIComponent(opts.retour || location.pathname) : opts.retour;
