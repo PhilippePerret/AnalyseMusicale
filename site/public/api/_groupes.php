@@ -16,6 +16,8 @@ const NOMS_GROUPES = ['Anacrouse', 'Après-midi', 'Bach', 'Batave', 'Beethoven',
   'Désinence', 'Dominante', 'Fauré', 'Faune', 'Harmonie', 'Italienne', 'Médiante', 'Mendelssohn', 'Modulation', 'Octave', 'Ravel', 'Scarlatti',
   'Schubert', 'Schumann', 'Sixte', 'Solfège', 'Sous-dominante', 'Stravinski', 'Syncope', 'Tacet', 'Tonique', 'Traviata', 'Verdi', 'Vivaldi'];
 const NIVEAUX_GROUPE = ['debutant' => 'Débutant', 'intermediaire' => 'Intermédiaire', 'avance' => 'Avancé'];
+const INVITATIONS_JOUR = 10;      // personnes invitées par un même user, par jour
+const CREATIONS_MAX = 4;          // cours à venir créés par un même user, à la fois (issue : relecture du code)
 const DELAI_CREATION_JOURS = 5;   // un cours se crée au moins 5 jours à l'avance
 const HORIZON_CREATION_MOIS = 3;   // … et au plus 3 mois à l'avance
 const DUREE_GROUPE = 60;
@@ -134,29 +136,42 @@ function recalculer_groupe(int $gid): void {
   }
 }
 
+// Base verrouillée en écriture le temps de $f (lecture des places, du crédit puis écriture) : deux demandes ne se
+// chevauchent jamais (dernière place, même crédit). Jamais de mail dans $f (verrou court).
+function verrouille(callable $f) {
+  db()->exec('BEGIN IMMEDIATE');
+  try { $r = $f(); db()->exec('COMMIT'); return $r; }
+  catch (Throwable $t) { db()->exec('ROLLBACK'); throw $t; }
+}
+
 // Inscription d'un user à un cours : régulier s'il reste une place, réserviste si le groupe est formé mais pas payé par tous
 // Renvoie l'inscription, ou le code d'erreur
 function rejoindre_groupe(array $user, int $gid) {
   $g = groupcursus($gid);
   if (!$g) return 'cours';
   if (statut_groupe($g) === 'cancelled' || strtotime($g['datetime']) <= maintenant_cours()) return 'statut';
-  $membres = membres_groupe($gid);
-  foreach ($membres as $m) if ((int) $m['user_id'] === (int) $user['id']) return 'deja';
-  if (places_libres($g, $membres) > 0) $state = 1;
-  elseif ($g['status'] === 'preset') $state = 2;
-  else return 'complet';
-  $code = code_paiement();
-  $paye = null;
-  $tarif = TYPES_GROUPE[$g['type']]['tarif'];
-  // Crédit suffisant : cours payé d'office (régulier seulement)
-  if ($state === 1 && solde_credit((int) $user['id']) >= $tarif) {
-    $paye = date('Y-m-d H:i:s');
-    db()->prepare('INSERT INTO credits (user_id, montant, libelle, le) VALUES (?, ?, ?, ?)')
-      ->execute([$user['id'], -$tarif, 'Cours collectif du ' . quand_groupe($g), $paye]);
-  }
-  db()->prepare('INSERT INTO user_per_groupcursus (groupcursus_id, user_id, state, paid_at, code, joined_at) VALUES (?, ?, ?, ?, ?, ?)')
-    ->execute([$gid, $user['id'], $state, $paye, $code, date('Y-m-d H:i:s')]);
-  $avant = $g['status'];
+  $r = verrouille(function () use ($gid, $user) {
+    $g = groupcursus($gid);
+    $membres = membres_groupe($gid);
+    foreach ($membres as $m) if ((int) $m['user_id'] === (int) $user['id']) return 'deja';
+    if (places_libres($g, $membres) > 0) $state = 1;
+    elseif ($g['status'] === 'preset') $state = 2;
+    else return 'complet';
+    $code = code_paiement();
+    $paye = null;
+    $tarif = TYPES_GROUPE[$g['type']]['tarif'];
+    // Crédit suffisant : cours payé d'office (régulier seulement)
+    if ($state === 1 && solde_credit((int) $user['id']) >= $tarif) {
+      $paye = date('Y-m-d H:i:s');
+      db()->prepare('INSERT INTO credits (user_id, montant, libelle, le) VALUES (?, ?, ?, ?)')
+        ->execute([$user['id'], -$tarif, 'Cours collectif du ' . quand_groupe($g), $paye]);
+    }
+    db()->prepare('INSERT INTO user_per_groupcursus (groupcursus_id, user_id, state, paid_at, code, joined_at) VALUES (?, ?, ?, ?, ?, ?)')
+      ->execute([$gid, $user['id'], $state, $paye, $code, date('Y-m-d H:i:s')]);
+    return [$state, $code, $paye, $g['status']];
+  });
+  if (is_string($r)) return $r;
+  [$state, $code, $paye, $avant] = $r;
   recalculer_groupe($gid);
   // Groupe déjà formé : invitation à payer (le passage à « formé » prévient lui-même les réguliers)
   if ($state === 1 && !$paye && $avant === 'preset') {
@@ -175,6 +190,25 @@ function fixer_niveau(array &$user, string $niveau): bool {
   return true;
 }
 
+// Invitations (bouton « Inviter… ») : nombre de personnes invitées par user et par jour
+function invitations_du_jour(int $uid): int {
+  $st = db()->prepare('SELECT nombre FROM invitations_envois WHERE user_id = ? AND jour = ?');
+  $st->execute([$uid, date('Y-m-d', maintenant_cours())]);
+  return (int) $st->fetchColumn();
+}
+function compter_invitations(int $uid, int $n): void {
+  $jour = date('Y-m-d', maintenant_cours());
+  db()->prepare('INSERT OR IGNORE INTO invitations_envois (user_id, jour, nombre) VALUES (?, ?, 0)')->execute([$uid, $jour]);
+  db()->prepare('UPDATE invitations_envois SET nombre = nombre + ? WHERE user_id = ? AND jour = ?')->execute([$n, $uid, $jour]);
+}
+
+// Cours créés par l'user encore à venir et non annulés (au plus CREATIONS_MAX à la fois)
+function nb_cours_crees_ouverts(int $uid): int {
+  $st = db()->prepare("SELECT COUNT(*) FROM groupcursus WHERE created_by = ? AND status != 'cancelled' AND datetime > ?");
+  $st->execute([$uid, date('Y-m-d H:i', maintenant_cours())]);
+  return (int) $st->fetchColumn();
+}
+
 // Création d'un cours par un user : créneau dans les disponibilités, hors cours solo/binôme et autres groupes
 function creer_groupe(array $user, string $type, $debut, string $niveau = 'debutant') {
   if (!isset(TYPES_GROUPE[$type])) return 'type';
@@ -184,11 +218,15 @@ function creer_groupe(array $user, string $type, $debut, string $niveau = 'debut
   if (strtotime($debut) < maintenant_cours() + DELAI_CREATION_JOURS * 86400) return 'delai';
   if (strtotime($debut) > strtotime('+' . HORIZON_CREATION_MOIS . ' months', maintenant_cours())) return 'trop_loin';
   if (!dans_dispos($debut, DUREE_GROUPE)) return 'indisponible';
-  if (!creneau_libre($debut, DUREE_GROUPE) || !creneau_libre_groupes($debut, DUREE_GROUPE)) return 'occupe';
-  $nom = nom_libre();
-  db()->prepare('INSERT INTO groupcursus (type, niveau, name, status, duration, datetime, created_by, created_at) VALUES (?, ?, ?, \'opened\', ?, ?, ?, ?)')
-    ->execute([$type, $niveau, $nom, DUREE_GROUPE, $debut, $user['id'], date('Y-m-d H:i:s')]);
-  $gid = (int) db()->lastInsertId();
+  $gid = verrouille(function () use ($type, $niveau, $debut, $user) {
+    if (!creneau_libre($debut, DUREE_GROUPE) || !creneau_libre_groupes($debut, DUREE_GROUPE)) return 'occupe';
+    if (nb_cours_crees_ouverts((int) $user['id']) >= CREATIONS_MAX) return 'creations';
+    db()->prepare('INSERT INTO groupcursus (type, niveau, name, status, duration, datetime, created_by, created_at) VALUES (?, ?, ?, \'opened\', ?, ?, ?, ?)')
+      ->execute([$type, $niveau, nom_libre(), DUREE_GROUPE, $debut, $user['id'], date('Y-m-d H:i:s')]);
+    return (int) db()->lastInsertId();
+  });
+  if (is_string($gid)) return $gid;
+  $nom = groupcursus($gid)['name'];
   $r = rejoindre_groupe($user, $gid);
   $g = groupcursus($gid);
   mail_prof('prof/groupe-cree', ['nom' => $user['pseudo'] ?: $user['email'], 'quand' => quand_groupe($g),
@@ -291,6 +329,13 @@ function valider_paiements(array $codes): int {
         if ($restantes > 0) mail_membre($g, $perdant, 'cours/groupes/place-reprise', ['restantes' => (string) $restantes]);
         else foreach (membres_groupe($gid) as $x)
           if ((int) $x['state'] === 2 && !$x['paid_at'] && $x['deplace_le']) mail_membre($g, $x, 'cours/groupes/place-perdue');
+      } else {
+        // Toutes les places déjà payées : somme mise en crédit, l'élève reste sur la liste de réserve (non payé)
+        $tarif = TYPES_GROUPE[$g['type']]['tarif'];
+        db()->prepare('UPDATE user_per_groupcursus SET paid_at = NULL WHERE code = ?')->execute([$code]);
+        db()->prepare('INSERT INTO credits (user_id, montant, libelle, le) VALUES (?, ?, ?, ?)')
+          ->execute([$m['user_id'], $tarif, 'Paiement du cours collectif du ' . quand_groupe($g) . ' (places déjà payées)', date('Y-m-d H:i:s')]);
+        foreach (membres_groupe($gid) as $x) if ((int) $x['user_id'] === (int) $m['user_id']) mail_membre($g, $x, 'cours/groupes/reserve-credit');
       }
     }
     recalculer_groupe($gid);

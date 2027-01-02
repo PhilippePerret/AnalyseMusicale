@@ -22,13 +22,13 @@ export function envoyerResultats() {
 // Page /evaluation/ (avec le retour demandé, transmis tel quel)
 export function lienEvaluation() {
   const retour = new URLSearchParams(location.search).get('retour');
-  return '/evaluation/' + (retour && /^\/(?!\/)/.test(retour) ? '?retour=' + encodeURIComponent(retour) : '');
+  return '/evaluation/' + (retour && /^\/(?![\/\\])[^\\]*$/.test(retour) ? '?retour=' + encodeURIComponent(retour) : '');
 }
 // Fin d'un test (issue #67) : premier bouton = l'autre test s'il n'a pas été passé (retour transmis) ;
 // sinon retour à la page d'origine (?retour=) ; sinon null (seul « Revenir à l'évaluation »).
 // textes : {evaluerLecture, evaluerTheorie, coursCollectif, coursCollectifs, profil, origine}
 export function suiteEvaluation(test, resultats, retour, textes) {
-  const sur = retour && /^\/(?!\/)/.test(retour) ? retour : '';
+  const sur = retour && /^\/(?![\/\\])[^\\]*$/.test(retour) ? retour : '';
   const autre = test === 'lecture' ? 'theorie' : 'lecture';
   if (!resultats[autre]) {
     return { href: `/evaluation/${autre}/` + (sur ? '?retour=' + encodeURIComponent(sur) : ''), texte: autre === 'lecture' ? textes.evaluerLecture : textes.evaluerTheorie };
@@ -57,5 +57,5 @@ export function reglerSuite(test, textes) {
 export function lienArreter() {
   const retour = new URLSearchParams(location.search).get('retour');
   const lien = document.querySelector('.annuler a.bouton');
-  if (lien && retour && /^\/(?!\/)/.test(retour)) lien.href = retour;
+  if (lien && retour && /^\/(?![\/\\])[^\\]*$/.test(retour)) lien.href = retour;
 }

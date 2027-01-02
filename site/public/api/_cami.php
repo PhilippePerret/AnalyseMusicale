@@ -259,6 +259,12 @@ CREATE TABLE IF NOT EXISTS groupes_annulations (   -- participations annulées p
   choix TEXT NOT NULL DEFAULT '',
   le TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS invitations_envois (   -- cours collectifs : personnes invitées par user et par jour (quota, abus signalés)
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  jour TEXT NOT NULL,                -- AAAA-MM-JJ
+  nombre INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, jour)
+);
 CREATE TABLE IF NOT EXISTS groupes_echeances (   -- échéance traitée pour un cours collectif (j5, j3, j2, rappels r1440, r60)
   groupcursus_id INTEGER NOT NULL REFERENCES groupcursus(id) ON DELETE CASCADE,
   palier TEXT NOT NULL,
@@ -304,6 +310,7 @@ function migrer(PDO $pdo): void {
       'evaluation' => "TEXT NOT NULL DEFAULT ''",   // évaluation du niveau, JSON {lecture: {niveau, secondes, points, le}, theorie: {niveau, points, sur, le}}
       'retour_confirmation' => "TEXT NOT NULL DEFAULT ''",
       'email_attente' => "TEXT NOT NULL DEFAULT ''",   // nouvelle adresse (profil), active au clic sur le lien du mail envoyé à cette adresse   // page où revenir après le clic sur le lien de confirmation du mail
+      'jeton_adresse' => 'TEXT',   // lien de confirmation d'un changement d'adresse (profil) : seul ce jeton active email_attente
       'mdp_attente' => 'TEXT',   // mot de passe choisi à l'inscription d'un user ajouté par l'administrateur, actif après confirmation (issue #45)
     ],
     'cours' => ['programme' => "TEXT NOT NULL DEFAULT ''"],
@@ -527,7 +534,8 @@ function mail_modele(string $nom, array $v = [], ?string $genre = 'N', string $e
   $lignes = array_values(array_filter(explode("\n", str_replace("\r", '', $brut)), function ($l) { return strpos(ltrim($l), '//') !== 0; }));
   $objet = '';
   if ($lignes && preg_match('/^Objet\s*:\s*(.*)$/u', $lignes[0], $m)) { $objet = trim($m[1]); array_shift($lignes); }
-  $v += ['site' => SITE, 'iban' => 'Pour procéder au paiement, télécharger l’IBAN : ' . SITE . '/api/groupes.php?iban'];   // {iban} : téléchargement de l'IBAN (bouton dans la version mise en page)
+  // {iban} vide tant que le fichier de l'IBAN n'est pas sur le serveur (jamais de lien vers une page d'erreur)
+  $v += ['site' => SITE, 'iban' => is_file(dossier_donnees() . '/iban.pdf') ? 'Pour procéder au paiement, télécharger l’IBAN : ' . SITE . '/api/groupes.php?iban' : ''];   // {iban} : téléchargement de l'IBAN (bouton dans la version mise en page)
   $remplir = function (string $t) use ($v, $genre): string {
     do {
       $avant = $t;

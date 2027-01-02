@@ -320,7 +320,7 @@ const params = new URLSearchParams(location.search);
 const compte = params.get('compte');
 const retourDemande = params.get('retour');
 // Seulement une page de ce site
-const retour = retourDemande && /^\/(?!\/)/.test(retourDemande) ? retourDemande : null;
+const retour = retourDemande && /^\/(?![\/\\])[^\\]*$/.test(retourDemande) ? retourDemande : null;
 initFenetreCompte({
   retour,
   // Cases des Jeudis de l’analyse : sauf pour un visiteur venu d'une autre page ; niveau : visiteur venu des cours collectifs

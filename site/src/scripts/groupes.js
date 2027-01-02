@@ -83,6 +83,7 @@ const ERREURS = {
   propre: 'Vous ne pouvez pas pousser votre propre proposition.',
   niveau_user: 'Merci d’indiquer votre niveau.',
   delai: 'Un cours se crée au moins 5 jours à l’avance.',
+  creations: 'Vous avez déjà créé quatre cours à venir : c’est le maximum.',
 };
 const erreur = (r) => ERREURS[r.erreur] || 'Action impossible.';
 
@@ -765,7 +766,7 @@ invitation.querySelector('form').addEventListener('submit', async (e) => {
   const m = invitation.querySelector('.message');
   const r = await api({ action: 'inviter', id: coursInvitation, adresses });
   if (!r.ok) {
-    m.textContent = r.erreur === 'adresse' ? `Adresse invalide : ${r.adresse}` : r.erreur === 'trop' ? 'Vingt adresses au plus.' : 'Merci d’indiquer au moins une adresse.';
+    m.textContent = r.erreur === 'adresse' ? `Adresse invalide : ${r.adresse}` : r.erreur === 'quota' ? (r.restant > 0 ? `Vous pouvez encore inviter ${r.restant} personne${r.restant > 1 ? 's' : ''} aujourd’hui.` : 'Vous avez atteint les dix invitations du jour.') : r.erreur === 'membre' ? 'Seuls les participants d’un cours à venir peuvent inviter.' : r.erreur === 'trop' ? 'Dix adresses au plus.' : 'Merci d’indiquer au moins une adresse.';
     m.hidden = false;
     return;
   }

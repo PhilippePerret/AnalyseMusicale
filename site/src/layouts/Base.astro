@@ -227,6 +227,7 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
         window.camiMessage('Votre adresse mail est confirmée, ' + (g === 'F' ? 'vous êtes inscrite' : 'vous êtes inscrit') + ' sur le site de la CAMI. Bienvenue !');
       });
       else if (confirmation === 'adresse') window.camiMessage('Votre nouvelle adresse mail est confirmée.');
+      else if (confirmation === 'adresse-prise') window.camiMessage('Cette adresse mail est déjà utilisée par un autre compte : votre adresse reste inchangée.', true);
       else window.camiMessage('Ce lien de confirmation n’est pas (ou plus) valide.', true);
     }
     window.camiEvaluationPrete.then(function (d) {

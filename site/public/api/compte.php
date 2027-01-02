@@ -63,7 +63,7 @@ if ($action === 'inscription') {
 
   // Page où revenir après la confirmation (chemin du site seulement)
   $retour = (string) ($e['retour'] ?? '');
-  db()->prepare('UPDATE users SET retour_confirmation = ? WHERE email = ?')->execute([preg_match('~^/(?!/)[^\s]*$~', $retour) ? mb_substr($retour, 0, 300) : '', $email]);
+  db()->prepare('UPDATE users SET retour_confirmation = ? WHERE email = ?')->execute([preg_match('~^/(?![/\\\\])[^\s\\\\]*$~', $retour) ? mb_substr($retour, 0, 300) : '', $email]);
   $lien = SITE . '/api/confirmer.php?jeton=' . $jeton;
   [$objet, $corps] = mail_modele('compte/inscription-confirmation', ['pseudo' => $pseudo, 'lien' => $lien], $genre);
   envoyer_mail($email, $objet, $corps);

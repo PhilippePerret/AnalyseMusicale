@@ -285,6 +285,35 @@ test('profil : lecture, enregistrement, mot de passe, nouvelle adresse confirmé
   assert.equal((await c.post('profil.php', { action: 'enregistrer', genre: 'F', sms: false, phone: '', email: 'nouvelle@example.com' })).ok, true);
 });
 
+test('changement d’adresse : jeton propre (ni inscription ni mot de passe), adresse déjà prise refusée', { skip }, async () => {
+  const c = client();
+  await inscrireEtConfirmer(c, 'chg1@example.com');
+  await inscrireEtConfirmer(client(), 'chg-prise@example.com');
+  await c.post('profil.php', { action: 'enregistrer', genre: 'F', email: 'chg-cible@example.com' });
+  const jetonAdresse = dernierLien();
+  let r = await (await c.get('/api/profil.php')).json();
+  assert.equal(r.profil.email, 'chg1@example.com');
+  // Jeton de l'adresse : jamais utilisable pour choisir un mot de passe
+  assert.notEqual((await client().post('cours.php', { action: 'definir_mdp', jeton: jetonAdresse, mdp: 'pirate' })).ok, true);
+  // Lien sans connexion : adresse changée, visiteur non identifié
+  const inconnu = client();
+  assert.equal((await inconnu.get(`/api/confirmer.php?jeton=${jetonAdresse}`)).headers.get('location'), '/profil/?confirmation=adresse');
+  assert.equal((await (await inconnu.get('/api/profil.php')).json()).erreur, 'connexion');
+  // Adresse prise entre-temps : refus signalé, adresse inchangée
+  await c.post('profil.php', { action: 'enregistrer', genre: 'F', email: 'chg-libre@example.com' });
+  const j2 = dernierLien();
+  await inscrireEtConfirmer(client(), 'chg-libre@example.com');
+  assert.equal((await client().get(`/api/confirmer.php?jeton=${j2}`)).headers.get('location'), '/profil/?confirmation=adresse-prise');
+  r = await (await c.get('/api/profil.php')).json();
+  assert.equal(r.profil.email, 'chg-cible@example.com');
+});
+
+test('retour après confirmation : jamais un autre site (//, \\)', { skip }, async () => {
+  const d = client();
+  await d.post('compte.php', { action: 'inscription', email: 'retour3@example.com', mdp: 'motdepasse', genre: 'H', cgu: true, retour: '/\\pirate.example/' });
+  assert.equal((await d.get(`/api/confirmer.php?jeton=${dernierLien()}`)).headers.get('location'), '/jeudis-analyse/?confirmation=ok');
+});
+
 test('moi.php : identifiant du compte (propriétaire des résultats d’évaluation du navigateur)', { skip }, async () => {
   const admin = await adminConnecte();
   const moi = await (await admin.get('/api/moi.php')).json();
@@ -1310,6 +1339,12 @@ test('cours collectif : régulier déplacé sur la liste de réserve — place-r
   assert.ok(m.some((x) => x.startsWith(a('r4')) && perdue(x)));
   assert.ok(!m.some((x) => x.startsWith(a('s3')) && perdue(x)));
   assert.ok(!m.some(reprise));
+  // 4) s3 paie alors que toutes les places sont payées : somme mise en crédit, reste sur la liste de réserve, prévenu
+  avant = readFileSync(mailFile, 'utf-8').length;
+  assert.equal((await admin.post('groupes.php', { action: 'paiements_valider', codes: [(await moi('s3')).code] })).valides, 1);
+  assert.deepEqual([(await moi('s3')).state, (await moi('s3')).paye], [2, false]);
+  assert.equal((await groupes(c.s3)).credit, 10);
+  assert.ok(mails(avant).some((x) => x.startsWith(a('s3')) && /mis en crédit/.test(x)));
 });
 
 test('cours collectif : création, rejoindre, liste de réserve, paiements, œuvres, désistement, échéances', { skip }, async () => {
@@ -1474,6 +1509,26 @@ test('cours collectif : invitation envoyée aux adresses données (jamais mémor
   assert.match(mails, /To: ami2@example\.com/);
   assert.match(mails, new RegExp(`cours/groupes/\\?cours=${r.id}`));
   assert.equal((await (await admin.get('/api/personnes.php')).json()).personnes.some((p) => p.email === 'ami1@example.com'), false);
+  // Au plus 10 personnes invitées par jour
+  const dix = (n, de = 0) => Array.from({ length: n }, (_, k) => `quota${de + k}@example.com`);
+  const q = await c.post('groupes.php', { action: 'inviter', id: r.id, adresses: dix(9) });
+  assert.deepEqual([q.erreur, q.restant], ['quota', 8]);
+  assert.equal((await c.post('groupes.php', { action: 'inviter', id: r.id, adresses: dix(8) })).envoyees, 8);
+  assert.deepEqual(await c.post('groupes.php', { action: 'inviter', id: r.id, adresses: dix(1, 20) }).then((x) => [x.erreur, x.restant]), ['quota', 0]);
+  // Seul un participant du cours peut inviter
+  const etranger = client();
+  await inscrireEtConfirmer(etranger, 'etranger@example.com', { niveau: 'debutant' });
+  assert.equal((await etranger.post('groupes.php', { action: 'inviter', id: r.id, adresses: ['x@example.com'] })).erreur, 'membre');
+});
+
+test('cours collectif : au plus 4 cours à venir créés par un même élève', { skip }, async () => {
+  const admin = await adminConnecte();
+  await admin.post('cours.php', { action: 'dispos_enregistrer', semaine: '', creneaux: [1, 2, 3, 4, 5, 6, 7].map((jour) => ({ jour, debut: '09:00', fin: '18:00' })) });
+  const c = client();
+  await inscrireEtConfirmer(c, 'createur4@example.com', { niveau: 'debutant' });
+  const jour = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv'); };
+  for (let n = 0; n < 4; n++) assert.equal((await c.post('groupes.php', { action: 'creer', type: 'B', niveau: 'debutant', debut: `${jour(70 + n)} 11:00` })).ok, true);
+  assert.equal((await c.post('groupes.php', { action: 'creer', type: 'B', niveau: 'debutant', debut: `${jour(75)} 11:00` })).erreur, 'creations');
 });
 
 test('cours collectif : un code pour payer plusieurs cours d’un seul virement (lot)', { skip }, async () => {
@@ -1491,6 +1546,10 @@ test('cours collectif : un code pour payer plusieurs cours d’un seul virement 
   const lot = await c.post('groupes.php', { action: 'lot', codes });
   assert.match(lot.code, /^[A-Z]{2}\d{2}$/);
   assert.equal((await c.post('groupes.php', { action: 'lot', codes: [...codes].reverse() })).code, lot.code);   // même cours : même code
+  // Administration : code unitaire ET code groupé de chaque inscription
+  const enAttente = (await (await admin.get('/api/groupes.php')).json()).paiements.filter((p) => codes.includes(p.code));
+  assert.equal(enAttente.length, 2);
+  assert.ok(enAttente.every((p) => p.lots.includes(lot.code)));
   assert.equal((await admin.post('groupes.php', { action: 'paiements_valider', codes: [lot.code] })).valides, 2);
   const apres = (await (await c.get('/api/groupes.php')).json()).groupes.filter((g) => [a.id, b.id].includes(g.id));
   assert.ok(apres.every((g) => g.moi.paye));
@@ -1524,6 +1583,15 @@ test('cours collectif : niveau de l’élève obligatoire pour créer (jamais po
   await inscrireEtConfirmer(autre, 'niveau-absent-2@example.com');
   assert.equal((await groupes(autre)).niveau, '');
   assert.equal((await autre.post('groupes.php', { action: 'rejoindre', id: r.id })).state, 1);
+});
+
+test('évaluation du niveau : niveau choisi à la main jamais écrasé par un renvoi des mêmes résultats', { skip }, async () => {
+  const c = client();
+  await inscrireEtConfirmer(c, 'eval-main@example.com');
+  const res = { lecture: { niveau: 'intermediaire', le: '2027-01-01T10:00:00.000Z' }, theorie: { niveau: 'intermediaire', le: '2027-01-01T10:00:00.000Z' } };
+  assert.equal((await c.post('evaluation.php', { resultats: res })).niveau, 'intermediaire');
+  assert.equal((await c.post('groupes.php', { action: 'niveau', niveau_user: 'avance' })).niveau, 'avance');
+  assert.equal((await c.post('evaluation.php', { resultats: res })).niveau, 'avance');
 });
 
 test('évaluation du niveau : résultats enregistrés sur le compte du visiteur identifié, le plus récent gardé', { skip }, async () => {

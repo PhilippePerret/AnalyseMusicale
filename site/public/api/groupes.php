@@ -107,10 +107,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
       FROM user_per_groupcursus m JOIN users u ON u.id = m.user_id JOIN groupcursus g ON g.id = m.groupcursus_id
       WHERE m.paid_at IS NULL AND g.status != 'cancelled' AND g.datetime > ? ORDER BY g.datetime, m.joined_at");
     $st->execute([date('Y-m-d H:i', maintenant_cours())]);
-    $reponse['paiements'] = array_map(function ($p) {
+    // Codes groupés (un virement pour plusieurs cours) : ceux qui contiennent le code de chaque inscription
+    $lots = db()->query('SELECT code, codes FROM lots_paiement ORDER BY cree_le')->fetchAll();
+    $reponse['paiements'] = array_map(function ($p) use ($lots) {
       return ['code' => $p['code'], 'reserviste' => (int) $p['state'] === 2, 'email' => $p['email'], 'pseudo' => (string) $p['pseudo'],
         'debut' => $p['datetime'], 'duree' => (int) $p['duration'], 'groupe' => $p['name'], 'tarif' => TYPES_GROUPE[$p['type']]['tarif'],
-        'credit' => solde_credit((int) $p['user_id'])];
+        'credit' => solde_credit((int) $p['user_id']),
+        'lots' => array_values(array_map(function ($l) { return $l['code']; }, array_filter($lots, function ($l) use ($p) { return in_array($p['code'], explode(' ', $l['codes']), true); })))];
     }, $st->fetchAll());
   }
   repondre($reponse);
@@ -138,14 +141,21 @@ if ($action === 'oeuvre_pousser') $resultat(pousser_oeuvre($user, entier($e['id'
 if ($action === 'inviter') {
   $g = groupcursus(entier($e['id'] ?? 0));
   if (!$g) erreur('cours');
+  // Seulement un participant d'un cours à venir (créé ou rejoint) ; au plus INVITATIONS_JOUR personnes par jour
+  $st = db()->prepare('SELECT 1 FROM user_per_groupcursus WHERE groupcursus_id = ? AND user_id = ?');
+  $st->execute([$g['id'], $user['id']]);
+  if (!$st->fetchColumn() || !in_array($g['status'], ['opened', 'preset', 'set'], true) || strtotime($g['datetime']) <= maintenant_cours()) erreur('membre', 403);
   $adresses = array_values(array_unique(array_filter(array_map(function ($a) { return strtolower(trim((string) $a)); }, (array) ($e['adresses'] ?? [])), 'strlen')));
   if (!$adresses) erreur('adresses');
-  if (count($adresses) > 20) erreur('trop');
+  if (count($adresses) > INVITATIONS_JOUR) erreur('trop');
+  $deja = invitations_du_jour((int) $user['id']);
+  if ($deja + count($adresses) > INVITATIONS_JOUR) repondre(['ok' => false, 'erreur' => 'quota', 'restant' => max(0, INVITATIONS_JOUR - $deja)], 429);
   foreach ($adresses as $a) if (!filter_var($a, FILTER_VALIDATE_EMAIL)) repondre(['ok' => false, 'erreur' => 'adresse', 'adresse' => $a], 422);
   [$objet, $corps] = mail_modele('cours/groupes/invitation', [
     'invitant' => (string) $user['pseudo'], 'quand' => quand_groupe($g), 'niveau' => mb_strtolower(NIVEAUX_GROUPE[$g['niveau']] ?? $g['niveau']),
     'lien' => SITE . '/cours/groupes/?cours=' . $g['id'], 'lien-groupes' => SITE . '/cours/groupes/',
   ], 'N');
+  compter_invitations((int) $user['id'], count($adresses));
   foreach ($adresses as $a) envoyer_mail($a, $objet, $corps, null, (string) $user['email']);
   repondre(['ok' => true, 'envoyees' => count($adresses)]);
 }

@@ -1,0 +1,11 @@
+// Cours collectif — un élève de la liste de réserve a payé alors que toutes les places étaient déjà payées : somme mise en crédit
+// Variables : {pseudo}, {quand}, {tarif}
+Objet : 🎼 CAMI • Cours collectif du {quand} : paiement mis en crédit
+Bonjour{if pseudo} {pseudo}{/if pseudo},
+
+Toutes les places du cours collectif du {quand} étaient déjà payées : votre paiement ({tarif}) est mis en crédit pour un autre cours. Vous restez sur la liste de réserve.
+
+{site}/cours/groupes/
+
+La CAMI
+Classe d'analyse musicale - {site}

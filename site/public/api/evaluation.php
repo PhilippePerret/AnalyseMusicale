@@ -11,6 +11,7 @@ $NIVEAUX = ['padawan', 'debutant', 'intermediaire', 'avance'];
 $garde = json_decode((string) $user['evaluation'], true);
 if (!is_array($garde)) $garde = [];
 $recus = is_array($e['resultats'] ?? null) ? $e['resultats'] : [];
+$nouveau_resultat = false;
 
 foreach (['lecture', 'theorie'] as $test) {
   $r = $recus[$test] ?? null;
@@ -21,13 +22,15 @@ foreach (['lecture', 'theorie'] as $test) {
   $nouveau = ['niveau' => $r['niveau'], 'le' => $le];
   foreach (['secondes', 'points', 'sur'] as $cle) if (isset($r[$cle]) && is_numeric($r[$cle])) $nouveau[$cle] = $r[$cle] + 0;
   $garde[$test] = $nouveau;
+  $nouveau_resultat = true;
 }
 
 db()->prepare('UPDATE users SET evaluation = ? WHERE id = ?')->execute([json_encode($garde, JSON_UNESCAPED_UNICODE), $user['id']]);
 // Les deux tests passés : niveau du compte = moyenne des deux, arrondie vers le haut (padawan 0 … avancé 3) ;
 // padawan → débutant (niveaux des cours) (issue #67)
 $niveau = (string) $user['niveau'];
-if (isset($garde['lecture']['niveau'], $garde['theorie']['niveau'])) {
+// … seulement quand un nouveau résultat vient d'être enregistré (jamais d'écrasement d'un niveau choisi à la main)
+if ($nouveau_resultat && isset($garde['lecture']['niveau'], $garde['theorie']['niveau'])) {
   $rang = (int) ceil((array_search($garde['lecture']['niveau'], $NIVEAUX, true) + array_search($garde['theorie']['niveau'], $NIVEAUX, true)) / 2);
   $niveau = $NIVEAUX[max(1, $rang)];
   db()->prepare('UPDATE users SET niveau = ? WHERE id = ?')->execute([$niveau, $user['id']]);
