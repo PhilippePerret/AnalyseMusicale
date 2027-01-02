@@ -1,13 +1,12 @@
 // Cours en groupe — un élève de la liste de réserve a payé : l'élève régulier qui n'avait pas payé passe sur la liste de réserve,
 // mais des places restent à payer : il peut encore prendre l'une d'elles en payant (sinon : place-perdue, quand toutes sont payées)
 // Variables : {pseudo}, {quand}, {tarif}, {code}, {restantes} (places encore à payer)
-// TEXTE À ÉTABLIR PAR PHILIPPE
 Objet : 🎼 CAMI • Cours en groupe du {quand} : payez votre place
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
-N’ayant pas encore payé votre place au cours en groupe du {quand}, elle a été prise par un élève de la liste de réserve.
+N’ayant pas encore payé votre place au cours en groupe du {quand}, vous risquez de perdre votre place au sein de ce cours (elle peut être prise par un élève réserviste).
 
-Il reste des places à payer ({restantes}) : vous pouvez encore en prendre une en payant dès à présent votre cours.
+Merci de bien vouloir payer votre cours rapidement si vous voulez pouvoir y participer. Dans le cas contraire, vous pouvez ignorer ce message.
 
 Tarif : {tarif} — code à indiquer dans le virement : {code}
 {site}/cours/groupes/

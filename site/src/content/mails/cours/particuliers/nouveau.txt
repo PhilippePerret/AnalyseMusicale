@@ -1,6 +1,6 @@
 // Cours — un cours fixé par Philippe
 // Variables : {pseudo}, {quand}, {lieu}, {lien} (lien vers le cours)
-Objet : CAMI • Nouveau cours
+Objet : 🎼 CAMI • Nouveau cours
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
 Votre prochain cours d’analyse est fixé le {quand}.
@@ -9,7 +9,7 @@ Votre prochain cours d’analyse est fixé le {quand}.
 Lieu : {lieu}
 {/if lieu}
 
-Pour en prendre connaissance :
+Pour le retrouver sur votre calendrier :
 {lien}
 
 La CAMI

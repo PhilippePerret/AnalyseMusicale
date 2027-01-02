@@ -2,7 +2,7 @@
 // la version mise en page est telechargement-lien.html : modifier les deux)
 // Variables : {lien} (lien de téléchargement), {mac} / {windows} (non vides selon la plateforme),
 //   {commande-mac} (commande Terminal de déblocage)
-Objet : Votre lien de téléchargement de la Table d’analyse
+Objet : 🎼 CAMI • Votre lien de téléchargement de la Table d’analyse
 Bonjour,
 
 Vous avez demandé à télécharger l’application Table d’analyse, voici le lien de téléchargement. Merci de votre intérêt.

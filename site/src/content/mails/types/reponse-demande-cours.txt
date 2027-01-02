@@ -1,10 +1,10 @@
 // Mail-type proposé dans /contact/ (administration). Variables : {nom}, {url-cours} ;
 // blocs {if condition} … {/if condition} : une case à cocher par condition.
 Titre : Réponse à une demande de cours
-Objet : Classe d’analyse musicale — CAMI
+Objet : 🎼 Classe d’analyse musicale — CAMI
 Bonjour {nom},
 
-Oui, vous pouvez tout à fait suivre des cours d’analyse musicale ponctuels avec la CAMI, donc avec moi.
+Oui, vous pouvez tout à fait suivre des cours d’analyse musicale ponctuels avec la CAMI, avec Philippe Perret.
 
 {if proposition oeuvre}
 Et ce petit prélude de Bach est idéal pour commencer.

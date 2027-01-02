@@ -1,15 +1,17 @@
 // Cours en groupe — cours annulé (groupe incomplet 3 jours avant, ou pas payé par tous 2 jours avant)
 // Variables : {pseudo}, {quand}, {raison}, {paye} (non vide : l'élève avait payé)
-Objet : CAMI • Cours en groupe du {quand} : annulé
+Objet : 🎼 CAMI • Cours en groupe du {quand} : annulé
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
-Le cours en groupe du {quand} est annulé : {raison}.
+Le cours en groupe du {quand} est malheureusement annulé : {raison}.
 {if paye}
 
-Votre paiement n’est pas perdu : sur la page des cours en groupe, choisissez de le garder en crédit pour un autre cours, ou d’être remboursé[|e].
+Votre paiement n’est pas perdu : sur la page des cours en groupe, choisissez de le garder en crédit pour un autre cours. Dans le cas contraire, il peut vous être remboursé.
 {/if paye}
 
 Vous pouvez rejoindre un autre cours identique, ou créer un nouveau cours à un horaire qui vous convient : {site}/cours/groupes/
+
+Nous sommes désolé pour ce contretemps.
 
 La CAMI
 Classe d'analyse musicale - {site}

@@ -744,7 +744,7 @@ test('cours : élèves, disponibilités, placement, demandes, rendez-vous régul
   });
   const veille = new Date(`${J}T11:00`); veille.setDate(veille.getDate() - 1);
   const rappels = (avant) => readFileSync(mailFile, 'utf-8').slice(avant).split(/(?=^To: )/m)
-    .filter((m) => m.startsWith('To: eleve1@example.com') && /Petit rappel/.test(m));
+    .filter((m) => m.startsWith('To: eleve1@example.com') && /Rappel : votre cours/.test(m));
   let avant = readFileSync(mailFile, 'utf-8').length;
   taches(`${veille.toLocaleDateString('sv')} 12:00`);   // 1 jour avant le cours de 11 h
   let recus = rappels(avant);
@@ -823,7 +823,7 @@ test('demande de cours : enregistrée, transmise à l’administrateur seulement
   assert.equal((await visiteur.post('demande-cours.php', base0)).ok, true);
   let mails = readFileSync(mailFile, 'utf-8').slice(avant);
   assert.match(mails, /To: paul@example\.com/);
-  assert.match(mails, /seulement apr/);
+  assert.match(mails, /transmise après cette confirmation/);
   assert.doesNotMatch(mails, /To: philippe\.perret@/);
   const jeton = mails.match(/demande-cours\.php\?jeton=([0-9a-f]{32})/)[1];
 
@@ -1248,7 +1248,7 @@ test('fiche d’un user : lecture et enregistrement par l’administrateur seul 
   avant = taille();
   avantMail = readFileSync(mailFile, 'utf-8').length;
   taches(`${veille.toLocaleDateString('sv')} 15:10`);   // 1 jour avant : mail + avis
-  assert.equal(mailsA(avantMail, 'sms@example.com').filter((m) => /Petit rappel/.test(m)).length, 1);
+  assert.equal(mailsA(avantMail, 'sms@example.com').filter((m) => /Rappel : votre cours/.test(m)).length, 1);
   assert.equal(sms(avant).length, 1);
   avant = taille();
   avantMail = readFileSync(mailFile, 'utf-8').length;
@@ -1263,7 +1263,7 @@ test('cours en groupe : régulier déplacé sur la liste de réserve — place-r
   const admin = await adminConnecte();
   const groupes = async (c) => (await c.get('/api/groupes.php')).json();
   const mails = (avant) => readFileSync(mailFile, 'utf-8').slice(avant).split(/(?=^To: )/m).filter((m) => m.startsWith('To: '));
-  const reprise = (m) => /Il reste des places à payer/.test(m);
+  const reprise = (m) => /vous risquez de perdre votre place/.test(m);
   const perdue = (m) => /Vous êtes maintenant sur la liste de réserve/.test(m);
   assert.equal((await admin.post('cours.php', { action: 'dispos_enregistrer', semaine: '', creneaux: [1, 2, 3, 4, 5, 6, 7].map((jour) => ({ jour, debut: '09:00', fin: '18:00' })) })).ok, true);
   const d = new Date(); d.setDate(d.getDate() + 70);
@@ -1364,7 +1364,7 @@ test('cours en groupe : création, rejoindre, liste de réserve, paiements, œuv
   assert.equal((await e3.post('groupes.php', { action: 'rejoindre', id: gid })).erreur, 'deja');
   avant = readFileSync(mailFile, 'utf-8').length;
   assert.equal((await e4.post('groupes.php', { action: 'rejoindre', id: gid })).state, 1);
-  assert.equal(mails(avant).filter((m) => /est formé\. Pour que le cours ait lieu/.test(m)).length, 4);
+  assert.equal(mails(avant).filter((m) => /est formé\. Pour que le cours ait effectivement lieu/.test(m)).length, 4);
   g = (await groupes(e1)).groupes.find((x) => x.id === gid);
   assert.equal(g.statut, 'preset');
   assert.equal(g.places, 0);
@@ -1384,7 +1384,7 @@ test('cours en groupe : création, rejoindre, liste de réserve, paiements, œuv
   const codes123 = [await code(e1), await code(e2), await code(e3)];
   avant = readFileSync(mailFile, 'utf-8').length;
   assert.equal((await admin.post('groupes.php', { action: 'paiements_valider', codes: [codeReserve] })).valides, 1);
-  assert.ok(mails(avant).some((m) => m.startsWith('To: groupe4@example.com') && /a été prise par un élève de la liste de réserve/.test(m)));
+  assert.ok(mails(avant).some((m) => m.startsWith('To: groupe4@example.com') && /vous risquez de perdre votre place/.test(m)));
   assert.equal((await groupes(e4)).groupes.find((x) => x.id === gid).moi.state, 2);
   assert.equal((await groupes(e5)).groupes.find((x) => x.id === gid).moi.state, 1);
 
@@ -1394,7 +1394,7 @@ test('cours en groupe : création, rejoindre, liste de réserve, paiements, œuv
   g = (await groupes(e1)).groupes.find((x) => x.id === gid);
   assert.equal(g.statut, 'set');
   assert.ok(g.visio);
-  assert.equal(mails(avant).filter((m) => /aura bien lieu/.test(m)).length, 4);
+  assert.equal(mails(avant).filter((m) => /ont payé : le cours du .* aura bien lieu/.test(m)).length, 4);
   assert.equal((await e6.post('groupes.php', { action: 'rejoindre', id: gid })).erreur, 'complet');
 
   // Désistement d'un élève qui a payé : crédit ; la place revient au réserviste
@@ -1415,7 +1415,7 @@ test('cours en groupe : création, rejoindre, liste de réserve, paiements, œuv
   taches(`${j3.toLocaleDateString('sv')} ${j3.toTimeString().slice(0, 5)}`);
   g = (await groupes(e2)).groupes.find((x) => x.id === r.id);
   assert.equal(g.statut, 'cancelled');
-  assert.ok(mails(avant).some((m) => m.startsWith('To: groupe2@example.com') && /est annulé :/.test(m)));
+  assert.ok(mails(avant).some((m) => m.startsWith('To: groupe2@example.com') && /est malheureusement annulé :/.test(m)));
   assert.equal((await e2.post('groupes.php', { action: 'suite', id: r.id, choix: 'remboursement' })).ok, true);
   assert.equal((await e2.post('groupes.php', { action: 'suite', id: r.id, choix: 'credit' })).erreur, 'statut');
 

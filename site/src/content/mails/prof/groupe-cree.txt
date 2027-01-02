@@ -1,6 +1,6 @@
 // Cours en groupe — avis à Philippe : un élève a créé un cours en groupe
 // Variables : {nom} (élève), {quand}, {type} (ex. B — 15 €), {groupe} (nom du groupe)
-Objet : CAMI • Nouveau cours en groupe ({groupe})
+Objet : 🎼 CAMI • Nouveau cours en groupe ({groupe})
 {nom} a créé un cours en groupe (type {type}) le {quand} : groupe {groupe}.
 
 {site}/cours/groupes/

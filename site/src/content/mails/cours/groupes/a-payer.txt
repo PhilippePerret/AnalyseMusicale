@@ -1,11 +1,13 @@
 // Cours en groupe — le groupe a atteint son nombre d'élèves : l'élève (régulier, pas encore payé) est invité à payer
 // Variables : {pseudo}, {quand}, {tarif} (ex. 15 €), {code} (code à indiquer dans le virement)
-Objet : CAMI • Cours en groupe du {quand} : à payer
+Objet : 🎼 CAMI • Cours en groupe du {quand} : à payer
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
-Le groupe du cours du {quand} est formé. Pour que le cours ait lieu, merci de le payer ({tarif}) par virement, en indiquant ce code dans la description du virement : {code}
+Le groupe du cours du {quand} est formé. Pour que le cours ait effectivement lieu, vous devez maintenant procéder à son paiement ({tarif}), par virement.
 
-L’IBAN se télécharge sur la page des cours en groupe : {site}/cours/groupes/
+Code à indiquer dans la description du virement : {code}
+
+{iban}
 
 La CAMI
 Classe d'analyse musicale - {site}

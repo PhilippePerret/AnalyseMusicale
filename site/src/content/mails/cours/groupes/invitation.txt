@@ -4,17 +4,12 @@
 //   {niveau} (niveau de ce cours), {lien} (ce cours dans le calendrier), {lien-groupes} (calendrier des cours en groupe)
 // Bouton {lien} : Voir ce cours
 // Bouton {lien-groupes} : Voir les cours en groupe
-// TEXTE À ÉTABLIR PAR PHILIPPE
-Objet : CAMI • Invitation aux cours en groupe d’analyse musicale
+Objet : 🎼 CAMI • Invitation aux cours en groupe d’analyse musicale
 Bonjour,
 
-{if invitant}{invitant} vous invite{/if invitant}{if !invitant}Vous êtes invité·e{/if !invitant} à rejoindre les cours en groupe d’analyse musicale de la CAMI, par exemple le cours du {quand} (niveau {niveau}) :
+{if invitant}{invitant} vous invite{/if invitant}{if !invitant}Vous êtes invité·e{/if !invitant} à rejoindre les cours en groupe d’analyse musicale de la CAMI.
 
 {lien}
-
-Tous les cours en groupe :
-
-{lien-groupes}
 
 La CAMI
 Classe d'analyse musicale - {site}

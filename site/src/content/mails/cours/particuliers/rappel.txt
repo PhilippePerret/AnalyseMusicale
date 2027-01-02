@@ -1,9 +1,9 @@
 // Cours — rappel avant un cours (délais réglés par l'élève)
 // Variables : {pseudo}, {date} (ex. jeudi 3 décembre 2026), {quand} (date, heure et durée), {lieu}, {oeuvres} (peuvent être vides)
-Objet : CAMI • Rappel : cours du {date}
+Objet : 🎼 CAMI • Rappel : cours du {date}
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
-Petit rappel : votre cours d’analyse aura lieu le {quand}.
+Rappel : votre cours d’analyse aura lieu le {quand} avec Philippe Perret.
 {if lieu}
 
 Lieu : {lieu}

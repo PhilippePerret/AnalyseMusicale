@@ -2,6 +2,7 @@
 //
 // - Les lignes commençant par « // » sont des commentaires (jamais envoyées).
 // - La première ligne « Objet : … » donne l'objet du mail ; la suite, son texte.
+//   Les objets commencent tous par : ‘🎼 CAMI • ’ suivi par l’objet du message 
 // - {variable} : remplacée à l'envoi (variables listées en tête de chaque fichier).
 //   {site} est toujours disponible (https://www.analyse-musicale.fr), ainsi que {iban} (seul sur sa ligne : « Pour procéder au paiement, télécharger l’IBAN : <lien> », bouton dans la version mise en page).
 // - {if x} … {/if x} : texte gardé seulement si x n'est pas vide ;

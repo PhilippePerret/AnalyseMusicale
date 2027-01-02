@@ -1,9 +1,9 @@
 // Cours — demande de cours de l'élève acceptée
 // Variables : {pseudo}, {quand}, {lieu}
-Objet : CAMI • Demande de cours acceptée
+Objet : 🎼 CAMI • Demande de cours acceptée
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
-Votre demande de cours du {quand} est acceptée.
+Votre demande de cours du {quand} a été acceptée.
 {if lieu}
 
 Lieu : {lieu}

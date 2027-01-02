@@ -1,6 +1,6 @@
 // Cours — avis à Philippe : rappel tous les cinq jours tant que les factures du mois ne sont pas produites
 // Variables : {mois} (ex. « décembre 2026 »)
-Objet : CAMI • Rappel : factures de {mois}
+Objet : 🎼 CAMI • Rappel : factures de {mois}
 Rappel : les factures des cours de {mois} restent à produire.
 
 Rejoindre la section « Facturation des cours » sur le site local.

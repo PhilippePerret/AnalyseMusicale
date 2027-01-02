@@ -1,6 +1,6 @@
 // Cours — bienvenue d'un nouvel élève (case « Envoyer le mail de bienvenue »)
 // Variables : {pseudo} (peut être vide), {email}, {lien-mot-de-passe} (vide si l'élève a déjà un compte sur le site)
-Objet : CAMI • Bienvenue dans les cours d’analyse
+Objet : 🎼 CAMI • Bienvenue dans les cours d’analyse
 Bonjour{if pseudo} {pseudo}{/if pseudo},
 
 Vous êtes désormais inscrit[|e] comme élève des cours d’analyse musicale de Philippe Perret.
