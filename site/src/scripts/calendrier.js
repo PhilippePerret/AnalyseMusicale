@@ -340,11 +340,8 @@ if (compte === 'connexion' || compte === 'inscription') {
 // Retour du lien de confirmation
 const confirmation = new URLSearchParams(location.search).get('confirmation');
 if (confirmation) {
+  window.camiConfirmationTraitee = true;   // message propre à la page (pas celui de Base.astro)
   history.replaceState(null, '', location.pathname);
-  let apres = null;
-  try { apres = localStorage.getItem('cami-retour'); localStorage.removeItem('cami-retour'); } catch {}
-  // Page d'origine : elle affiche la confirmation (paramètre confirmation=ok)
-  if (confirmation === 'ok' && apres) { location.replace(apres + (apres.includes('?') ? '&' : '?') + 'confirmation=ok'); }
   $('detail').innerHTML = confirmation === 'ok'
     ? '<p class="message">Inscription confirmée, bienvenue !</p>'
     : '<p class="erreur">Ce lien de confirmation n’est pas (ou plus) valide.</p>';

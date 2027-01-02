@@ -15,7 +15,7 @@ test('évaluation : page générale et pages des deux tests construites, hors de
   assert.ok(!existsSync(join(DIST, 'cours', 'evaluation')));
 });
 
-test('évaluation : « Estimez… » dans chaque cadre, liens vers les tests, zone du résultat, « Annuler l’évaluation » caché', () => {
+test('évaluation : « Estimez… » dans chaque cadre, liens vers les tests, zone du résultat, « Arrêter l’évaluation » caché', () => {
   const h = page('evaluation').replace(/ data-astro-cid-\w+/g, '');
   assert.ok(!h.includes('class="estimez"'));
   assert.match(h, /<a href="\/evaluation\/lecture\/" data-test="lecture"><span>Estimez votre vitesse de lecture<\/span><span class="resultat" hidden>/);
@@ -153,9 +153,9 @@ test('quiz : titre cohérent avec le test de lecture, consigne, réponses à cli
   assert.match(src, /v > 0 \? 'bon' : v < 0 \? 'faux' : 'neutre'/);
 });
 
-test('évaluation : bouton « Annuler l’évaluation » (accueil du site) sur chaque page ; pastille des erreurs, erreur affichée 4 secondes', () => {
+test('évaluation : bouton « Arrêter l’évaluation » (accueil du site) sur chaque page ; pastille des erreurs, erreur affichée 4 secondes', () => {
   for (const p of ['evaluation', 'evaluation/lecture', 'evaluation/theorie']) {
-    assert.match(page(p).replace(/ data-astro-cid-\w+/g, ''), /<p class="annuler"( hidden)?><a class="bouton" href="\/">Annuler l’évaluation<\/a><\/p>/, p);
+    assert.match(page(p).replace(/ data-astro-cid-\w+/g, ''), /<p class="annuler"( hidden)?><a class="bouton" href="\/">Arrêter l’évaluation<\/a><\/p>/, p);
   }
   assert.match(page('evaluation/lecture'), /id="nbErreurs" hidden/);
   const src = readFileSync(join(RACINE, 'src', 'scripts', 'lecture.js'), 'utf-8');

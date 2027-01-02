@@ -79,4 +79,4 @@ Vous ne savez pas
 Points obtenus :
 
 [#annuler]
-Annuler l’évaluation
+Arrêter l’évaluation

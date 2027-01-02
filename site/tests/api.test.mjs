@@ -246,6 +246,17 @@ test('téléchargement : fichier absent ou inconnu refusé, commande de débloca
   assert.ok(!/macOS|2\.1\.6/.test(html), 'ni plateforme ni version');
 });
 
+test('confirmation de l’inscription : retour à la page d’origine donnée à l’inscription, message (confirmation=ok)', { skip }, async () => {
+  const c = client();
+  assert.equal((await c.post('compte.php', { action: 'inscription', email: 'retour@example.com', mdp: 'motdepasse', genre: 'F', cgu: true, retour: '/evaluation/?retour=%2Fcours%2Fgroupes%2F' })).ok, true);
+  const rep = await c.get(`/api/confirmer.php?jeton=${dernierLien()}`);
+  assert.equal(rep.headers.get('location'), '/evaluation/?retour=%2Fcours%2Fgroupes%2F&confirmation=ok');
+  // Adresse extérieure refusée : calendrier des Jeudis
+  const d = client();
+  await d.post('compte.php', { action: 'inscription', email: 'retour2@example.com', mdp: 'motdepasse', genre: 'H', cgu: true, retour: '//pirate.example/' });
+  assert.equal((await d.get(`/api/confirmer.php?jeton=${dernierLien()}`)).headers.get('location'), '/jeudis-analyse/?confirmation=ok');
+});
+
 test('moi.php : identifiant du compte (propriétaire des résultats d’évaluation du navigateur)', { skip }, async () => {
   const admin = await adminConnecte();
   const moi = await (await admin.get('/api/moi.php')).json();

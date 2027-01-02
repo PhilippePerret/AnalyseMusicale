@@ -23,3 +23,9 @@ export function lienEvaluation() {
   const retour = new URLSearchParams(location.search).get('retour');
   return '/evaluation/' + (retour && /^\/(?!\/)/.test(retour) ? '?retour=' + encodeURIComponent(retour) : '');
 }
+// « Arrêter l'évaluation » : retour à la page d'origine (?retour=), sinon à l'accueil
+export function lienArreter() {
+  const retour = new URLSearchParams(location.search).get('retour');
+  const lien = document.querySelector('.annuler a.bouton');
+  if (lien && retour && /^\/(?!\/)/.test(retour)) lien.href = retour;
+}

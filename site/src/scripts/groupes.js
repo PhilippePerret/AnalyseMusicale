@@ -31,6 +31,7 @@ const OPTION_EVALUATION = '<option value="evaluation">Passer l’évaluation</op
 const DEMANDE_NIVEAU = `Merci de <a href="#" data-definir-niveau>définir votre niveau</a> ou de <a href="${EVALUATION}">passer l’évaluation</a>.`;
 
 const $ = (id) => document.getElementById(id);
+if (new URLSearchParams(location.search).get('confirmation')) window.camiConfirmationTraitee = true;   // message propre à la page (pas celui de Base.astro)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const deux = (n) => String(n).padStart(2, '0');
 const cle = (d) => `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;

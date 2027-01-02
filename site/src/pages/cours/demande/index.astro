@@ -114,6 +114,7 @@ const NIVEAUX = await T.listeBrute('niveaux');
       var hFr = function (h) { return Number(h.slice(0, 2)) + ' h' + (h.slice(3) === '30' ? ' 30' : ''); };
 
       var conf = new URLSearchParams(location.search).get('confirmation');
+      if (conf) window.camiConfirmationTraitee = true;   // message propre à la page
       if (conf === 'ok') { document.getElementById('confirmationOk').hidden = false; form.hidden = true; }
       if (conf === 'invalide') document.getElementById('confirmationInvalide').hidden = false;
 

@@ -181,6 +181,23 @@ const fullTitle = title === 'Classe d’Analyse Musicale' ? title : `${title} �
       } catch (e) {}
       return d;
     }).catch(function () { return null; });
+    // Retour du lien de confirmation de l'inscription (?confirmation=ok) : message sur toute page qui n'a pas le sien
+    if (new URLSearchParams(location.search).get('confirmation') === 'ok') {
+      document.addEventListener('DOMContentLoaded', function () {
+        if (window.camiConfirmationTraitee) return;
+        var p = new URLSearchParams(location.search); p.delete('confirmation');
+        history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
+        window.camiEvaluationPrete.then(function (d) {
+          var g = d && d.user ? d.user.genre : 'N';
+          var b = document.createElement('div');
+          b.className = 'row bandeau-confirmation';
+          b.textContent = 'Votre adresse mail est confirmée, ' + (g === 'F' ? 'vous êtes inscrite' : 'vous êtes inscrit') + ' sur le site de la CAMI. Bienvenue !';
+          var main = document.querySelector('main') || document.body;
+          main.insertBefore(b, main.firstChild);
+          document.addEventListener('click', function () { b.remove(); }, { once: true });
+        });
+      });
+    }
     window.camiEvaluationPrete.then(function (d) {
       if (!d || !d.user) return montrerBoutonCompte();
       // Visiteur identifié : bouton de déconnexion (en haut à droite, toutes les pages)

@@ -19,4 +19,7 @@ document.querySelectorAll('.evaluation-page a[data-test]').forEach((a) => {
   a.classList.add('avec-resultat');
 });
 // « Annuler l'évaluation » : seulement une fois un test passé
-document.querySelector('.evaluation-page .annuler').hidden = !document.querySelector('.evaluation-page a.avec-resultat');
+// « Arrêter l'évaluation » : retour à la page d'origine
+const arreter = document.querySelector('.evaluation-page .annuler');
+if (retour && /^\/(?!\/)/.test(retour) && arreter.querySelector) arreter.querySelector('a').href = retour;
+arreter.hidden = !document.querySelector('.evaluation-page a.avec-resultat');

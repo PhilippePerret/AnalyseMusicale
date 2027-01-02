@@ -16,4 +16,7 @@ db()->prepare('UPDATE users SET confirme = 1, jeton = NULL, presence_attente = N
 brevo_ajouter($user['email'], 'inscrit', (string) $user['genre']);
 if ($user['presence_attente']) ajouter_presence((int) $user['id'], $user['presence_attente']);
 connecter($user);
-header('Location: /jeudis-analyse/?confirmation=ok', true, 303);
+// Page d'origine (donnée à l'inscription) ou calendrier des Jeudis : message de confirmation affiché
+$retour = (string) $user['retour_confirmation'] ?: '/jeudis-analyse/';
+db()->prepare("UPDATE users SET retour_confirmation = '' WHERE id = ?")->execute([$user['id']]);
+header('Location: ' . $retour . (strpos($retour, '?') === false ? '?' : '&') . 'confirmation=ok', true, 303);

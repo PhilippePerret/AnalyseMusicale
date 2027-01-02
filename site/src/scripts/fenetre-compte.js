@@ -81,16 +81,15 @@ async function sInscrire(form) {
   const r = await api({
     action: 'inscription', email: f.email, mdp: f.mdp, pseudo: f.pseudo, genre: f.genre,
     avertir: !!f.avertir, auditeur: !!f.auditeur, cgu: !!f.cgu, niveau: f.niveau || '', site_web: f.site_web,
+    // Page où revenir après le clic sur le lien de confirmation (gardée avec l'inscription, quel que soit le navigateur du mail)
+    // « Passer l'évaluation » : évaluation du niveau juste après la confirmation, puis retour à la page d'origine
+    retour: f.niveau === 'evaluation' ? '/evaluation/?retour=' + encodeURIComponent(opts.retour || location.pathname) : (opts.retour || location.pathname),
     ...(opts.extra?.() || {}),
   });
   if (!r.ok) { bouton.disabled = false; return messageFenetre(form, ERREURS_COMPTE[r.erreur] || 'Inscription impossible.'); }
   messageFenetre(form, `Un mail vient de vous être envoyé à <strong>${esc(f.email)}</strong>. Cliquez sur le lien qu’il contient pour confirmer votre inscription${opts.suffixeMail?.() || ''}.`, true);
   bouton.hidden = true;   // inscription envoyée : plus de bouton, plus de lien « Déjà inscrit ? S’identifier »
   form.querySelector('.bascule').hidden = true;
-  // Page où revenir après le clic sur le lien de confirmation (ouvert depuis le mail)
-  // « Passer l'évaluation » : évaluation du niveau juste après la confirmation, puis retour à la page d'origine
-  const apres = f.niveau === 'evaluation' ? '/evaluation/?retour=' + encodeURIComponent(opts.retour || location.pathname) : opts.retour;
-  try { if (apres) localStorage.setItem('cami-retour', apres); } catch {}
 }
 
 export function initFenetreCompte(options = {}) {

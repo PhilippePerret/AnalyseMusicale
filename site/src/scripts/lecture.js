@@ -2,7 +2,8 @@
 // victoire (E1 : temps en toutes lettres, niveau) ou échec à la troisième erreur (F1).
 // Temps compté : du début de la première note au dernier clic, sans les pauses d'affichage des réponses.
 import { tirerNote, reponses, svgPortee, duree, niveauLecture } from './portee.js';
-import { NOMS_NIVEAUX, enregistrerResultat, lienEvaluation } from './resultats.js';
+import { NOMS_NIVEAUX, enregistrerResultat, lienEvaluation, lienArreter } from './resultats.js';
+lienArreter();
 
 const NB_NOTES = 15, ERREURS_MAX = 3, PAUSE = 700, PAUSE_ERREUR = 4000;   // pauses hors du temps compté
 const $ = (id) => document.getElementById(id);
