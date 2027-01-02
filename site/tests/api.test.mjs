@@ -1259,6 +1259,57 @@ test('fiche d’un user : lecture et enregistrement par l’administrateur seul 
   assert.match(recus[0], /^33612345678\tVotre cours d'analyse musicale avec Philippe Perret a lieu (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (1er|\d+) (janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc) à 15 h\.$/);
 });
 
+test('cours en groupe : régulier déplacé sur la liste de réserve — place-reprise tant que des places restent à payer, place-perdue ensuite', { skip }, async () => {
+  const admin = await adminConnecte();
+  const groupes = async (c) => (await c.get('/api/groupes.php')).json();
+  const mails = (avant) => readFileSync(mailFile, 'utf-8').slice(avant).split(/(?=^To: )/m).filter((m) => m.startsWith('To: '));
+  const reprise = (m) => /Il reste des places à payer/.test(m);
+  const perdue = (m) => /Vous êtes maintenant sur la liste de réserve/.test(m);
+  assert.equal((await admin.post('cours.php', { action: 'dispos_enregistrer', semaine: '', creneaux: [1, 2, 3, 4, 5, 6, 7].map((jour) => ({ jour, debut: '09:00', fin: '18:00' })) })).ok, true);
+  const d = new Date(); d.setDate(d.getDate() + 70);
+  const J = d.toLocaleDateString('sv');
+  const c = {};
+  for (const n of ['r1', 'r2', 'r3', 'r4', 'r5', 's1', 's2', 's3']) { c[n] = client(); await inscrireEtConfirmer(c[n], `reprise-${n}@example.com`, { pseudo: n, niveau: 'debutant' }); }
+  // Cours à 5 (type C) : r1 le crée, r2 à r5 le rejoignent (complet, préprogrammé) ; r1 et r2 paient
+  const r = await c.r1.post('groupes.php', { action: 'creer', type: 'C', niveau: 'debutant', debut: `${J} 14:00` });
+  assert.equal(r.ok, true);
+  const gid = r.id;
+  for (const n of ['r2', 'r3', 'r4', 'r5']) assert.equal((await c[n].post('groupes.php', { action: 'rejoindre', id: gid })).state, 1);
+  const moi = async (n) => (await groupes(c[n])).groupes.find((x) => x.id === gid).moi;
+  assert.equal((await admin.post('groupes.php', { action: 'paiements_valider', codes: [(await moi('r1')).code, (await moi('r2')).code] })).valides, 2);
+  // Réservistes
+  for (const n of ['s1', 's2', 's3']) assert.equal((await c[n].post('groupes.php', { action: 'rejoindre', id: gid })).state, 2);
+  const a = (n) => `To: reprise-${n}@example.com`;
+
+  // 1) s1 paie : r5 (dernier régulier non payé) passe en réserve ; deux places restent à payer → place-reprise, pas place-perdue
+  let avant = readFileSync(mailFile, 'utf-8').length;
+  assert.equal((await admin.post('groupes.php', { action: 'paiements_valider', codes: [(await moi('s1')).code] })).valides, 1);
+  let m = mails(avant);
+  assert.ok(m.some((x) => x.startsWith(a('r5')) && reprise(x)));
+  assert.ok(!m.some(perdue));
+  assert.equal((await moi('r5')).state, 2);
+  assert.equal((await moi('s1')).state, 1);
+
+  // 2) r5 (déplacé) paie : il reprend une place (celle de r4, dernier régulier non payé) ; une place reste → place-reprise pour r4
+  avant = readFileSync(mailFile, 'utf-8').length;
+  assert.equal((await admin.post('groupes.php', { action: 'paiements_valider', codes: [(await moi('r5')).code] })).valides, 1);
+  m = mails(avant);
+  assert.equal((await moi('r5')).state, 1);
+  assert.equal((await moi('r4')).state, 2);
+  assert.ok(m.some((x) => x.startsWith(a('r4')) && reprise(x)));
+  assert.ok(!m.some(perdue));
+
+  // 3) s2 paie : plus aucune place à payer → place-perdue pour les réguliers déplacés qui n'ont pas payé (r3, r4), pas pour s3
+  avant = readFileSync(mailFile, 'utf-8').length;
+  assert.equal((await admin.post('groupes.php', { action: 'paiements_valider', codes: [(await moi('s2')).code] })).valides, 1);
+  m = mails(avant);
+  assert.equal((await moi('r3')).state, 2);
+  assert.ok(m.some((x) => x.startsWith(a('r3')) && perdue(x)));
+  assert.ok(m.some((x) => x.startsWith(a('r4')) && perdue(x)));
+  assert.ok(!m.some((x) => x.startsWith(a('s3')) && perdue(x)));
+  assert.ok(!m.some(reprise));
+});
+
 test('cours en groupe : création, rejoindre, liste de réserve, paiements, œuvres, désistement, échéances', { skip }, async () => {
   const admin = await adminConnecte();
   const groupes = async (c) => (await c.get('/api/groupes.php')).json();

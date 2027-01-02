@@ -258,7 +258,9 @@ function annuler_groupe(array $g, string $raison): void {
   mail_prof('prof/groupe-annule', ['quand' => quand_groupe($g), 'groupe' => $g['name'], 'raison' => $raison, 'payes' => implode("\n", $payes)]);
 }
 
-// Paiements validés par Philippe (codes des virements). Réserviste qui paie : prend la place d'un régulier qui n'a pas payé
+// Paiements validés par Philippe (codes des virements). Réserviste qui paie : prend la place d'un régulier qui n'a pas payé ;
+// ce régulier passe sur la liste de réserve : places encore à payer → il peut en prendre une en payant (place-reprise) ;
+// plus aucune → lui et les autres réguliers déplacés qui n'ont pas payé perdent leur place (place-perdue)
 function valider_paiements(array $codes): int {
   $n = 0;
   foreach (array_unique($codes) as $code) {
@@ -274,9 +276,12 @@ function valider_paiements(array $codes): int {
       $sans = array_values(array_filter(reguliers(membres_groupe($gid)), function ($x) { return !$x['paid_at']; }));
       if ($sans) {
         $perdant = end($sans);   // le dernier inscrit des réguliers qui n'ont pas payé
-        db()->prepare('UPDATE user_per_groupcursus SET state = 2 WHERE groupcursus_id = ? AND user_id = ?')->execute([$gid, $perdant['user_id']]);
+        db()->prepare('UPDATE user_per_groupcursus SET state = 2, deplace_le = ? WHERE groupcursus_id = ? AND user_id = ?')->execute([date('Y-m-d H:i:s'), $gid, $perdant['user_id']]);
         db()->prepare('UPDATE user_per_groupcursus SET state = 1 WHERE code = ?')->execute([$code]);
-        mail_membre($g, $perdant, 'cours/groupes/place-perdue');
+        $restantes = count($sans) - 1;   // places de réguliers encore à payer
+        if ($restantes > 0) mail_membre($g, $perdant, 'cours/groupes/place-reprise', ['restantes' => (string) $restantes]);
+        else foreach (membres_groupe($gid) as $x)
+          if ((int) $x['state'] === 2 && !$x['paid_at'] && $x['deplace_le']) mail_membre($g, $x, 'cours/groupes/place-perdue');
       }
     }
     recalculer_groupe($gid);

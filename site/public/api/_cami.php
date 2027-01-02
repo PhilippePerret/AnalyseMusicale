@@ -293,6 +293,7 @@ function migrer(PDO $pdo): void {
       'mdp_attente' => 'TEXT',   // mot de passe choisi à l'inscription d'un user ajouté par l'administrateur, actif après confirmation (issue #45)
     ],
     'cours' => ['programme' => "TEXT NOT NULL DEFAULT ''"],
+    'user_per_groupcursus' => ['deplace_le' => 'TEXT'],   // régulier passé sur la liste de réserve (un réserviste a payé avant lui)
     'groupcursus' => ['niveau' => "TEXT NOT NULL DEFAULT 'debutant'"],   // debutant | intermediaire | avance
     'students' => ['actif' => 'INTEGER NOT NULL DEFAULT 1'],   // 0 : élève inactif, sans accès à /cours/student/ (issue #20)
     'telechargements' => [
