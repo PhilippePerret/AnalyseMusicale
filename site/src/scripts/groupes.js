@@ -24,9 +24,11 @@ let bulle = null;        // { id, etape: info | confirmer | fait | quitter } ou 
 let enAttente = [];      // œuvres choisies avant de rejoindre (ou de créer) le cours : [{compositeur, oeuvre, mouvement, reference}]
 let message = '';
 let bienvenue = false;   // inscription confirmée (retour du lien du mail) : message jusqu'au premier clic
+let niveauAffiche = false; // niveau des cours choisi par le bouton « Niveau » (quel que soit celui de l'user)
 // Évaluation du niveau (partie à part) : ouverte aussitôt choisie, retour ici ensuite
 const EVALUATION = '/evaluation/?retour=' + encodeURIComponent('/cours/groupes/');
 const OPTION_EVALUATION = '<option value="evaluation">Passer l’évaluation</option>';
+const DEMANDE_NIVEAU = `Merci de <a href="#" data-definir-niveau>définir votre niveau</a> ou de <a href="${EVALUATION}">passer l’évaluation</a>.`;
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -170,11 +172,14 @@ function rendreTout() {
   $('legende').innerHTML = vue === 'liste' ? '' : vue === 'semaine'
     ? 'Cliquez sur un cours pour le rejoindre. Cliquez sur un créneau libre pour inaugurer un cours.'
     : 'Cliquez sur un cours pour le rejoindre. Cliquez sur un jour pour voir sa semaine.';
-  // Zone des messages (confirmations, demandes…) ; aucun cours à rejoindre (effectif et niveau choisis) : invitation, centrée
+  // Zone des messages (confirmations, demandes…). User identifié sans niveau : demande de le définir (sauf niveau choisi
+  // par le bouton « Niveau ») ; aucun cours à rejoindre (effectif et niveau affichés) : invitation, centrée
   const aucun = vue !== 'liste' && !duType().some((g) => ['opened', 'preset'].includes(g.statut));
   const genre = etat.user && etat.user.genre;
   const premier = genre === 'F' ? 'la première' : genre === 'H' ? 'le premier' : 'la première ou le premier';
-  const invitation = aucun ? `Soyez ${premier} à inaugurer un nouveau cours !` : '';
+  const sansNiveau = connecte() && !etat.niveau && !niveauAffiche;
+  const invitation = sansNiveau ? DEMANDE_NIVEAU
+    : aucun ? `Soyez ${premier} à inaugurer un nouveau cours de niveau ${etat.niveaux[niveau].toLowerCase()}` : '';
   if (bienvenue) afficherMessage(`Votre adresse mail est confirmée, ${genre === 'F' ? 'vous êtes inscrite' : genre === 'H' ? 'vous êtes inscrit' : 'vous êtes inscrite ou inscrit'} sur le site de la CAMI. Bienvenue !${invitation ? ' ' + invitation : ''}`);
   else afficherMessage(invitation, true);
   rendreMonNiveau();
@@ -222,7 +227,7 @@ function rendreMonNiveau() {
 // Zone des messages (toujours présente : la page ne bouge pas). centre : message centré
 function afficherMessage(html, centre = false) {
   const z = $('messages');
-  z.innerHTML = html;
+  z.innerHTML = html ? `<span>${html}</span>` : '';
   z.classList.toggle('vide', !html);
   z.classList.toggle('centre', !!html && centre);
 }
@@ -352,9 +357,13 @@ function bulleDuJour(k, gauche) {
     if (!bulle.nouveau.startsWith(k)) return '';
     debut = bulle.nouveau;
     const ty = infoType(type);
-    contenu = `<div class="titre">Nouveau cours (Type ${type} — ${euros(ty.tarif)})</div>
-      <div>${dateLongue(k)}, ${horaire(debut, etat.duree)}</div>
-      ${listeAttente()}${lienOeuvres(null)}${ligneNiveau()}${ligneMessage()}
+    const tete = `<div class="titre">Nouveau cours (Type ${type} — ${euros(ty.tarif)})</div>
+      <div>${dateLongue(k)}, ${horaire(debut, etat.duree)}</div>`;
+    // User sans niveau : le définir (ou s'évaluer) avant d'inaugurer un cours
+    contenu = connecte() && !etat.niveau
+      ? `${tete}<div>Pour inaugurer un cours, définissez votre niveau ou passez l’évaluation.</div>${ligneNiveau()}${ligneMessage()}
+      <div class="ligne-boutons"><button type="button" class="bouton annuler" data-fermer>Annuler</button><button type="button" class="bouton valider" data-niveau-bulle>Enregistrer</button></div>`
+      : `${tete}${listeAttente()}${lienOeuvres(null)}${ligneMessage()}
       <div class="ligne-boutons"><button type="button" class="bouton annuler" data-fermer>Annuler</button><button type="button" class="bouton valider" data-creer>Créer le cours</button></div>`;
   } else {
     const g = groupe(bulle.id);
@@ -436,7 +445,7 @@ async function confirmer(id) {
 
 async function creer() {
   if (!connecte()) return versInscription();
-  const r = await api({ action: 'creer', type, niveau, debut: bulle.nouveau, ...niveauUser() });
+  const r = await api({ action: 'creer', type, niveau, debut: bulle.nouveau });
   if (!r.ok) { message = erreur(r); rendreTout(); return; }
   await envoyerAttente(r.id);
   bulle = { id: r.id, etape: 'fait' };
@@ -586,7 +595,13 @@ document.querySelector('.groupes-page').addEventListener('click', async (e) => {
     if (r.ok) { choixNiveau = false; niveau = r.niveau; await charger(); }
     return;
   }
-  if (b?.dataset.niveau) { niveau = b.dataset.niveau; bulle = null; enAttente = []; ref = premiereDateUtile(); return rendreTout(); }
+  if (b?.hasAttribute('data-niveau-bulle')) {
+    const r = await api({ action: 'niveau', ...niveauUser() });
+    if (!r.ok) { message = erreur(r); return rendreTout(); }
+    niveau = r.niveau;
+    return charger();
+  }
+  if (b?.dataset.niveau) { niveau = b.dataset.niveau; niveauAffiche = true; bulle = null; enAttente = []; ref = premiereDateUtile(); return rendreTout(); }
   if (b?.dataset.type) { type = b.dataset.type; localStorage.setItem('cami-groupes-type', type); bulle = null; enAttente = []; ref = premiereDateUtile(); return rendreTout(); }
   if (b?.dataset.vue) { vue = b.dataset.vue; localStorage.setItem('cami-groupes-affichage', vue); bulle = null; return rendreTout(); }
   if (b?.dataset.pas !== undefined) {
