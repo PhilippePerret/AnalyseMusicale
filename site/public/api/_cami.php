@@ -585,6 +585,9 @@ function mail_html(string $corps): string {
     }
     if ($lignes) $paragraphes[] = '<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">' . implode('<br>', $lignes) . '</p>';
   }
+  // Signature (dernier paragraphe) : de l'air au-dessus (issue #71)
+  $n = count($paragraphes);
+  if ($n > 1 && strpos($paragraphes[$n - 1], '<a href') !== 0) $paragraphes[$n - 1] = preg_replace('~^<p style="margin:0 0 \d+px;~', '<p style="margin:30px 0 0;', $paragraphes[$n - 1]);
   return str_replace(['{contenu}', '{site}'], [implode("\n", $paragraphes), SITE], $gabarit);
 }
 
